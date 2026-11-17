@@ -226,6 +226,31 @@ fun sqrt_safe(x: Float) -> Float obeys Sqrt, Logged
     ...
 ```
 
+### Position variant for verification: detached function conformance
+
+Candidate P1 from
+[`CONFORMANCE_SYNTAX.md`](../../../syntax/CONFORMANCE_SYNTAX.md#position-candidates-authors-candidate-p1-added-2026-10-22)
+separates the function definition from the statement that it obeys a
+contract. This variant changes only the position of the conformance
+declaration; the compiler must still check the function's signature and
+body against the contract. The statement does not add behaviour that the
+function does not have.
+
+```orthon
+contract Process(input: Data) -> Result
+
+fun process(input: Data) -> Result
+    ...
+
+process obeys Process
+```
+
+This variant should be compared with the signature-tail form for locality,
+uniformity with type conformance, drift risk, and LLM generability. Whether
+effect clauses belong to a callable contract is a separate question owned by
+[`EFFECT_FOOTPRINT.md`](EFFECT_FOOTPRINT.md); this example tests conformance
+placement only.
+
 ### Edge cases
 
 ```orthon
