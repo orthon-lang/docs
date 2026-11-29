@@ -8,6 +8,8 @@
 
 **Scope:** Module
 
+**Implementation:** Deferred. Ordinary functions cover operations on external types through their public APIs. Receiver-call syntax for extensions can wait until ordinary call resolution is established. Revisit extension lookup, member precedence, and ambiguity diagnostics when scheduling the work.
+
 ---
 
 ### Context
@@ -59,6 +61,52 @@ Extension functions are a **Language** construct:
 | Trait-based (Rust) | Requires trait declaration per extension group — more ceremony than needed for one-off extensions. |
 | Monkey-patching (Python) | No access control, fragile, unpredictable — unacceptable for a language with static guarantees. |
 | No extension functions | Utility function syntax is less natural for call chains. |
+
+### Examples in Other Languages
+
+**Kotlin** resolves top-level extensions using the receiver's static type. An applicable member with the same signature takes precedence. Kotlin also supports computed extension properties without backing fields. [Kotlin documentation](https://kotlinlang.org/docs/extensions.html)
+
+```kotlin
+fun String.hasAtSign(): Boolean = contains('@')
+
+val result = "a@example.org".hasAtSign()
+```
+
+**C#** supports receiver syntax and an explicit static call for classic extension methods. The explicit call names the declaring class and selects its method even if the receiver type later adds a matching member. [C# language specification](https://learn.microsoft.com/dotnet/csharp/language-reference/language-specification/expressions)
+
+```csharp
+public static class StringExtensions
+{
+    public static bool HasAtSign(this string value) => value.Contains('@');
+}
+
+public class Example
+{
+    public static void Check(string address)
+    {
+        bool viaReceiver = address.HasAtSign();
+        bool viaClass = StringExtensions.HasAtSign(address);
+    }
+}
+```
+
+**Rust** can provide receiver syntax through a trait defined in the current crate and implemented for an external type. The same trait can serve as a bound in generic code. [Rust Reference](https://doc.rust-lang.org/reference/items/implementations.html)
+
+```rust
+trait HasAtSign {
+    fn has_at_sign(&self) -> bool;
+}
+
+impl HasAtSign for str {
+    fn has_at_sign(&self) -> bool {
+        self.contains('@')
+    }
+}
+
+fn main() {
+    let result = "a@example.org".has_at_sign();
+}
+```
 
 ### Gate Validation
 

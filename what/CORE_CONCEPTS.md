@@ -432,6 +432,7 @@ The resolution process is defined in
 | Field | Value |
 |-------|-------|
 | **Status** | Accepted |
+| **Implementation** | Deferred. See EDR-058 for the rationale. |
 | **EDR** | [EDR-058](../how/decision_records/architecture/EDR-058-extension-functions.md) |
 | **Specification** | [`concepts/EXTENSION_FUNCTIONS.md`](concepts/EXTENSION_FUNCTIONS.md) |
 | **Classification** | Language (D-03) |

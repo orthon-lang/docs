@@ -5,7 +5,7 @@
 > process (Milestone 2). A concept is registered only after
 > acceptance via EDR (Architecture category).
 >
-> **Last updated:** 2026-07-22
+> **Last updated:** 2026-11-29
 >
 > **⚠️ Syntax note:** Code examples use abstract syntax. Final syntax is subject
 > to language-wide agreement and will be specified in Phase 5 (Syntax).
@@ -86,6 +86,9 @@ The core problem: **should Orthon have built-in functional operations on collect
 2. Should the language provide **parallel** variants of functional operations (`.parallelMap()`), or leave parallelism to explicit constructs?
 3. How do functional operations interact with the mutability divide (`DYNAMIC_COLLECTIONS.md`)? Does `map` on a `List` return a new `List`, or mutate in place?
 4. Should the standard library guarantee that common chains (`filter` + `map` + `take`) compile to a single fused loop?
+5. Which examples from Kotlin and other languages should guide the design? Compare the same transformation over a concrete collection and a lazy sequence, including when evaluation starts and when results are materialized.
+6. Should this API apply only to lazy sequences? What would justify offering the same API on eager collections such as lists, sets, and maps?
+7. What call and lambda syntax makes a transformation chain easy to read? Evaluate Kotlin-style trailing lambdas and implicit `it` alongside forms with explicit parameters.
 
 ## Decision History
 
