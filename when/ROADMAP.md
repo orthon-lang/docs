@@ -14,24 +14,24 @@
 
 ## Overview
 
-Language design follows a strict sequence of process milestones.
-Each milestone produces concrete artifacts and must be substantially
-complete before the next begins.
+The milestones define dependencies for the frozen specification and the
+implementation release. M1 also includes an early implementation check.
 
 ```
 M1 — Orthon Language Spec (v0.1)
     │
+    ├── Within M1: first compile and run (v0.0.1)
+    │
     ├──► M2 — Standard Library & FFI
     │
     └──► M3 — Build System & Tooling
-              │
-              ▼
-         M4 — Implementation
+
+M1 + M2 + M3 ──► M4 — Implementation Release
 ```
 
-**Key principle: Design before implement.** M1 (Orthon Language Spec) covers
-language design only — Phase 1 through Phase 8. M2–M4 (stdlib, tooling,
-implementation) begin after the language specification is frozen.
+**Key principle: Design before implement.** Specify the behavior of the
+first runnable program before implementing that slice. M2–M4 retain their
+post-Freeze scope. See [EDR-103](../how/decision_records/process/EDR-103-first-run-during-m1.md).
 
 ---
 
@@ -70,6 +70,18 @@ Phase 5 — Syntax   Phase 6 — Cross-Cutting
 ```
 
 **Dependencies:** Nothing (initial milestone).
+
+### First compile and run (v0.0.1)
+
+During M1, specify a small language slice with one reference program, its
+expected result, and at least one invalid program with its expected rejection.
+Implement the slice in the separate implementation repository and record the
+build and run commands and the observed results. Use the findings to inform
+ongoing specification work.
+
+The first run depends on the slice's specified behavior and the infrastructure
+needed to compile and run it. It can proceed before Freeze and before the
+standard library, FFI, build system, and tooling milestones are complete.
 
 ---
 
@@ -614,9 +626,10 @@ specification).
 
 ---
 
-## M4 — Implementation (post-Freeze)
+## M4 — Implementation Release (post-Freeze)
 
-**Goal:** Build the compiler / runtime (separate repository).
+**Goal:** Bring the compiler and runtime to release readiness in the separate
+implementation repository.
 
 | # | Item | Description |
 |---|------|-------------|
@@ -624,8 +637,8 @@ specification).
 | 10.2 | Runtime | Runtime library |
 | 10.3 | Whitepapers | Publish launch whitepaper(s) alongside initial release |
 
-**Dependencies:** M1–M3 (implementation should not begin until the language
-is sufficiently specified and tooling is designed).
+**Release dependencies:** M1–M3. The first compile and run follows the M1
+checkpoint above.
 
 ---
 
@@ -658,8 +671,8 @@ milestone.
 
 - **One milestone at a time.** Each milestone should be substantially
   complete before the next begins (unless explicitly scoped otherwise).
-- **Design before implement.** M1 (language design) precedes M2–M4 (stdlib,
-  tooling, implementation).
+- **Design before implement.** Specify the behavior of a slice before
+  implementing it. The frozen specification precedes M2–M4.
 - **ADRs as you go (EDRs).** Engineering Decision Records are created alongside
   concept design decisions in Phase 4, not deferred.
 - **Docs drive, code follows.** This repository contains *only* design

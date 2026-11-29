@@ -14,8 +14,10 @@ from it (Phase 3), design every outstanding concept through the Decision
 Pipeline (Phase 4), derive Syntax from the semantic model (Phase 5), verify
 Cross-Cutting interactions (Phase 6), define the Execution & Optimization
 boundary (Phase 7), and finally define the Evolution Model and Freeze v0.1
-(Phase 8), followed by onboarding materials (Phase 9). Every phase in this roadmap is documentation/design work — there
-is no compiler or runtime in this repository.
+(Phase 8), followed by onboarding materials (Phase 9). This repository
+contains the design artifacts. The [first compile and run](../when/ROADMAP.md#first-compile-and-run-v001)
+can proceed during M1 in the separate implementation repository once its
+slice is specified, independently of M2 and M3.
 
 **Note on Phase 1.1:** this phase was inserted to carry forward the
 "Foundations, Process & Vision" work that was previously tracked as a

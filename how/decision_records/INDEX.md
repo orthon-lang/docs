@@ -104,6 +104,7 @@
 
 | EDR-101 | Quality | [Invariant Violation Detectability](quality/EDR-101-invariant-violation-detectability.md) | Accepted | 2026-11-03 | — |
 | EDR-102 | Process | [New-Contradiction Field in the Decision Transparency Trail](process/EDR-102-new-contradiction-field.md) | Proposed | 2026-11-06 | — |
+| EDR-103 | Process | [First Compile and Run During M1](process/EDR-103-first-run-during-m1.md) | Accepted | 2026-11-29 | — |
 
 > **Note:** EDR-008, EDR-009, EDR-039 through EDR-046 are intentionally skipped. TDR-007 and TDR-008
 > are superseded by EDR-001, not migrated.
@@ -233,6 +234,7 @@
 | EDR-099 | [Nyquist Validation as a Supplemental Method](process/EDR-099-nyquist-validation-method.md) | Accepted | 2026-11-01 |
 | EDR-100 | [Syntax Exceptions Registry](process/EDR-100-syntax-exceptions-registry.md) | Accepted | 2026-11-02 |
 | EDR-102 | [New-Contradiction Field in the Decision Transparency Trail](process/EDR-102-new-contradiction-field.md) | Proposed | 2026-11-06 |
+| EDR-103 | [First Compile and Run During M1](process/EDR-103-first-run-during-m1.md) | Accepted | 2026-11-29 |
 
 ### Quality
 | ID | Title | Status | Date |
