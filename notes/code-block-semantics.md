@@ -1,6 +1,6 @@
-# Code Block Semantics — Open Question
+# Code Block Semantics
 
-> **Status:** Open (2026-07-29)
+> **Status:** Author review complete (2026-11-29). Phase 5 specification pending.
 > **Source:** Post-Phase 4 gap analysis
 > **Affects:** Primitive Blocks (`scope`), Functions (`function` concept)
 > **See also:** [`CONCEPT_PIPELINE.md`](../how/CONCEPT_PIPELINE.md) § Post-Acceptance Gaps (Type B),
@@ -44,6 +44,10 @@ established in function semantics.
 ---
 
 ## Options
+
+The examples in this section record the original alternatives. The
+[selected function body syntax](#selected-function-body-syntax) supersedes
+their body spellings.
 
 ### Option 1: Block = Expression Block (scope), Lambda = Syntactic Sugar
 
@@ -125,17 +129,18 @@ Explicitly distinguish three separate constructs:
 
 ---
 
-## Preliminary Recommendation
+## Original Recommendation
 
 **Option 1** is the most orthogonal choice:
 
 - `scope` remains the sole primitive construct for grouping
-- Lambda is syntactic sugar: `|x| expr` ≡ `fn(x) -> T { return expr }`
+- An expression lambda is shorthand for an anonymous function that returns
+  the value of its body expression.
 - `do { ... }` is a named expression block (Tier 4 inline decision)
 - Explicit `return` is mandatory in any callable entity — this is
   already established in function semantics
 
-**Open sub-questions that need resolution:**
+**Questions raised in the original analysis:**
 
 1. Does the language need a `do { ... }` syntax, or is bare
    `{ ... }` in expression position automatically an expression block?
@@ -143,6 +148,94 @@ Explicitly distinguish three separate constructs:
    introduce an implicit scope, or require explicit braces?
 3. LLM Generability: can an LLM consistently distinguish expression
    position from statement position to generate correct block syntax?
+
+---
+
+## Selected Function Body Syntax
+
+On 2026-11-29 the author selected `:=` to introduce the body of a named
+function or a lambda. An expression body supplies the result directly.
+A brace-delimited function body uses explicit `return` to produce a value.
+
+```orthon
+fun double = x := x * 2
+x := x * 2
+
+fun double(x: Int) := x * 2
+
+fun double(x: Int): Int := {
+    return x * 2
+}
+```
+
+The examples are independent. In `fun double = x := x * 2`, `=` binds
+the lambda to the name `double`, and `:=` introduces the lambda body.
+The result annotation is omitted in the short named form shown here.
+
+Inline lambda parameter forms:
+
+```orthon
+numbers.map(x := x * 2)
+numbers.map((x) := x * 2)
+numbers.map((x: Int) := x * 2)
+numbers.reduce((acc, x) := acc + x)
+numbers.map((x) := { return x * 2 })
+```
+
+Parentheses are optional for a single untyped parameter. Both `x := y` and
+`(x) := y` introduce a lambda wherever an expression is allowed, including
+outside a call argument. Local declarations and unpacking use `=`.
+The author also selected explicit `return` for brace-delimited lambda
+bodies. It returns from the lambda.
+
+The author chose `:=` over the pipe forms `|x| expr` and `|x| = expr`
+and the arrow form `(x) -> expr`. It provides one explicit separator and
+leaves `->` available for a distinct role. The proposed ownership-transfer
+use of `:=` in [EDR-074](../how/decision_records/architecture/EDR-074-declaration-by-assignment.md)
+would conflict with the lambda form. The working transfer spelling is
+[`$source`](../how/concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md#symbol-choice).
+
+The selected forms are recorded for Phase 5 syntax review.
+
+### Block Initializer
+
+The author confirmed that a block initializer runs when its declaration is
+evaluated. An explicit `return` from that block supplies the initializer's
+value. If the declaration is inside a function, the function continues after
+initialization. In a function or lambda body, `return` completes the call.
+Ordinary conditional and loop blocks do not change the return target.
+
+```orthon
+fun double(x: Int): Int := {
+    var result = {
+        doubled = x * 2
+        return doubled
+    }
+    return result
+}
+```
+
+The author confirmed `var result = { ... }` for block initialization.
+`=` binds the name to the value computed by the initializer. `:=`
+introduces a function or lambda body, whether that body is an expression
+or a brace-delimited block.
+
+### Standalone Scope Block
+
+The author confirmed that a standalone brace-delimited block executes at
+its position and introduces a lexical [scope](../what/PRIMITIVE_BLOCKS.md).
+It groups related operations, limits the visibility of names declared
+inside, and bounds the lifetimes of resources owned by the scope. It
+produces no value and does not change the target of `return`.
+
+```orthon
+{
+    report = prepare_report()
+    publish(report)
+}
+```
+
+Creation-time `using` syntax remains open.
 
 ---
 
@@ -157,11 +250,10 @@ Explicitly distinguish three separate constructs:
 
 ## Resolution
 
-<!-- To be filled after discussion -->
 | Field | Value |
 |-------|-------|
-| **Decision date** | |
-| **Chosen option** | |
-| **Rationale** | |
-| **EDR / inline ref** | |
-| **Implemented in** | |
+| **Decision date** | 2026-11-29 |
+| **Chosen form** | `:=` introduces a named function or lambda body. Expression bodies supply a result directly. Brace-delimited function and lambda bodies use explicit `return` to produce a result. |
+| **Initializer and standalone blocks** | `name = { ... }` evaluates a block immediately and binds its explicit return value. A standalone `{ ... }` introduces lexical scope, produces no value, and preserves the enclosing return target. |
+| **Rationale** | A single callable body marker works for named and anonymous functions. Braces delimit scope, and explicit `return` identifies the result of a callable body or block initializer. |
+| **Follow-up** | [Phase 5 syntax review](../how/syntax/README.md#decision-queue) must reconcile these decisions with the Semantic Model and Primitive Blocks. Creation-time `using` remains a separate syntax question. |

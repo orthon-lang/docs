@@ -124,6 +124,9 @@ agents/GSD flows must not self-certify it.
 
 | Question | Home document | Status | Human review |
 |----------|---------------|--------|--------------|
+| Named function and lambda body syntax | [Code Block Semantics](../../notes/code-block-semantics.md#selected-function-body-syntax) | `:=` selected as the body separator | Author selected 2026-11-29; Phase 5 review pending |
+| Block initializer syntax and return target | [Code Block Semantics](../../notes/code-block-semantics.md#block-initializer) | `=` selected for block initialization; `return` supplies the initializer value | Author confirmed 2026-11-29; Phase 5 review pending |
+| Standalone scope block | [Code Block Semantics](../../notes/code-block-semantics.md#standalone-scope-block) | Bare braces introduce a lexical scope and preserve the enclosing return target | Author confirmed 2026-11-29; Phase 5 review pending |
 | Ownership transfer spelling | [OWNERSHIP_TRANSFER_OPERATOR.md](../concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md) | Open; v0.1 requires an essential transfer form | Pending |
 | Returned-borrow relationship and result notation | [OWNERSHIP_BORROW_SCOPES.md](../concepts/research/essential/OWNERSHIP_BORROW_SCOPES.md) | Open; full interface form for v0.1, `-> buffer` shorthand deferred beyond v0.1 | Pending |
 | Creation-time `using` literal syntax (was: capture keyword / lambda syntax) | `../concepts/research/essential/CLOSURE_CAPTURE.md` (semantics locked — EDR-081 Amendment 2026-08-16; syntax open), `../../notes/code-block-semantics.md` | Open (coupled — syntax only) | Pending |

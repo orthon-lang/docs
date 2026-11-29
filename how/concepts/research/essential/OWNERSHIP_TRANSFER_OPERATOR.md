@@ -68,11 +68,24 @@ let nums = delegate([1, 2, 3])   // fresh — $ not needed
 
 ### Symbol Choice
 
-`$` was chosen because it universally associates with *resource*, *property*,
-and *value*. It is visually lightweight yet conspicuous — hard to miss in
-code, easy to scan. Its meaning in Orthon is fixed: **"transfer ownership."**
-There is no other use of `$` in the language (no string interpolation via
-`$`, no `$`-prefixed variable names).
+`$source` is the working form for further review. The dollar sign evokes a
+purchase or sale, where a resource changes owners. It marks the source of
+the transfer and works wherever a value is consumed:
+
+```orthon
+destination = $source
+consume($source)
+return $source
+```
+
+These are independent examples. Each transfer makes the source binding
+unusable. A separate `$=` operator would duplicate the assignment form.
+
+**Open syntax conflict.** The
+[Semantic Model's Evaluation section](../../../../what/SEMANTIC_MODEL.md#evaluation)
+uses `"$prefix, $name!"` for string interpolation. This hypothesis reserves
+`$` for ownership transfer. Interpolation needs a separate spelling, which
+remains open.
 
 ### Precedence
 
@@ -257,3 +270,4 @@ let d3 = delegate($items)         // $ required — items is a named binding
 | Date | Decision |
 |------|----------|
 | 2026-07-26 | Hypothesis created. `$` proposed as candidate syntax for the ownership transfer concept. `move` remains the concept name; `$` is one possible concrete syntax. `DELEGATE.md`, `OWNERSHIP.md`, and other files continue to use `move` as the concept term. |
+| 2026-11-29 | The author selected `$source` as the working transfer form for further review and flagged the conflict with dollar-prefixed interpolation. |
