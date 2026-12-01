@@ -51,10 +51,6 @@
   - **Ref:** `.planning/todos/pending/translate-non-english-content.md` (scan: `git grep -lP '[\x{0400}-\x{04FF}]' -- '*.md'`)
   - **Req:** DEBT-19
 
-- [ ] **DOC-03:** Replace `->` with `:` wherever it introduces a return type in Orthon function declarations across the documentation. For example, update `fun compute(a: Int, b: Int) -> Int` to `fun compute(a: Int, b: Int): Int`. Preserve arrows used for other purposes.
-  - **Owner:** Solo author
-  - **Target:** unscheduled
-
 ## Fitness Function Backlog
 
 - [ ] **FITNESS-02:** Review existing fitness functions and create an individual EDR for each function that lacks one, following EDR-101.
