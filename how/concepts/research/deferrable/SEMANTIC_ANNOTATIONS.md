@@ -216,6 +216,9 @@ The `@description`, `@example`, and `@since` annotations are provided by the sta
 
 ## Open Questions
 
+See the [Annotated Type](ANNOTATED_TYPE.md) hypothesis for structured metadata
+attached within a type expression.
+
 1. Should annotations affect the type system? For example, should `@sensitive()` on a parameter affect how the value is handled across FFI boundaries?
 2. Should annotations be inheritable? If a parent class has `@description("...")`, should the child class inherit it?
 3. Should `@example` annotations be executable (like Rust doctests)?

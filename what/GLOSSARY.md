@@ -30,6 +30,14 @@ all variants — the compiler enforces exhaustiveness.
 - **Source:** `../what/concepts/ALGEBRAIC_DATA_TYPES.md`, [EDR-039](../how/decision_records/architecture/EDR-039-algebraic-data-types.md)
 - **See also:** [Sum Type](#sum-type), [Product Type](#product-type), [Tagged Union](#tagged-union), [Exhaustiveness](#exhaustiveness), [Pattern Matching](#pattern-matching)
 
+### Annotated Type
+
+**Research hypothesis.** A type expression that attaches structured metadata
+to a use of a type and uses the underlying type for ordinary type checking.
+
+- **Source:** [Annotated Type hypothesis](../how/concepts/research/deferrable/ANNOTATED_TYPE.md)
+- **See also:** [Metadata Protocol](#metadata-protocol)
+
 ### Async
 
 > **⚠️ SUPERSEDED — EDR-085 (Execution Context Invocation).**

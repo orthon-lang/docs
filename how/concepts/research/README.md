@@ -136,6 +136,10 @@ proposals:
 > counterexamples, and measurable verification criteria. No semantics or syntax
 > is accepted by this research.
 
+> **Note (2026-12-02):** The [Annotated Type](deferrable/ANNOTATED_TYPE.md)
+> hypothesis compares a dedicated annotation form with existing contracts,
+> declaration attributes, and explicit schemas.
+
 ## Adding Research
 
 To add a new concept research document:

@@ -99,6 +99,7 @@ type OldUser { ... }
 
 ## Cross-References
 
+- See [Annotated Type](ANNOTATED_TYPE.md) for metadata attached within a type expression.
 - See `LLM_NATIVE_TOOLCHAIN.md` for how the Schema Provider exposes metadata
 - See `VISIBILITY_AND_ENCAPSULATION.md` for how annotations interact with visibility
 - See `SEMANTIC_ANNOTATIONS.md` for semantically meaningful annotations vs. configuration metadata
