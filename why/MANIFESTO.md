@@ -38,6 +38,9 @@ Variables, functions, types, classes, and modules follow the same declaration pr
 ### Minimal core, maximum expressiveness
 The language minimizes fundamental concepts while maximizing expressiveness through composition.
 
+### Responsibility for complexity
+Programmers should control the complexity of their problem. Incidental complexity should be eliminated or absorbed by the language, compiler, and runtime while preserving necessary explicit control.
+
 ### Build once, deploy anywhere
 The language produces an Execution Program — a self-contained,
 semantically complete artifact — not platform-specific binaries.

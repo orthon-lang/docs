@@ -66,10 +66,14 @@ writing it. The Principle of Least Astonishment governs every feature:
 the behavior of a construct must match what a competent programmer
 intuitively expects. Orthogonality ensures that what is learned in one
 part of the language transfers directly to every other part.
+Orthon maximizes expressiveness and semantic guarantees while minimizing
+the complexity the programmer must control.
 
 **Rationale:** A language that surprises its users erodes trust.
 Predictable, orthogonal design reduces cognitive load and makes the
 language accessible to a wide range of programmers.
+Growing capabilities should not demand proportional growth in the
+complexity of using the language.
 
 **Criteria:**
 - [ ] Every language construct has exactly one responsibility and
@@ -79,6 +83,12 @@ language accessible to a wide range of programmers.
 - [ ] A competent programmer can correctly predict the behavior of any
       construct on first encounter (Principle of Least Astonishment).
 - [ ] No two constructs overlap in responsibility.
+- [ ] Incidental complexity is eliminated where possible before properties
+      are inferred or mechanisms delegated to the compiler and runtime.
+- [ ] Inference and delegation preserve declared semantics, correctness,
+      predictability, and the program's efficiency requirements.
+- [ ] Explicit control remains available when automatic choices are
+      insufficient or unsuitable for the task.
 
 ---
 

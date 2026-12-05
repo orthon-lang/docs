@@ -31,3 +31,15 @@
 > Concise syntax is cheap; unambiguous semantics is priceless.
 
 > The best code for an LLM is the same as the best code for a human — clear, consistent, and correct.
+
+> Express intent, not mechanisms.
+
+> Prefer guarantees over conventions.
+
+> Eliminate complexity before delegating it.
+
+> Delegate complexity without sacrificing predictability.
+
+> Keep explicit control where the task requires it.
+
+> More expressiveness. Stronger guarantees. Less complexity.

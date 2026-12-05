@@ -10,6 +10,8 @@ Vision
     A programming language engineered like software — architected with
     SOLID principles, orthogonal by construction, and designed for both
     humans and LLMs as first-class users.
+    Programmers express computational intent, semantics, constraints,
+    and required guarantees; implementations realize them.
 
 Mission
     Provide minimal, orthogonal, explicit semantics that compose freely.
@@ -110,6 +112,20 @@ language core.
 > executes. Both are explicit — at different layers. Intent without
 > control is aspiration; control without intent is ceremony.
 
+## Semantic Abstraction of Computations
+
+Orthon aims to let programmers primarily express intent, the semantics
+of computations, and the constraints and guarantees those computations
+must satisfy. The compiler and runtime choose implementation mechanisms
+where the declared contracts and Implementation Strategy permit it.
+
+This delegation must preserve correctness, predictability, and the
+program's efficiency requirements. Explicit control remains available
+when automatic choices cannot meet those requirements or when explicit
+control makes the computation easier to understand and predict.
+Semantic changes remain explicit; inference and implementation choices
+do not authorize hidden changes to program meaning.
+
 ## Execution Program
 
 Orthon believes a program should be fully defined — not just its source
@@ -208,7 +224,7 @@ The vision above defines six concrete goals, documented in
 1. **Architectural Integrity** — the language itself is a SOLID system.
 2. **Inherited Wisdom** — keep Python/Java's strengths, fix their flaws.
 3. **Comfortable by Construction** — reading is easier than writing;
-   Principle of Least Astonishment.
+   predictable behavior and semantic leverage reduce programmer burden.
 4. **LLM Readiness** — the same properties that help humans help LLMs.
 5. **Execution Integrity** — programs are fully-defined, portable
    artifacts.

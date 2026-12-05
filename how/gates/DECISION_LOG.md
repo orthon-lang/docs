@@ -6258,3 +6258,59 @@ Recorded in EDR-096 as open, not decided: DEF-a (whether variadic functions, cal
 **Resolutions applied (2026-10-22).** R1–R4 (Logical Consistency) were applied as proposed text, awaiting sign-off of EDR-098: the umbrella term Contract is a proposed entry in `GLOSSARY.md` (R1), and EDR-098 Decision item 10 states the base case of F2 (R2), the matching rule by subject (R3), and the binding of `obeys` to one overload with no associated types on a callable member (R4). The gate verdict stays Flag until the author confirms the resolutions at sign-off. R5–R8 were applied the same day as proposed text: EDR-098 Decision item 11 records that function-level conformance is a Level 2 pattern and why the sugar is kept (R5) and that the `invariant` rule is separately reviewable without a split (R6); the deferrals are registered with triggers in `how/concepts/research/deferrable/CONTRACT_DEFERRALS_V02.md` (R7); a draft of the per-concept interactions is in `notes/trait-contract-unification-interactions.md` (R8), while the formal pair-wise matrix in `what/CROSS_CUTTING.md` remains Phase 6 work. The Simplicity and Architectural Integrity verdicts stay Flag. R9–R12 were applied the same day as proposed text: EDR-098 Decision item 5 qualifies the violation rule (termination is defined when the check is enabled; under elision a violated contract is an undetected program error) (R9); the strategy documents carry a proposed note on contracts with no new default and a minimal diagnostic payload for the embedded strategy (R10); the precedents were checked against primary documentation (Eiffel and SPARK verified, Rust verified, Dafny partly, Liskov-Wing and Meyer citations verified) and no production precedent for the unification was found, and the F2 surfacing plan is in `CONTRACT_DEFERRALS_V02.md` (R11); the words decision is confirmed as routed through the two syntax-queue rows and the rename cascade is sized for both options (R12). The Implementation Independence and Long-Term Maintainability verdicts stay Flag. R13–R15 were applied the same day: the measurement protocol is written in `notes/trait-contract-unification-llm-measurement.md` (12 tasks, two or more models, 10 samples per task, a control run, an error taxonomy, a 90 percent threshold) and **the gate measurement has not been run**, so no gate-grade sampling evidence exists (R13). A pilot of the protocol was made on 2026-10-22 (10 runs: contract variants 88/96, control 14/14, a single root cause, task T6, which was a gap in the schema; not a gate measurement) and found nine defects, fixed in the protocol revision of 2026-10-23, see the notes file; the position of the conformance statement and the receiver spelling are registered as blocking items in `CONFORMANCE_SYNTAX.md` and its syntax-queue row, with nothing decided (R14); EDR-098 Decision item 13 specifies the message and hint for the conditions-only header, `self` in the short form, a function obeying a contract whose member is not `call`, and a function obeying a multi-member contract (R15). The LLM Generability verdict stays Flag; all fifteen resolutions R1–R15 are now applied as proposed text and await the author's decision.
 
 **Gates not applied:** none.
+
+
+---
+
+## Entry: Semantic Leverage (EDR-104)
+
+**Date:** 2026-12-05
+**Artifact validated:** [GOALS.md — Goal 3](../../why/GOALS.md#goal-3-comfortable-by-construction)
+**Decision recorded as:** [EDR-104](../decision_records/architecture/EDR-104-semantic-leverage.md)
+**Human Sign-off:** Reviewed-by: Solo author · Date: 2026-12-05 · Verdict: LOCKED
+
+**Gate selection:** This Tier 1 design-objective clarification changes no
+language rule. Logical consistency and architectural integrity check its
+relationship to accepted principles; conceptual simplicity checks the
+integration into existing documents. No language construct is proposed,
+so the full seven-gate feature review does not apply.
+
+### 1. `LOGICAL_CONSISTENCY_GATE` — Socratic Method
+
+**Reasoning.** Could delegation authorize hidden changes to program meaning?
+VISION explicitly excludes that interpretation. Could automatic choices
+prevent required control? Goal 3 retains explicit control for insufficient
+or unsuitable automatic choices. Could moving complexity become a goal in
+itself? Goal 3 places elimination before inference and delegation. These
+boundaries preserve Explicit Semantics and Intent Over Implementation.
+
+**Verdict: Pass.**
+
+### 2. `ARCHITECTURAL_INTEGRITY_GATE` — Logical Analysis
+
+**Reasoning.** The objective concerns why designs are chosen. Goal 3 is its
+canonical destination; VISION describes the intended programmer experience,
+MANIFESTO states the belief, and ZEN provides design aphorisms. None defines
+a new primitive, Policy type, syntax, or dependency. Implementation choices
+remain bounded by contracts and the selected Implementation Strategy, and
+DESIGN_PRINCIPLES remains unchanged.
+
+**Verdict: Pass.**
+
+### 3. `CONCEPTUAL_SIMPLICITY_GATE` — Scientific Method
+
+**Reasoning.** The hypothesis is that the objective can fit the existing
+Why documents without a standalone concept. Inspection of the revised
+artifacts finds one integrated statement, rationale, and criteria in Goal 3,
+a short manifesto item, and aphorisms without a new ZEN section. The author
+confirmed this structure. This is document-level evidence, not an empirical
+claim about the usability or performance of future implementations.
+
+**Verdict: Pass.**
+
+**Gates not applied:** User Value, Implementation Independence, Long-term
+Maintainability, and LLM Generability; no language construct, implementation
+mechanism, compatibility rule, or code-generation form is introduced.
+
+**Overall:** Pass for this Why-layer integration. Future feature proposals
+must independently demonstrate compliance through their applicable gates.
