@@ -190,7 +190,7 @@ The resolution process is defined in
 | **EDR** | [EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md) |
 | **Specification** | [`concepts/TYPE_INFERENCE.md`](concepts/TYPE_INFERENCE.md) |
 | **Classification** | Language (D-03) |
-| **Summary** | Local bidirectional inference (top-down + bottom-up within function bodies). Explicit annotations at public API boundaries (parameters and return types). Generic type argument inference at call sites. Turbofish `::<T>` disambiguation. No cross-module inference. Inferred types inspectable via Schema Provider. Defer `: Type` concrete syntax to Phase 5. Depends on EQUALITY (EDR-017) for type unification. |
+| **Summary** | Local bidirectional inference (top-down + bottom-up within function bodies). Explicit annotations at public API boundaries (parameters and return types). Generic type argument inference at call sites. Turbofish `::<T>` disambiguation. No cross-module inference. Scripts and REPL submissions are statically checked before execution ([EDR-105](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md)). Inferred types inspectable via Schema Provider. Defer `: Type` concrete syntax to Phase 5. Depends on EQUALITY (EDR-017) for type unification. |
 | **Primitive Decomposition** | Inferred type → compiler-determined, not primitive-expressible; type annotation at API boundary → `identifier` (type name) + `scope`; type unification → `===` applied to type structures per EDR-017. The inference algorithm, constraint solving, and type unification are compiler-level services beyond primitive composition. |
 
 ### TYPE_LEVEL_NULL_SAFETY
@@ -438,17 +438,6 @@ The resolution process is defined in
 | **Classification** | Language (D-03) |
 | **Summary** | Functions defined outside their receiver type but called with method-call syntax: `expr.method()`. Static dispatch based on static receiver type. No access to private members. Explicit import required across modules. Member function takes precedence over extension. Extension properties supported (computed only, no backing fields). |
 | **Primitive Decomposition** | Extension function call → compiler-resolved static dispatch based on receiver type + import scope. Not expressible via primitive composition — requires compiler recognition of receiver-call syntax on types from other modules. |
-
-### GRADUAL_TYPING
-
-| Field | Value |
-|-------|-------|
-| **Status** | Accepted |
-| **EDR** | [EDR-059](../how/decision_records/architecture/EDR-059-gradual-typing.md) |
-| **Specification** | [`concepts/GRADUAL_TYPING.md`](concepts/GRADUAL_TYPING.md) |
-| **Classification** | Language (D-03) |
-| **Summary** | Optional type annotations with selective type checking. Types inferred for all expressions — explicit annotations never required but always accepted. Boundary checks at typed/untyped interface. No separate declaration files. REPL and scripts operate dynamically. Global consistency pass as optional lint. Critical for LLM adoption — LLMs generate minimal-annotation code while compiler catches errors. |
-| **Primitive Decomposition** | Inferred type → compiler-determined, not primitive-expressible. Boundary check → compiler-inserted type assertion at function call interface. The inference algorithm, consistency pass, and selective checking are compiler-level services beyond primitive composition. |
 
 ### SMART_CAST
 

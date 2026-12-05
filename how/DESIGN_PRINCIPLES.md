@@ -105,9 +105,9 @@ Two orthogonal axes must not be conflated:
   never embedded in the representation itself.
 
 Data carries no imposed semantic meaning until a Data Modifier or a schema
-at a boundary interprets it. Gradual typing
-([EDR-059](../how/decision_records/architecture/EDR-059-gradual-typing.md))
-makes annotations optional; constrained types
+at a boundary interprets it. Type inference
+([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md))
+allows some annotations to be omitted. Constrained types
 ([EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md))
 place validation at entry boundaries only. This principle makes the
 schema/representation split explicit and reconciles it with transparent

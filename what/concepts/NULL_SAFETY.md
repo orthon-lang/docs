@@ -114,8 +114,7 @@ match user:
 
 1. Should `Option<T>` support `?` (Result-style propagation) or only `?.` and explicit combinators?
 2. Should `None` carry a message or context (e.g., `None("user not found")`)?
-3. Interaction with gradual typing: what happens when `Option<T>` crosses a typed/untyped boundary?
-4. Should collections have `find`-like methods that return `Option`, or is that always explicit at the call site?
+3. Should collections have `find`-like methods that return `Option`, or is that always explicit at the call site?
 
 ## Decision History
 

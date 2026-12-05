@@ -285,7 +285,7 @@ DOP's four principles and their realization in Orthon:
 | Separate code from data | [Data First](../how/DESIGN_PRINCIPLES.md) — Data vs. [Data Modifier](#data-modifier) |
 | Represent data with generic structures | The seven [Representations](#representation) |
 | Data is immutable | [Data Is Immutable by Default](../how/DESIGN_PRINCIPLES.md); `SEMANTIC_MODEL.md` § Mutation |
-| Schema separate from representation | [Schema Separate from Representation](../how/DESIGN_PRINCIPLES.md); gradual typing (EDR-059), constrained types (EDR-080) |
+| Schema separate from representation | [Schema Separate from Representation](../how/DESIGN_PRINCIPLES.md); type inference (EDR-027), constrained types (EDR-080) |
 
 - **Source:** [EDR-090](../how/decision_records/architecture/EDR-090-data-oriented-programming.md), [`DESIGN_PRINCIPLES.md`](../how/DESIGN_PRINCIPLES.md) § Data First
 - **See also:** [Data](#data), [Data Modifier](#data-modifier), [Representation](#representation), [Schema](#schema)
@@ -1759,14 +1759,13 @@ boundary (construction, assignment, parameter passing), never embedded in
 the data representation itself. Schema is orthogonal to
 [Representation](#representation): representation is the always-present,
 transparent structural shape of data; schema is the optional semantic label
-applied at boundaries. Gradual typing
-([EDR-059](../how/decision_records/architecture/EDR-059-gradual-typing.md))
-makes schema optional; constrained types
+applied at boundaries. Type inference ([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md)) allows some type
+annotations to be omitted. Constrained types
 ([EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md))
 validate at entry boundaries only.
 
 - **Source:** [EDR-090](../how/decision_records/architecture/EDR-090-data-oriented-programming.md), [`DESIGN_PRINCIPLES.md`](../how/DESIGN_PRINCIPLES.md) § Schema Separate from Representation
-- **See also:** [Representation](#representation), [Data](#data), [Constrained Type](#constrained-type), [Gradual Typing](#gradual-typing)
+- **See also:** [Representation](#representation), [Data](#data), [Constrained Type](#constrained-type), [Type Inference](#type-inference)
 
 ### Semantic Dimension
 
@@ -2343,25 +2342,6 @@ Extension functions from other packages must be explicitly imported. Member func
 
 - **Source:** `../what/concepts/EXTENSION_FUNCTIONS.md` (EDR-058)
 - **See also:** [Trait](#trait), [Static Dispatch](#static-dispatch)
-
----
-
-## G (continued)
-
-### Gradual Typing
-
-A type system where type annotations are optional — the programmer may start with unannotated code and add types incrementally. Orthon uses gradual typing with global inference: types are inferred for all expressions, explicit annotations are never required but always accepted.
-
-```orthon
-name = "Alice"       # type inferred
-fun greet(person: Person) -> String:
-    "Hello, {person.name}!"
-```
-
-Boundary checks are inserted at typed/untyped function interfaces. The compiler runs a global consistency pass as an optional lint. No separate declaration files — type information lives alongside code. Critical for LLM adoption.
-
-- **Source:** `../what/concepts/GRADUAL_TYPING.md` (EDR-059)
-- **See also:** [Type Inference](#type-inference), [Boundary Check](#boundary-check)
 
 ---
 

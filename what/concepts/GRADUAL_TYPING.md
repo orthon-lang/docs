@@ -1,5 +1,9 @@
 # Gradual Typing
 
+> **SUPERSEDED.** [EDR-105](../../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md)
+> replaces EDR-059. See [Type Inference](TYPE_INFERENCE.md) for the active rules.
+> The original concept is retained below for historical reference.
+
 ## Issue (Why)
 
 How does a language support both rapid prototyping (dynamic typing, no annotation overhead) and production safety (static checking, compile-time guarantees)? Languages typically choose one side:

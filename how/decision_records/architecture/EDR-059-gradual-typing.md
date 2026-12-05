@@ -1,6 +1,6 @@
 # EDR-059: Gradual Typing — Optional Type Annotations with Selective Type Checking
 
-**Status:** Accepted
+**Status:** Superseded by [EDR-105](EDR-105-static-type-checking-in-scripts-and-the-repl.md)
 
 **Date:** 2026-07-27
 

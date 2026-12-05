@@ -185,7 +185,7 @@ Traits with explicit `impl` blocks. Static dispatch by default — generic funct
 3. How do traits interact with Orthon's Metadata Protocol (`@`)?
 4. Should trait bounds be expressible in the Schema Provider for LLM querying?
 5. What is the precise interaction between traits and Orthon's Declaration Kinds (`fun`/`proc`/`new`)? Can a trait declare a `proc` method that requires mutable access?
-6. **Keyword for the trait-object marker.** `dyn` is provisional abstract syntax for the erased, dynamically-dispatched handle. Concrete naming is a Phase 5 syntax decision, coupled with the untyped side of gradual typing — [`GRADUAL_TYPING.md`](GRADUAL_TYPING.md) Open Question 4 reserves "dynamic" for that side. Candidate keywords are `dyn`, `any`, and `dynamic` (the latter only if the gradual/untyped side takes `untyped`).
+6. **Keyword for the trait-object marker.** `dyn` is provisional abstract syntax for the erased, dynamically-dispatched handle. Concrete naming remains a Phase 5 syntax decision.
 
 ## Decision History
 

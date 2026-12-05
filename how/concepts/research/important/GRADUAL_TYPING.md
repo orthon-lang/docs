@@ -116,9 +116,8 @@ element type remains unresolved, report a static diagnostic.
 This outcome follows [EDR-027](../../../decision_records/architecture/EDR-027-type-inference.md)
 and the static checking requirement in
 [EDR-077](../../../decision_records/architecture/EDR-077-reject-dynamic-typing.md).
-The dynamic execution mode described above and in
-[EDR-059](../../../decision_records/architecture/EDR-059-gradual-typing.md)
-requires formal reconciliation with this outcome.
+[EDR-105](../../../decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md) supersedes EDR-059
+and records the static checking requirement.
 
 ---
 

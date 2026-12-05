@@ -59,8 +59,7 @@ fields are filled; see
 
 ### 3. Type System
 
-- **Orthon position:** gradual typing ([EDR-059](../how/decision_records/architecture/EDR-059-gradual-typing.md));
-  local bidirectional inference with explicit API boundaries
+- **Orthon position:** static checking with local bidirectional inference and explicit API boundaries
   ([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md));
   nominal-by-default with opt-in structural ([EDR-044](../how/decision_records/architecture/EDR-044-structural-typing.md));
   untagged unions ([EDR-045](../how/decision_records/architecture/EDR-045-union-intersection-types.md));
@@ -72,11 +71,8 @@ fields are filled; see
   inference — no full HM, no HKT, no dependent types, no recursive
   type-level language; the annotation burden is concentrated at public
   API boundaries.
-- **New contradiction:** gradual typing moves the soundness guarantee to
-  runtime boundary checks, so "no hidden behaviour" collides with type
-  assertions that can fail only when code runs; and boundary-level
-  annotation means internal type freedom and external type strictness can
-  diverge — the guarantee is only as strong as the boundary.
+- **New contradiction:** small REPL submissions shorten the feedback loop,
+  while some expressions need expected type information before evaluation.
 
 ### 4. Abstraction and Composition
 
@@ -240,7 +236,7 @@ which is exactly the raw material for the negation of negation.
 
 ### 3. Type System
 - [TYPE_INFERENCE](../how/decision_records/architecture/EDR-027-type-inference.md) — local bidirectional inference
-- [GRADUAL_TYPING](../how/decision_records/architecture/EDR-059-gradual-typing.md) — optional annotations, boundary checks
+- [EDR-105](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md) — static checking for scripts and the REPL
 - [TYPE_LEVEL_NULL_SAFETY](../how/decision_records/architecture/EDR-028-type-level-null-safety.md) — flow narrowing on `Option`
 - [SMART_CAST](../how/decision_records/architecture/EDR-060-smart-cast.md) — flow-sensitive narrowing
 - [LITERAL_TYPES](../how/decision_records/architecture/EDR-043-literal-types.md) — values as singleton types

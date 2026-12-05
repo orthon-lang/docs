@@ -574,7 +574,7 @@ Verified by category. All concepts decompose onto the 10 primitives (see § 10.8
 |----------|-------|----------------------------|------|
 | **Control flow** | `ASYNC_AWAIT.md`, `EMIT_AS_INTERMEDIATE_RESULT.md`, `GENERATORS.md`, `ITERATION_LOOP.md` | `function` + `call` + `scope` | None |
 | **Data structures** | `ALGEBRAIC_DATA_TYPES.md`, `COLLECTION_LITERAL_SYNTAX.md`, `PERSISTENT_DATA_STRUCTURES.md`, `SLOTS.md`, `SPAN.md` | `pack/unpack` + `identifier` + `scope` | None |
-| **Type system** | `GRADUAL_TYPING.md`, `LITERAL_TYPES.md`, `SMART_CAST.md`, `STRUCTURAL_TYPING.md`, `TYPE_LEVEL_COMPUTATION.md`, `UNION_INTERSECTION_TYPES.md` | `function` + `identifier` + `pack/unpack` | None |
+| **Type system** | `LITERAL_TYPES.md`, `SMART_CAST.md`, `STRUCTURAL_TYPING.md`, `TYPE_LEVEL_COMPUTATION.md`, `UNION_INTERSECTION_TYPES.md` | `function` + `identifier` + `pack/unpack` | None |
 | **Metaprogramming** | `DECLARATION_BY_ASSIGNMENT.md`, `DECLARATIVE_CONSTRUCTS.md`, `EXTENSION_FUNCTIONS.md`, `NAMED_AND_OPTIONAL_PARAMETERS.md` | `function` + `call` + `identifier` | None |
 | **Concurrency** | `ASYNC_AS_EXPLICIT_MODIFIER.md`, `CONCURRENCY.md`, `PUSH_STREAMS.md` | `reference` + `scope` + `function` | None |
 | **Behavioral contracts** | `CONTRACTS.md`, `DELEGATION.md`, `PROPERTIES.md`, `COMMAND_PATTERN_VIA_DELEGATE.md` | `function` + `identifier` + `call` | None |

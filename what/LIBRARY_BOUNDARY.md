@@ -26,7 +26,7 @@
 
 | Category | Count | Concepts |
 |----------|-------|----------|
-| **Language** | 37 | EQUALITY, NULL_SAFETY, TRAITS, ERROR_HANDLING, LAZY_SEQUENCE_GENERATORS, ITERATOR_PROTOCOL, ERROR_UNION, GENERICS, PATTERN_MATCHING, PATTERN_MATCHING_DISPATCH, TYPE_INFERENCE, TYPE_LEVEL_NULL_SAFETY, AST_MACROS, COMPILER_AS_STATIC_ANALYZER, COMPILE_TIME_EXECUTION, CONCURRENCY_MODEL, ALGEBRAIC_DATA_TYPES, LITERAL_TYPES, STRUCTURAL_TYPING, UNION_INTERSECTION_TYPES, TYPE_LEVEL_COMPUTATION, ASYNC_AWAIT, GENERATORS, EMIT_AS_INTERMEDIATE_RESULT, ITERATION_LOOP, UNPACKING, CONTRACTS, EXTENSION_FUNCTIONS, GRADUAL_TYPING, SMART_CAST, SLOTS, SPAN, CONTEXT_LIMITED_MODULES, DECLARATION_BY_ASSIGNMENT, COMMAND_PATTERN_VIA_DELEGATE, CONSTRAINED_TYPES, REQUIRE_USING_DEPENDENCY_SLOTS |
+| **Language** | 36 | EQUALITY, NULL_SAFETY, TRAITS, ERROR_HANDLING, LAZY_SEQUENCE_GENERATORS, ITERATOR_PROTOCOL, ERROR_UNION, GENERICS, PATTERN_MATCHING, PATTERN_MATCHING_DISPATCH, TYPE_INFERENCE, TYPE_LEVEL_NULL_SAFETY, AST_MACROS, COMPILER_AS_STATIC_ANALYZER, COMPILE_TIME_EXECUTION, CONCURRENCY_MODEL, ALGEBRAIC_DATA_TYPES, LITERAL_TYPES, STRUCTURAL_TYPING, UNION_INTERSECTION_TYPES, TYPE_LEVEL_COMPUTATION, ASYNC_AWAIT, GENERATORS, EMIT_AS_INTERMEDIATE_RESULT, ITERATION_LOOP, UNPACKING, CONTRACTS, EXTENSION_FUNCTIONS, SMART_CAST, SLOTS, SPAN, CONTEXT_LIMITED_MODULES, DECLARATION_BY_ASSIGNMENT, COMMAND_PATTERN_VIA_DELEGATE, CONSTRAINED_TYPES, REQUIRE_USING_DEPENDENCY_SLOTS |
 | **Standard Library** | 16 | COMPOSABLE_COLLECTION_OPS, CONCURRENCY, PUSH_STREAMS, OBJECT_INITIALIZATION, COLLECTION_LITERAL_SYNTAX, DATACLASSES, DELEGATION, NAMED_AND_OPTIONAL_PARAMETERS, SORTING, DECLARATIVE_MULTI_KEY_SORT, IMMUTABLE_DATE_TIME, PERSISTENT_DATA_STRUCTURES, DERIVE_SERIALIZATION, DECLARATIVE_CONSTRUCTS, PROPERTIES, COPY_ON_WRITE |
 | **Policy** | 3 | ALLOCATION, REGION_BASED_MEMORY_MANAGEMENT, EXECUTION_PROGRAM |
 | **Rejected** | 4 | PROTOTYPE, SIGNIFICANT_WHITESPACE, DYNAMIC_TYPING, CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION |
@@ -78,7 +78,7 @@ Essential-tier concepts are the semantic bedrock of Orthon — must-haves for v0
 
 Important-tier concepts add ergonomics, expressiveness, and safety guarantees beyond the essential core. Of the 36 important-tier research files, the Decision Pipeline classified:
 
-**Language (20):**
+**Language (19):**
 1. ALGEBRAIC_DATA_TYPES — combined sum/product declaration
 2. LITERAL_TYPES — values as singleton types
 3. STRUCTURAL_TYPING — structural trait satisfaction (opt-in)
@@ -91,14 +91,13 @@ Important-tier concepts add ergonomics, expressiveness, and safety guarantees be
 10. UNPACKING — destructuring assignment matching pack/unpack
 11. CONTRACTS — requires/ensures/invariant clauses
 12. EXTENSION_FUNCTIONS — method-call syntax on external types
-13. GRADUAL_TYPING — optional type annotations with selective checking
-14. SMART_CAST — flow-sensitive type narrowing after checks
-15. SLOTS — fixed-field storage for types
-16. SPAN — lifetime-tracked safe memory view
-17. CONTEXT_LIMITED_MODULES — module system with effect isolation
-18. DECLARATION_BY_ASSIGNMENT — first assignment creates variable
-19. COMMAND_PATTERN_VIA_DELEGATE — existing delegate/function coverage
-20. REQUIRE_USING_DEPENDENCY_SLOTS — `require`/`using` keyword split for dependency resolution (Level 2)
+13. SMART_CAST — flow-sensitive type narrowing after checks
+14. SLOTS — fixed-field storage for types
+15. SPAN — lifetime-tracked safe memory view
+16. CONTEXT_LIMITED_MODULES — module system with effect isolation
+17. DECLARATION_BY_ASSIGNMENT — first assignment creates variable
+18. COMMAND_PATTERN_VIA_DELEGATE — existing delegate/function coverage
+19. REQUIRE_USING_DEPENDENCY_SLOTS — `require`/`using` keyword split for dependency resolution (Level 2)
 
 **Standard Library (15):**
 1. CONCURRENCY — StdLib utilities on delegate model (channels, select)
@@ -129,7 +128,7 @@ See EDR-075 through EDR-078 and [`how/concepts/research/reject/README.md`](../ho
 
 1. PROTOTYPE (EDR-075) — prototype-based object model contradicts Orthon's nominal trait system
 2. SIGNIFICANT_WHITESPACE (EDR-076) — violates Explicitness and LLM Generability
-3. DYNAMIC_TYPING (EDR-077) — contradicts Declarative-With-Static-Guarantees; Gradual Typing covers the use case
+3. DYNAMIC_TYPING (EDR-077) — contradicts Declarative-With-Static-Guarantees; static inference covers concise scripts and prototypes
 4. CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION (EDR-078) — superseded by traits + primitive blocks
 
 ### Deferrable Tier (50 concepts)

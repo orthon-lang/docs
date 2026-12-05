@@ -117,6 +117,12 @@ fun internal_helper(data: String) -> Int    # explicit, acts as documentation
 
 The concrete `: Type` annotation syntax is determined in Phase 5 (Syntax). The semantic model established here is independent of the concrete syntax used for annotations.
 
+## Scripts and the REPL
+
+[EDR-105](../../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md) applies static checking
+before execution to scripts and REPL submissions. Inference is available in
+permitted positions. An unresolved type produces a diagnostic before execution.
+
 ## Default Strategy
 
 Bidirectional inference within function bodies. Explicit annotations at function boundaries and all public API surfaces. Generic type arguments inferred at call sites. Turbofish `::<T>` for disambiguation. No cross-module inference. Inferred types exposed via Schema Provider.
