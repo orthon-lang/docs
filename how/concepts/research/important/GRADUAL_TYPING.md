@@ -104,7 +104,21 @@ Type inference uses a **bidirectional algorithm** (local type information + top-
 
 ## Decision History
 
-*To be filled during Concept Design Review (Milestone 2).*
+### Review outcome (2026-12-05)
+
+**LOCKED — Static checking applies to ordinary code, prototypes, scripts, and
+REPL submissions before execution.** An annotation may be omitted where
+[type inference](../../../../what/concepts/TYPE_INFERENCE.md) determines a
+unique type and the position permits inference. For an empty list literal,
+an expected type such as `List<Int>` can supply the element type. If the
+element type remains unresolved, report a static diagnostic.
+
+This outcome follows [EDR-027](../../../decision_records/architecture/EDR-027-type-inference.md)
+and the static checking requirement in
+[EDR-077](../../../decision_records/architecture/EDR-077-reject-dynamic-typing.md).
+The dynamic execution mode described above and in
+[EDR-059](../../../decision_records/architecture/EDR-059-gradual-typing.md)
+requires formal reconciliation with this outcome.
 
 ---
 
