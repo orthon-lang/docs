@@ -1,6 +1,11 @@
 # EDR-061: Copy-on-Write — Memory Optimisation for Value Semantics
 
-**Status:** Accepted
+**Status:** Superseded by [EDR-106](EDR-106-copy-on-write-scope-and-reference-boundary.md)
+
+> **Historical record:** EDR-106 retains CoW's optimization classification
+> and default collection role, but withdraws this record's CoW-specific
+> `shared`, RC/cycle, and no-borrow-checker claims. The original text below
+> is retained as provenance, not the current contract.
 
 **Date:** 2026-07-27
 

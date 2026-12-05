@@ -80,7 +80,7 @@ These are research alternatives, not accepted rules. In the second policy a comm
 
 ### Working Direction — Scope-Bounded Borrowing
 
-The author selected policy 2 above: one owner and scope-bounded borrowed handles, aligned with [Borrow Scopes](../essential/OWNERSHIP_BORROW_SCOPES.md). This is a working review direction; the cleanup explanation and CoW interaction are still under discussion, not a completed LOCK or EDR amendment.
+The author selected policy 2 above: one owner and scope-bounded borrowed handles, aligned with [Borrow Scopes](../essential/OWNERSHIP_BORROW_SCOPES.md). This remains a working direction for the Reference hypothesis, not acceptance of a new reference construct. The separate CoW scope boundary is LOCKED and recorded in EDR-106; it does not finalize this hypothesis's cleanup or synchronization protocol.
 
 The prohibition is a static validity condition, not a runtime request to postpone destruction. Borrow scopes must end before owner cleanup. Cleanup then occurs at the owner's specified destruction point; ending the last borrow merely removes the restriction and does not itself destroy the object. A program whose borrow escapes past owner destruction is rejected. Moving ownership must preserve the existing lifetime obligations; invalidating an old binding is not destruction of the transferred object. Explicit early-close details remain in [Resource Lifecycle](../essential/OWNERSHIP_RESOURCE_LIFECYCLE.md).
 
@@ -131,11 +131,11 @@ The [Core Inclusion Filter](../../../architecture/CORE_INCLUSION_FILTER.md) requ
 
 ## COPY_ON_WRITE Dependency and Foundation Handoff
 
-UAT finding **G-04.1-1d** remains open. [COPY_ON_WRITE](../../../../what/concepts/COPY_ON_WRITE.md) and [EDR-061](../../../decision_records/architecture/EDR-061-copy-on-write.md) combine a value-preserving optimization with `shared` reference semantics. Physical buffer sharing under CoW must remain observationally equivalent to independent values. Shared identity intentionally permits later operations to observe updates to the same entity. These are different contracts.
+The author clarified on 2026-12-05 that shared mutable state is outside CoW and no separate `shared CoW` facility is needed. [COPY_ON_WRITE](../../../../what/concepts/COPY_ON_WRITE.md), its registry summary, and glossary now describe only the value-preserving optimization. [EDR-106](../../../decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md) now supersedes EDR-061 and withdraws its bundled `shared` claims after explicit author LOCKED sign-off. Physical buffer sharing under CoW must remain observationally equivalent to independent values. Shared identity intentionally permits later operations to observe updates to the same entity. These are different contracts.
 
 **Foundation must decide:** the distinction between borrowed references, unique owning handles, and shared-identity handles; the latter's lifetime responsibility, aliasing and mutation rules, cross-context eligibility, and whether synchronized access is supported through existing contexts, a library contract, or a missing primitive. It must also determine whether `shared` is a semantic type, a representation modifier, a keyword, or a historical spelling requiring amendment.
 
-**COPY_ON_WRITE may proceed independently** as research into preserving value semantics efficiently. Its `shared` examples and blanket claims that no ownership checking is needed cannot close G-04.1-1d until Foundation supplies the contract and the affected documents are reviewed. No checkbox constitutes that decision.
+**COPY_ON_WRITE proceeds independently** as a value-preserving optimization; it does not need a new Reference decision to establish that boundary. G-04.1-1d is resolved by EDR-106 and the aligned concept text; the present Reference hypothesis remains open. Foundation owns the separate Reference/Ownership questions and must not reintroduce them as a CoW-specific facility. No checkbox constitutes acceptance of those separate semantics.
 
 Routing: [ownership question tracker](../../../../notes/ownership-open-questions.md) and [04.1 discrepancy G-04.1-1d](../../../../.planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md). This research does not amend an EDR or certify Human Sign-off.
 

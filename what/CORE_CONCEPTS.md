@@ -455,10 +455,10 @@ The resolution process is defined in
 | Field | Value |
 |-------|-------|
 | **Status** | Accepted |
-| **EDR** | [EDR-061](../how/decision_records/architecture/EDR-061-copy-on-write.md) |
+| **EDR** | [EDR-106](../how/decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md) (supersedes EDR-061) |
 | **Specification** | [`concepts/COPY_ON_WRITE.md`](concepts/COPY_ON_WRITE.md) |
 | **Classification** | StdLib / Implementation Strategy (D-03) |
-| **Summary** | Copy-on-write memory optimisation for value-semantics collections. Assignment shares data (logical copy); mutation triggers clone only if shared. `shared` keyword for explicit reference semantics. CoW is DEFAULT_STRATEGY's mechanism for value semantics — the language surface does not expose CoW. No borrow checker required. Deterministic destruction. |
+| **Summary** | Copy-on-write memory optimisation for independent value-semantics collections. Backing storage may be shared; permitted mutation copies it when needed to preserve other logical values. No CoW-specific reference type or `shared` facility. Ownership and borrow rules still apply. Scope clarified by EDR-106 with author sign-off on 2026-12-05. |
 | **Primitive Decomposition** | CoW is an implementation technique for existing value-semantics primitives (`assignment` + `function`). The programmer writes value-semantics code; CoW is an invisible optimisation. No new primitive operations. |
 
 ### PROPERTIES

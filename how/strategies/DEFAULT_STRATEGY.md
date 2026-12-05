@@ -46,6 +46,24 @@ It targets general-purpose workloads where no single constraint
   for parallel task execution, balancing throughput with predictable
   resource usage.
 
+## Collection Value Storage
+
+[EDR-106](../decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md)
+retains copy-on-write for standard collections and accepts the
+[CoW scope clarification](../../what/concepts/COPY_ON_WRITE.md): ordinary copies remain independent logical values;
+backing storage may be shared until a permitted update needs separation.
+
+Destroying one logical value must not invalidate another value using the
+same backing storage. Internal retention is distinct from borrowed-reference
+lifetime and does not authorize shared mutable identity. Allocation,
+Algorithm, and Lifetime Policies must preserve the accepted value,
+ownership, and borrowing contracts. This section does not accept the pending
+Lifetime Policy profile or require reference counting as the mechanism.
+
+Collection coverage, copying granularity, uniqueness analysis, nested-value
+handling, FFI constraints, and storage bookkeeping remain implementation
+design questions. None introduces a `shared CoW` facility.
+
 ## Contracts (proposed by EDR-098)
 
 > Proposed by [EDR-098](../decision_records/architecture/EDR-098-trait-contract-unification.md); not accepted. It adds no new default: the rule of [`CONTRACTS.md`](../../what/concepts/CONTRACTS.md) applies unchanged.

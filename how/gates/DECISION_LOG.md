@@ -6314,3 +6314,89 @@ mechanism, compatibility rule, or code-generation form is introduced.
 
 **Overall:** Pass for this Why-layer integration. Future feature proposals
 must independently demonstrate compliance through their applicable gates.
+
+
+## Entry: Copy-on-Write Scope and Reference Boundary (EDR-106)
+
+**Date:** 2026-12-05
+**Artifact validated:** [Copy-on-Write](../../what/concepts/COPY_ON_WRITE.md)
+**Decision recorded as:** [EDR-106](../decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md)
+**Human Sign-off:** Reviewed-by: mniedre · Date: 2026-12-05 · Verdict: LOCKED
+
+**Gate selection:** Semantic scope refinement plus the existing optimization
+boundary. Logical Consistency and Architectural Integrity apply to semantic
+refinement; Implementation Independence checks the optimization contract.
+Conceptual Simplicity and Long-Term Maintainability are applied optionally.
+This withdraws Reference claims from CoW, not a globally specified Reference
+construct. No syntax, type form, Policy value, or new feature is accepted.
+
+### 1. `LOGICAL_CONSISTENCY_GATE` — Socratic Method
+
+**Reasoning.** Does storage sharing imply observable shared mutation? No:
+the independent logical values must retain independent behavior. Does an
+internal storage-use count confer ownership on a borrowed reference? No:
+borrowing remains bounded by referent lifetime. Does CoW permit a conflicting
+mutation during a live read borrow? No: access rules apply before storage
+optimization. Destroying either logical copy leaves the other valid. The
+concept, glossary, registry, and collection table now use these distinctions.
+
+**Verdict: Pass.**
+
+### 2. `ARCHITECTURAL_INTEGRITY_GATE` — Logical Analysis
+
+**Reasoning.** The semantic model defines value independence, ownership,
+exclusive mutation, and lifetime. Strategy may realize these contracts with
+CoW storage. Consequently no new reference primitive, keyword, or Policy
+type follows. The footprint names existing Allocation, Algorithm, and
+Lifetime Policies. The Default Strategy records the boundary without
+accepting its pending Lifetime profile. Foundation can define shared
+identity independently. This restores the existing layer separation.
+
+**Verdict: Pass.**
+
+### 3. `IMPLEMENTATION_INDEPENDENCE_GATE` — TRIZ
+
+**Reasoning.** Separate logical values from physical storage and preservation
+of semantics from choice of mechanism. Eager copying, CoW, uniqueness-based
+elision, and persistent representations can preserve the same independence.
+CoW remains the selected default collection technique, not a requirement for
+all Strategies or for RC, GC, inline storage, or cycle detection. Retaining
+storage for another logical copy does not change language-level destruction.
+No performance or compatibility of an unimplemented mechanism is asserted.
+
+**Verdict: Pass.**
+
+### 4. `CONCEPTUAL_SIMPLICITY_GATE` — Scientific Method
+
+**Reasoning.** The narrow hypothesis is that no CoW-specific sharing type is
+needed. The [review scenarios](../concepts/research/important/COPY_ON_WRITE.md#discriminating-scenarios)
+separate independent mutation, exclusive storage, destruction of either
+copy, conflicting borrowed access, synchronized identity, and FFI/resource
+constraints using existing operations. No additional type or primitive is
+needed to state their required outcomes. Physical copy frequency and
+analysis precision remain unverified implementation work. The review
+therefore supports narrowing the optimization scope, not a new Core feature.
+
+**Verdict: Pass.**
+
+### 5. `LONG_TERM_MAINTAINABILITY_GATE` — Einstein's Method
+
+**Reasoning.** One sentence states the concept: CoW avoids unnecessary
+physical copying of independent values. Removing shared identity and
+no-borrow-checker claims leaves that purpose intact. Reference contracts and
+storage algorithms can evolve independently. The retained cost is explicit:
+implementations must preserve views and account for storage-dependent update
+costs without changing logical lifetimes. Historical EDR-061 is retained
+with a supersession pointer instead of silently changing its decision.
+
+**Verdict: Pass.**
+
+**Gates not applied:** User Value and LLM Generability; no new user feature,
+grammar, type form, or schema is introduced. No empirical claim about LLM
+generation is made. A new synchronized-reference construct requires its own
+feature review.
+
+**Overall:** Pass for the scoped amendment. These are document-level
+reasoning checks, not compiler/runtime execution or a complete validation of
+Reference, FFI, or collection implementation. UAT finding G-04.1-1d is
+resolved; other UAT findings remain independent.

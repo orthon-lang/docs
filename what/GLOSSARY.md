@@ -1014,6 +1014,17 @@ trait Immutable    # marker trait, no methods
 - **Source:** `../what/concepts/PERSISTENT_DATA_STRUCTURES.md` (EDR-069)
 - **See also:** [Persistent Data Structure](#persistent-data-structure), [Value Semantics](#value-semantics)
 
+### Immutable Reference
+
+A discussion synonym for [Shared Reference](#shared-reference): a borrowed,
+read-only access path. The restriction applies to access through the
+reference, not permanent immutability of the data. Conflicting mutation is
+excluded while the borrow is live. This name does not introduce another
+reference mode or new syntax.
+
+- **Source:** [Reference primitive](PRIMITIVE_BLOCKS.md#326-reference), [Synchronized Reference research](../how/concepts/research/important/SYNCHRONIZED_REFERENCE.md)
+- **See also:** [Mutable Reference](#mutable-reference), [Owning Reference](#owning-reference)
+
 ### Intersection Type
 
 A structural, purely compile-time type combinator that merges the shape of
@@ -1341,6 +1352,27 @@ syntactically visible per Semantic Purity.
 - **Source:** `../what/PRIMITIVE_BLOCKS.md` § Metadata Protocol
 - **See also:** [Primitive Block](#primitive-block), [Semantic Purity](#semantic-purity), [Operator Equivalence](#operator-equivalence)
 
+### Mutable Reference
+
+A borrowed access path granting exclusive permission to mutate an existing
+value without taking ownership. Conflicting references cannot coexist with
+this access. Its lifetime is bounded by the referent's lifetime. This is the
+exclusive mode of the existing reference primitive, not a new primitive.
+
+- **Source:** [Reference primitive](PRIMITIVE_BLOCKS.md#326-reference), [Ownership and borrowing](SEMANTIC_MODEL.md#ownership)
+- **See also:** [Reference](#reference), [Shared Reference](#shared-reference), [Owning Reference](#owning-reference)
+
+### Mutex Reference
+
+**Research name candidate.** A proposed name for a
+[Synchronized Shared Reference](#synchronized-shared-reference) when its
+contract specifically guarantees mutually exclusive access. The name does
+not determine ownership, allocation, or a particular locking algorithm.
+It is not an accepted type, primitive, or spelling.
+
+- **Source:** [Synchronized Reference research](../how/concepts/research/important/SYNCHRONIZED_REFERENCE.md)
+- **See also:** [Mutable Reference](#mutable-reference), [Owning Reference](#owning-reference)
+
 ---
 
 ## N
@@ -1465,6 +1497,21 @@ Each language construct solves exactly one problem and combines freely with othe
 
 - **Source:** `../how/DESIGN_PRINCIPLES.md` § Orthogonality, `../why/VISION.md` § Comfortable by Design, `../why/ZEN.md`, `../why/MANIFESTO.md`
 - **See also:** [Minimal Core](#minimal-core), [Uniformity](#uniformity)
+
+### Owning Reference
+
+**Research term; author-selected meaning.** A handle that is the unique
+owner of its referent and carries responsibility for its lifetime and
+cleanup. Ownership may be transferred; it must not be silently duplicated.
+The previous handle loses ownership on transfer. The working direction
+requires borrowed access to end before referent destruction. Owning a value
+does not require an owning-reference representation in every case.
+
+This extends the vocabulary beyond the accepted non-owning reference
+primitive; its distinct type or primitive status and syntax remain open.
+
+- **Source:** [Author clarification](../how/concepts/research/important/SYNCHRONIZED_REFERENCE.md#author-clarification-and-accepted-baseline), [Ownership](SEMANTIC_MODEL.md#ownership)
+- **See also:** [Reference](#reference), [Shared Reference](#shared-reference), [Mutable Reference](#mutable-reference), [Synchronized Shared Reference](#synchronized-shared-reference)
 
 ---
 
@@ -1637,7 +1684,7 @@ is a Primitive Operation (Level 1) — it underlies class identity, borrowing,
 and delegate semantics.
 
 - **Source:** `../what/SEMANTIC_MODEL.md` § Identity, `../how/architecture/ARCHITECTURE.md` § Semantic Dependency Architecture
-- **See also:** [Primitive Operation](#primitive-operation), [Representation](#representation), [Binding Identity](#binding-identity)
+- **See also:** [Primitive Operation](#primitive-operation), [Representation](#representation), [Binding Identity](#binding-identity), [Shared Reference](#shared-reference), [Mutable Reference](#mutable-reference), [Owning Reference](#owning-reference), [Synchronized Shared Reference](#synchronized-shared-reference)
 
 ### Representation
 
@@ -1837,6 +1884,18 @@ A fundamental type representing a sequence of values produced over time. Unlike 
 - **Source:** `how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md` § Sequence and the `emit` Keyword
 - **See also:** [Representation](#representation)
 
+### Shared Reference
+
+A borrowed, read-only access path to an existing value. Multiple such
+references may coexist; conflicting mutable access is excluded while they
+are live. Shared access does not confer shared ownership or independently
+retain the referent. This is the shared mode of the existing reference
+primitive. It must not be confused with CoW's internal buffer sharing or
+with the historical `shared` keyword claims in EDR-061.
+
+- **Source:** [Reference primitive](PRIMITIVE_BLOCKS.md#326-reference), [Ownership](SEMANTIC_MODEL.md#ownership), [Lifetime](SEMANTIC_MODEL.md#lifetime)
+- **See also:** [Immutable Reference](#immutable-reference), [Mutable Reference](#mutable-reference), [Owning Reference](#owning-reference), [Synchronized Shared Reference](#synchronized-shared-reference), [Copy-on-Write](#copy-on-write-cow)
+
 ### Spawn
 
 > **⚠️ SUPERSEDED as a keyword — EDR-085 (Execution Context Invocation).**
@@ -1938,6 +1997,24 @@ named constant, or iota construct.
 
 - **Source:** `../what/concepts/ALGEBRAIC_DATA_TYPES.md`, [EDR-039](../how/decision_records/architecture/EDR-039-algebraic-data-types.md)
 - **See also:** [Algebraic Data Type](#algebraic-data-type), [Product Type](#product-type), [Exhaustiveness](#exhaustiveness), [Tagged Union](#tagged-union)
+
+### Synchronized Shared Reference
+
+**Research hypothesis.** A handle through which multiple callers request
+scoped, synchronized access to the same identity-bearing data. The current
+candidate grants exclusive access during a protected operation. The
+author-selected lifetime direction retains one owner and bounds borrowing
+by that owner's referent lifetime; borrowed handles do not independently
+keep the data alive.
+
+Synchronization and lifetime responsibility remain distinct. The access
+protocol, cross-context guarantees, name, syntax, and library-versus-Core
+classification are not accepted. Alternative names include Synchronized
+Reference, Mutex Reference, and the author's earlier Linear Reference.
+This hypothesis is separate from CoW.
+
+- **Source:** [Synchronized Reference research](../how/concepts/research/important/SYNCHRONIZED_REFERENCE.md), [Borrow scopes](../how/concepts/research/essential/OWNERSHIP_BORROW_SCOPES.md)
+- **See also:** [Shared Reference](#shared-reference), [Mutable Reference](#mutable-reference), [Owning Reference](#owning-reference), [Mutex Reference](#mutex-reference)
 
 ### System Error
 
@@ -2396,18 +2473,18 @@ Smart cast applies after `is`/`isnt` checks, `when` branches, and short-circuit 
 
 ### Copy-on-Write (CoW)
 
-A memory optimisation technique where assignment of a value shares the underlying data, and mutation triggers a copy only when the data is shared by multiple references. CoW is transparent to the programmer — they write value-semantics code.
+A memory optimisation technique for independent logical values. Copies may temporarily share backing storage; permitted mutation copies that storage when necessary to preserve the other values. CoW is transparent to the programmer and introduces no reference type.
 
 ```orthon
-data = [1, 2, 3]
-data2 = data              # shares buffer (no copy)
-data2[0] = 99             # clone happens here if shared
+var data = [1, 2, 3]
+var data2 = data          # independent value; may share backing storage
+data2[1] = 99             # first element; data remains unchanged
 ```
 
-CoW is the DEFAULT_STRATEGY's mechanism for implementing value semantics on standard collections. The `shared` keyword provides explicit reference semantics (RC-based sharing). CoW avoids the need for a borrow checker in common patterns.
+CoW is the DEFAULT_STRATEGY's mechanism for implementing value semantics on standard collections. Shared mutable identity is a separate Reference/Ownership concern. Existing borrow and lifetime rules still apply. EDR-106 records this scope clarification with author sign-off on 2026-12-05 and supersedes EDR-061.
 
-- **Source:** `../what/concepts/COPY_ON_WRITE.md` (EDR-061)
-- **See also:** [Value Semantics](#value-semantics), [Shared Keyword](#shared-keyword)
+- **Source:** [Copy-on-Write](concepts/COPY_ON_WRITE.md), [EDR-106](../how/decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md)
+- **See also:** [Value semantics](SEMANTIC_MODEL.md#identity), [Reference](#reference)
 
 ---
 

@@ -41,6 +41,16 @@ A Policy states *what* is preferred, not *how* to achieve it.
 This keeps Policies orthogonal, composable, and independent of the
 concrete implementation beneath them.
 
+## Copy-on-Write Boundary
+
+The [CoW scope clarification](../what/concepts/COPY_ON_WRITE.md) is accepted
+by [EDR-106](decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md). CoW implements independent collection values; Allocation,
+Algorithm, and Lifetime Policies may determine its storage and bookkeeping
+mechanisms. This adds no Policy type or value. Borrowing, mutation
+exclusivity, and observable destruction remain language-level constraints;
+no Policy may turn CoW into shared mutable reference semantics or permit a
+borrow to outlive its referent.
+
 ## Policy Catalogue
 
 Each Policy type relates to one or more language concepts. A Policy

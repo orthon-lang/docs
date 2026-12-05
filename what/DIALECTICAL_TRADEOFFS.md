@@ -30,7 +30,7 @@ fields are filled; see
 - **Trade-off accepted:** value semantics with no hidden aliasing; the
   cost of copying is pushed to the compiler via copy-on-write
   ([EDR-061](../how/decision_records/architecture/EDR-061-copy-on-write.md)),
-  so the programmer never expresses sharing.
+  so ordinary value copying does not require expressing backing-storage sharing.
 - **New contradiction:** "no hidden aliasing" relocates the *is-this-
   shared* decision from the source to a runtime sharing check, so the
   observable cost of mutation depends on a state the source does not
@@ -48,13 +48,15 @@ fields are filled; see
   ([EDR-034](../how/decision_records/architecture/EDR-034-allocation.md)).
 - **Competing positions:** manual `free` (C); tracing GC (Java, Go);
   ARC (Swift); ownership and borrowing (Rust).
-- **Trade-off accepted:** no GC and no full borrow checker — safety via
-  Span lifetime tracking plus copy-on-write value semantics, buying
-  predictability without ownership ceremony.
-- **New contradiction:** lifetime tracking narrower than a borrow checker
-  means the general *who-outlives-whom* question is only partially
-  decided statically; programs with complex lifetimes fall through to
-  runtime/CoW. The axis is not closed — see
+- **Trade-off accepted:** independent value copies can use CoW to reduce
+  copying cost; borrowed views still obey ownership, exclusivity, and
+  scope-based lifetime rules. CoW does not replace those checks; see the
+  [accepted scope clarification](concepts/COPY_ON_WRITE.md).
+- **New contradiction:** value independence permits hidden backing-storage
+  sharing, but views and FFI expose access paths whose validity must survive
+  permitted storage changes. Proving that validity adds analysis and API
+  constraints; copying does not solve arbitrary lifetime relationships.
+  Reference details remain open — see
   [`notes/ownership-open-questions.md`](../notes/ownership-open-questions.md).
 
 ### 3. Type System

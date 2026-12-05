@@ -47,9 +47,13 @@ let new_list = list.append(42)
 
 | Type | Mutation | Copy semantics | Sharing across versions |
 |---|---|---|---|
-| `List<T>` | Mutable | Reference (CoW on shared mutation) | No |
-| `Tuple` | Conditionally immutable | Value (deep copy on assignment) | No |
+| `List<T>` | Mutable | Independent values; CoW may share backing storage until mutation | No persistent-version guarantee |
+| `Tuple` | Conditionally immutable | Value; physical copying may be optimized | No persistent-version guarantee |
 | `PersistentList<T>` | Immutable (returns new version) | Value (structural sharing) | Yes |
+
+CoW storage sharing does not introduce reference semantics or a shared
+mutable object; see [Copy-on-Write](COPY_ON_WRITE.md). These rows describe
+observable copying contracts, not mandatory physical allocation behavior.
 
 ## Default Strategy
 
