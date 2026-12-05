@@ -142,6 +142,13 @@ proposals:
 
 ## Adding Research
 
+> **Note (2026-12-05):**
+> [Synchronized Reference](important/SYNCHRONIZED_REFERENCE.md) records the
+> author's proposed `Linear Reference`, unique transferable Owning reference,
+> synchronization alternatives, and the Foundation dependency of
+> `COPY_ON_WRITE`'s `shared` semantics. It is open research; neither a new
+> primitive nor a spelling is accepted.
+
 To add a new concept research document:
 
 1. Determine its tier (essential / important / deferrable) based on how

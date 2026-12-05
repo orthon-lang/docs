@@ -1,0 +1,152 @@
+# Synchronized Reference
+
+> **Status:** Open research hypothesis; no accepted semantics or syntax.
+> **Layer:** How — concept research.
+> **Date:** 2026-12-05.
+> **Tier:** important — a candidate abstraction for shared mutable access; admission as a Core primitive is a separate, unresolved claim.
+> **Source:** Author review of `COPY_ON_WRITE` and `Reference`.
+
+## Problem
+
+Allow different callers to update the same data through a safe, explicit access contract without making them assemble lifetime management and synchronization machinery themselves. Determine whether one named abstraction is sufficient or whether the existing primitive set lacks a necessary semantic operation.
+
+The author's proposed name is **Linear Reference**. This document uses **Synchronized Reference** as a provisional descriptive title, not an accepted term. In type theory, linearity concerns resource usage; it does not by itself establish mutual exclusion or linearizable concurrent operations. The [GHC linear-types guide](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/linear_types.html) illustrates the distinction through exactly-once consumption.
+
+Additional author-proposed names: **Mutex Reference** and **Synchronized Shared Reference**. The former emphasizes mutual exclusion; the latter emphasizes shared access with synchronization. Neither name selects a lifetime model. `Mutex` should only be used if mutual exclusion is part of the promised contract; `shared` must distinguish shared access from shared ownership. No name is selected.
+
+## Author Clarification and Accepted Baseline
+
+The author clarified **Owning reference** as a **unique owner with the right to transfer ownership**. This is a working requirement for the proposal, not approval of a new primitive. Moving such a handle must invalidate the previous owner's handle; copying it must not silently create another owner. Outstanding borrow constraints still apply.
+
+The accepted [reference primitive](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) grants access without ownership transfer, with shared read-only and exclusive mutable modes. The [semantic model](../../../../what/SEMANTIC_MODEL.md) requires exclusive access for mutation and bounds borrowed-reference lifetime by referent lifetime. It separately permits explicit shared/reference identity. These statements do not yet provide a complete synchronized-handle contract.
+
+The proposal distinguishes three responsibilities:
+
+| Responsibility | Question | Candidate answers |
+|---|---|---|
+| Lifetime responsibility | Who keeps the data alive and destroys it? | Unique owner; scoped borrowing; explicitly shared lifetime management |
+| Access capability | What may a caller do now? | Read; exclusively mutate; transfer ownership |
+| Synchronization | How are conflicting requests coordinated? | Exclusive access region; reader/writer protocol; owner-context invocation; transaction |
+
+Read-only access through one handle does not establish permanent immutability of the underlying data. A read borrow must nevertheless exclude conflicting mutation for its permitted duration.
+
+## Hypothesis and Observable Contract
+
+**One named handle could expose shared access to an identity-bearing object while granting exclusive, scoped access to its contents for each protected operation.** The contract should describe required behavior without prescribing reference counting, an OS mutex, or another implementation.
+
+Illustrative protocol only; this is not Orthon syntax or a list of accepted forms:
+
+```text
+owner creates protected data
+caller A requests access
+A receives an exclusive access token
+caller B requests conflicting access and waits
+A updates the data and ends the access region
+B receives access and observes A's completed update
+```
+
+Candidate obligations:
+
+- Every conflicting access uses the same protection boundary; an untracked alias must not bypass it.
+- An access token cannot be duplicated into overlapping exclusive permissions. Access derived from it ends before protection is released.
+- A completed update is visible to a later successful acquisition according to a defined synchronization contract.
+- The protected object remains alive while handles or active access regions require it. The destruction rule must be explicit.
+- A complete protected operation may cover multiple reads and writes. Locking individual field accesses does not make a multi-step update atomic.
+- Failure and cancellation must define both release and the resulting data state. Releasing protection does not automatically roll back partial changes.
+
+Mutual exclusion alone does not guarantee freedom from deadlock, starvation, deterministic caller order, or successful completion. Each is a separate contract question.
+
+## Lifetime Alternatives
+
+| Candidate | Relationship to the author's unique Owning reference | Unresolved issue |
+|---|---|---|
+| One owner, multiple scoped synchronized borrows | Retains exactly one owner; all callers borrow | Prove that callers and active access regions finish before destruction |
+| One owning execution context, multiple invocation capabilities | Context owns the state; callers request operations | Compare with existing `delegate(obj)` rather than duplicating its responsibility |
+| Multiple lifetime-retaining handles | Resembles `Arc<Mutex<T>>`; differs from unique Owning reference | Define shared lifetime responsibility explicitly; never call this unique ownership |
+
+Selecting synchronization does not select one of these lifetime models. A unique owner plus borrowed handles can support concurrent callers without shared ownership.
+
+### Common Descriptor Versus Lifetime Responsibility
+
+The author's follow-up compares a common descriptor for all references with a descriptor associated only with the Owning reference. A descriptor here means a hypothetical shared bookkeeping record, distinct from each caller's handle. Sharing that record does not itself imply shared ownership. Its physical layout and allocation are implementation questions unless observable guarantees require otherwise.
+
+| Lifetime policy | Benefit | Cost or constraint |
+|---|---|---|
+| Strong handles retain the data | Callers can outlive the original creator | Introduces shared lifetime responsibility; last-release cleanup and cycles need a contract |
+| One owner with scope-bounded borrowed handles | Preserves unique ownership and statically bounded cleanup | All borrows and protected operations must finish before destruction; arbitrary escape is rejected |
+| One owner with revocable, checked handles | Inactive handles may survive owner closure and report unavailability | Acquisition must be atomic with closure; cleanup must wait for active access or closure must be rejected; runtime bookkeeping and failure handling are required |
+
+These are research alternatives, not accepted rules. In the second policy a common synchronization record may still serve all handles. In the third policy surviving handles need a safe way to discover closure; leaving an unchecked pointer to a destroyed owner is invalid. A liveness check followed by unprotected use is insufficient because destruction could occur between them.
+
+### Working Direction — Scope-Bounded Borrowing
+
+The author selected policy 2 above: one owner and scope-bounded borrowed handles, aligned with [Borrow Scopes](../essential/OWNERSHIP_BORROW_SCOPES.md). This is a working review direction; the cleanup explanation and CoW interaction are still under discussion, not a completed LOCK or EDR amendment.
+
+The prohibition is a static validity condition, not a runtime request to postpone destruction. Borrow scopes must end before owner cleanup. Cleanup then occurs at the owner's specified destruction point; ending the last borrow merely removes the restriction and does not itself destroy the object. A program whose borrow escapes past owner destruction is rejected. Moving ownership must preserve the existing lifetime obligations; invalidating an old binding is not destruction of the transferred object. Explicit early-close details remain in [Resource Lifecycle](../essential/OWNERSHIP_RESOURCE_LIFECYCLE.md).
+
+For CoW, logical values and physical buffers must be distinguished. Independent value copies may temporarily share backing storage; destroying one value must not invalidate another, so an implementation must retain the backing storage as necessary. That internal retention does not turn a borrowed reference into a lifetime-retaining owner. Likewise, CoW does not authorize mutation through an owner while a conflicting read borrow of that same logical value is live. Any snapshot-reference alternative would require a separate semantic contract.
+
+Rust [Weak](https://doc.rust-lang.org/std/sync/struct.Weak.html) is a partial precedent for checked non-owning handles: it does not keep the value alive, and successful upgrade returns a strong `Arc`. It is not a ready-made implementation of unique-owner revocation. Rust [scoped threads](https://doc.rust-lang.org/std/thread/fn.scope.html) illustrate how bounded concurrent work can borrow data safely; their automatic joining is not proposed as an Orthon scope-exit rule.
+
+## Examples From Other Languages
+
+These are verified precedents, not accepted Orthon mechanisms.
+
+| Precedent | Contract and distinction | Primary source |
+|---|---|---|
+| Rust `Box<T>` | Owns a heap allocation; illustrates unique owning indirection. Its allocation model is not required by the author's proposal. | [Box](https://doc.rust-lang.org/std/boxed/index.html) |
+| Rust `Arc<T>` | Shared ownership keeps an allocation alive until the last strong owner is dropped. Shared access does not itself synchronize arbitrary mutation. It is not equivalent to a borrowed read reference. | [Arc](https://doc.rust-lang.org/std/sync/struct.Arc.html) |
+| Rust `Arc<Mutex<T>>` | Combines shared lifetime management with protected access. A guard represents an acquired lock and releases it on drop. Does not provide transaction rollback. | [Mutex](https://doc.rust-lang.org/std/sync/struct.Mutex.html), [MutexGuard](https://doc.rust-lang.org/std/sync/struct.MutexGuard.html) |
+| Haskell `MVar` | A mutable location that is empty or full. Taking waits for a value; putting waits for an empty location. Supports synchronization and single-slot communication; arbitrary multi-variable transactions do not follow from it. | [MVar](https://downloads.haskell.org/ghc/9.12.3.20260311/docs/libraries/base-4.21.2.0-747f/Control-Concurrent-MVar.html) |
+| Haskell `TVar` / STM | Transactional shared locations; updates participate in atomic transactions rather than exposing a mutex guard. | [TVar](https://downloads.haskell.org/ghc/8.4.3/docs/html/libraries/stm-2.4.5.0/Control-Concurrent-STM-TVar.html) |
+| Clojure `Ref` / STM | Coordinates updates across transactional references; transaction code may be retried, constraining side effects. Not equivalent to simply locking each reference separately. | [Refs and Transactions](https://clojure.org/reference/refs) |
+| Tokio semaphore | Counts access permits and may admit multiple callers. A general semaphore is not an exclusive mutable-reference contract. | [Semaphore](https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html) |
+
+The author's supplied comparison is input material, not an authority: in particular, `Arc` is shared ownership, STM is not universally a lock-management interface, and shared mutation need not require multiple owners. Scala/Akka and Java STM claims are not adopted here without a specific verified mechanism.
+
+## Primitive Versus Named Abstraction
+
+A single public type can hide a composition. API simplicity does not require semantic indivisibility.
+
+Compare three candidates: a library type with an enforced access-region API; an existing single-owner execution context with invocation capabilities; and a new Core primitive. A library candidate's proposed decomposition is `reference` + ownership/lifetime + `scope` + `function`/`call`, **plus a synchronization capability whose availability must be established**. This is a proof obligation, not a claim that ordinary reference operations can implement synchronization unaided.
+
+The [Core Inclusion Filter](../../../architecture/CORE_INCLUSION_FILTER.md) requires a demonstrated failure of library and pattern composition before admitting a primitive. Investigate whether exclusivity transfer, publication/visibility, or protected suspension requires a missing semantic operation. If one does, identify that minimal operation; it need not be the entire owning-and-synchronizing wrapper.
+
+[EDR-085](../../../decision_records/architecture/EDR-085-execution-context-invocation.md) already gives `delegate(obj)` and `defer(obj)` single-owned state with serialized invocations. Compare callback scope, return values, waiting, reentrancy, cross-object operations, and ownership before claiming either equivalence or a necessary extension. Older concurrency documents must be interpreted through EDR-085.
+
+## Decision Pipeline — Preliminary Assessment
+
+| Question | Research disposition |
+|---|---|
+| 1. Problem | Safe shared updates with an explicit, usable contract |
+| 2. Layer | Library/pattern first; Core claim unresolved |
+| 3. Existing primitives | Borrowing and owner contexts supply part of the model; synchronization sufficiency needs proof |
+| 4. Principles | Unique primitive claim must satisfy Orthogonality and Minimal Core; one named abstraction can still compose |
+| 5. New semantics | Scoped exclusion and visibility require precise guarantees, even when provided by a library |
+| 6. Composition | Compare the three candidates above with identical scenarios |
+| 7. Sugar | Naming a wrapper is possible; keyword and syntax are not selected |
+| 8. Optimization | Access rights and shared identity are semantic; lock algorithm and reference counting are implementation choices |
+| 9. Compatibility | Check `reference`, ownership, EDR-038 representation modifiers, EDR-061, and EDR-085 before acceptance |
+| 10. Worth adding | Worth researching; no feature or primitive is accepted |
+
+## COPY_ON_WRITE Dependency and Foundation Handoff
+
+UAT finding **G-04.1-1d** remains open. [COPY_ON_WRITE](../../../../what/concepts/COPY_ON_WRITE.md) and [EDR-061](../../../decision_records/architecture/EDR-061-copy-on-write.md) combine a value-preserving optimization with `shared` reference semantics. Physical buffer sharing under CoW must remain observationally equivalent to independent values. Shared identity intentionally permits later operations to observe updates to the same entity. These are different contracts.
+
+**Foundation must decide:** the distinction between borrowed references, unique owning handles, and shared-identity handles; the latter's lifetime responsibility, aliasing and mutation rules, cross-context eligibility, and whether synchronized access is supported through existing contexts, a library contract, or a missing primitive. It must also determine whether `shared` is a semantic type, a representation modifier, a keyword, or a historical spelling requiring amendment.
+
+**COPY_ON_WRITE may proceed independently** as research into preserving value semantics efficiently. Its `shared` examples and blanket claims that no ownership checking is needed cannot close G-04.1-1d until Foundation supplies the contract and the affected documents are reviewed. No checkbox constitutes that decision.
+
+Routing: [ownership question tracker](../../../../notes/ownership-open-questions.md) and [04.1 discrepancy G-04.1-1d](../../../../.planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md). This research does not amend an EDR or certify Human Sign-off.
+
+## Open Questions and Review Criteria
+
+1. Which lifetime alternative is required? Can the common case retain a unique owner?
+2. Does one access region serialize an entire operation, and what may escape it?
+3. What happens on nested access, reentrancy, waiting, failure, cancellation, or owner destruction?
+4. What cross-context and visibility guarantees are required? Is fairness promised?
+5. How do multi-object updates differ from transactions and owner-context calls?
+6. Can a library contract enforce these rules using established capabilities? If not, demonstrate the smallest missing primitive.
+7. Should the name emphasize synchronized access, serialized operations, or linear resource usage? No spelling is selected.
+
+Review must distinguish: concurrent increments inside one access region; a forbidden escaped mutable view; an attempted unprotected alias; owner destruction with a live caller; nested acquisition; cancellation after partial mutation; and a two-object transfer. Compare all three architectural candidates on these scenarios. These are documented review cases, not executed tests or completed validation gates.
