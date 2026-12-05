@@ -1813,18 +1813,6 @@ Standard Library (3), Frameworks (4), Applications (5).
 - **Source:** `../how/architecture/ARCHITECTURE.md` § Semantic Dependency Architecture
 - **See also:** [Dependency Flow](#dependency-flow), [Language Pattern](#language-pattern), [Primitive Operation](#primitive-operation)
 
-### Semantic Leverage
-
-Maximize expressiveness and semantic guarantees
-while minimizing the complexity the programmer must control. Eliminate
-incidental complexity before inferring properties or delegating mechanisms;
-preserve correctness, predictability, efficiency requirements, and access
-to explicit control.
-
-- **Source:** [GOALS.md — Goal 3](../why/GOALS.md#goal-3-comfortable-by-construction)
-- **Decision:** [EDR-104](../how/decision_records/architecture/EDR-104-semantic-leverage.md)
-- **See also:** [Intent Over Implementation](#intent-over-implementation), [Explicit Semantics](#explicit-semantics), [Implementation Strategy](#implementation-strategy)
-
 ### Semantics Before Optimization
 
 Language semantics are independent of optimization. A correct Orthon program must produce the same observable behavior regardless of optimization level.
