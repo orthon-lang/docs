@@ -213,8 +213,8 @@ which gates apply to which decision type.
 
 Before Convergence Check, complete the operational criteria that operationalise the validation gates into
 concrete yes/no checks. Every criterion must be satisfied before the
-concept enters specification. The Decision Journal at the end records
-each verdict with date, concept, verdict, and rationale.
+concept enters specification. Record the proposal, applied gates, verdict,
+and notes in the [Decision Journal](gates/DECISION_VALIDATION.md#decision-journal).
 
 See [`_language-design.md`](gates/_language-design.md) for the full
 checklist.

@@ -96,18 +96,11 @@
       • Can it be deprecated without ecosystem breakage?
       • What alternatives might be reconsidered in the future?
 - [ ] **Decision journal** — is the decision recorded with date,
-      concept, verdict, and rationale for future reference?
+      proposal, applied gates, verdict, and notes in the
+      [Decision Journal](DECISION_VALIDATION.md#decision-journal)?
 - [ ] **EDR Gate Validation section complete** — does the EDR have a
       filled Gate Validation table listing all applied gates, methods,
       verdicts, and notes?
 - [ ] **DECISION_LOG.md entry exists** — does a corresponding entry in
       `how/gates/DECISION_LOG.md` record the per-gate reasoning trail
       for this decision?
-
-## Decision Journal
-
-| Date | Concept | Verdict | Rationale |
-|------|---------|---------|-----------|
-| 2026-07-19 | LLM_GENERABILITY_GATE | Added as 7th gate criterion | EDR-014 — LLM-native pillar requires explicit LLM generability validation for every language construct |
-| 2026-07-21 | SEMANTIC_LAYER_CLASSIFICATION | Added as 1st gate criterion | EDR-012 — every concept must be classified into a Semantic Dependency Architecture level |
-| 2026-11-06 | NEW_CONTRADICTION | Added as gate criterion | EDR-102 — every decision names the tension it creates, distinct from the trade-off it accepts |
