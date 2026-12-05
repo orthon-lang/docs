@@ -1,4 +1,4 @@
-> **REJECTED — See EDR-077 for rationale.**
+> **REJECTED — See [EDR-077](../../../decision_records/architecture/EDR-077-reject-dynamic-typing.md) for rationale.**
 > Dynamic typing violates Orthon's Declarative With Static Guarantees (dynamic typing trades
 > compile-time guarantees for flexibility), Explicitness (type errors become runtime failures),
 > and Correctness Before Performance (dynamic typing optimizes for iteration speed over
@@ -11,7 +11,7 @@
 > process (Milestone 2). A concept is registered only after
 > acceptance via EDR (Architecture category).
 >
-> **Last updated:** 2026-07-22
+> **Last updated:** 2026-12-05
 >
 > **⚠️ Syntax note:** Code examples use abstract syntax. Final syntax is subject
 > to language-wide agreement and will be specified in Phase 5 (Syntax).
@@ -41,7 +41,7 @@ dynamic x = GetValue();
 int result = x + 5;
 ```
 
-## Implications for Orthon
+## Rejected Proposal
 
 1. **Optional dynamic type** — Orthon can permit a `dynamic`-like type that disables compile-time member checks and defers them to runtime.
 2. **Runtime dispatch semantics** — Dynamic expressions should resolve calls using runtime type information, with well-defined failure modes.
@@ -49,7 +49,7 @@ int result = x + 5;
 4. **Safety boundary** — Dynamic typing should be an explicit escape hatch, not the default, so the static type system remains the norm.
 5. **Interoperability use cases** — Dynamic typing is useful for interop, reflection-heavy APIs, and rapid prototyping.
 
-## Open Questions
+## Historical Questions
 
 1. Should dynamic types be implicitly converted to/from static types, or require explicit casts?
 2. How should dynamic semantics interact with null safety and optional values?
@@ -58,7 +58,20 @@ int result = x + 5;
 
 ## Decision History
 
-Initial research — no decisions recorded yet.
+### Review outcome (2026-12-05)
+
+**LOCKED — The compiler verifies that an operation is permitted by the static
+type contract before execution.** A method call that relies on runtime member
+lookup to establish whether the method exists is outside that guarantee.
+
+With `dyn Trait`, the compiler verifies the call against the trait contract.
+At runtime, dispatch selects the concrete implementation. A statically checked
+conversion can also inspect external data at runtime. For example, parsing a
+CSV field as an integer can return a number or report invalid input according
+to the conversion's declared result type.
+
+This clarifies EDR-077 and applies alongside the
+[Gradual Typing review outcome](../important/GRADUAL_TYPING.md#review-outcome-2026-12-05).
 
 ---
 
