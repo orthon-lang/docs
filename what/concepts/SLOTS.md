@@ -1,5 +1,13 @@
 # Slots
 
+> **Review pending (2026-12-05):** The author retained declared-field
+> checking and deferred dynamic field extension and the `Slot` annotation.
+> The [amendment draft](../../how/concepts/research/important/SLOTS.md#review-2026-12-05--proposed-edr-amendment)
+> awaits formal Human Sign-off and an EDR. The accepted text below is
+> retained as the pre-amendment record; its combined StdLib classification
+> is disputed. The deferred extension idea lives in
+> [DYNAMIC_FIELD_EXTENSION.md](../../how/concepts/research/deferrable/DYNAMIC_FIELD_EXTENSION.md).
+
 ## Issue (Why)
 
 How does a type declare a fixed, known set of attributes — restricting which fields can exist at runtime — and what benefits does that bring in terms of memory efficiency, safety, and programmer intent? Languages with dynamic attribute models (Python, JavaScript) allow arbitrary attribute assignment on any object at any time, creating two costs:

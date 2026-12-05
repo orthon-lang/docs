@@ -100,3 +100,120 @@ interface User {
 - How do slots interact with the library boundary? Can a library type expose additional slots in a controlled way for subclassing?
 - Should serialization frameworks be able to bypass the slot restriction via an explicit opt-in mechanism?
 - Is there a case where a closed type should still allow a controlled escape hatch (e.g., a `rest` slot like Python's `**kwargs` analogues)?
+
+## Review 2026-12-05 — Proposed EDR Amendment
+
+**Status:** Author discussion outcomes captured; formal Human Sign-off
+pending. This section is a review draft, not an EDR or accepted specification.
+
+### Problem and Layer
+
+[EDR-063](../../../decision_records/architecture/EDR-063-slots.md) and
+[the concept document](../../../../what/concepts/SLOTS.md) classify SLOTS
+as StdLib. The [core registry](../../../../what/CORE_CONCEPTS.md#slots),
+[library boundary](../../../../what/LIBRARY_BOUNDARY.md),
+[decision log](../../../gates/DECISION_LOG.md#entry-slots-edr-063), and
+[EDR-079](../../../decision_records/architecture/EDR-079-aggregating-p4.md)
+classify it as Language. The documents combine field validity, dynamic
+extension, and physical storage under one name.
+
+### Proposed Decision
+
+1. Retain declared-field checking as a Language responsibility: access to
+   an undeclared field is an error. Assignment must not silently create a
+   field. This is a type-system rule, not a new primitive or annotation.
+2. Defer adding fields to instances at runtime, independently of that rule.
+   Preserve the idea in
+   [DYNAMIC_FIELD_EXTENSION.md](../deferrable/DYNAMIC_FIELD_EXTENSION.md).
+   The earlier discussion outcome retaining an explicit extension facility
+   is replaced by this deferral. No target version is selected.
+3. Defer the StdLib `Slot` annotation until a concrete storage-control use
+   case defines its purpose. It is not required for declared-field checks.
+4. Do not infer compact storage, fixed offsets, or ABI stability from
+   closed fields. Physical layout remains an implementation concern unless
+   a separate contract defines guarantees.
+5. Do not infer a ban on reflection. Access control and mutation rules
+   remain separate concerns; reflective field creation is not an escape
+   from the deferred status of dynamic extension.
+6. Do not require backing storage for every property. Computed properties
+   can have no backing field, as already distinguished by
+   [EDR-062](../../../decision_records/architecture/EDR-062-properties.md).
+
+### Examples and Canonical Forms
+
+Pseudocode only; no new syntax is proposed:
+
+```text
+Point declares x and y.
+point.x: declared-field access; apply existing access rules.
+point.z: undeclared-field access; error.
+Assign point.z: error, not implicit field creation.
+Enumerate Point fields: a reflection question, not field extension.
+```
+
+No alternative syntax is accepted. The deferred `dynamic` spelling is
+tracked through the [syntax queue](../../../syntax/README.md#decision-queue).
+
+### Alternatives Considered
+
+| Alternative | Review outcome |
+|-------------|----------------|
+| Classify the whole of SLOTS as StdLib | Does not account for declared-field validity as a language rule. |
+| Retain dynamic extension as an accepted language facility | Deferred: no concrete need justifies specifying its interactions now. |
+| Retain `Slot` as an accepted annotation | Deferred: its purpose beyond ordinary field checking is undefined. |
+| Retain a compact-layout or ABI promise | A closed field set alone does not establish those guarantees. |
+| Correct only LIBRARY_BOUNDARY | Leaves the EDR, registry, and decision log inconsistent. |
+
+### Impact on Existing Documents
+
+After formal Human Sign-off, file one amendment EDR explicitly partially
+superseding EDR-063 and correcting the SLOTS scope in EDR-079. Apply the
+same split to the accepted concept, CORE_CONCEPTS, LIBRARY_BOUNDARY, and
+the SLOTS decision-log entry. Preserve historical decisions and link the
+amendment rather than silently rewriting their rationale.
+
+The retained SLOTS registry entry describes only the Language rule.
+The storage annotation and dynamic extension must not be counted as
+accepted Language or StdLib facilities. Reconcile any affected totals
+with actual rows rather than adding the deferred hypothesis to historical
+Phase 4 counts. COMMAND_PATTERN_VIA_DELEGATE remains a separate review.
+
+### Decision Pipeline Check
+
+| Question | Draft assessment |
+|----------|------------------|
+| Q1: Problem | Catch mistaken field access and separate it from storage and extensibility. |
+| Q2: Layer | Declared-field checking: Language; annotation and extension: deferred. |
+| Q3: Existing primitives | Check the declared field set at attribute access and assignment; no new primitive. |
+| Q4: Principles | Minimality, explicitness, and semantics before optimization support the split. |
+| Q5: New semantics | No new operation; withdraw the previously assumed extension capability. |
+| Q6: Composition | Existing type declarations, attribute access, and assignment carry the retained rule. |
+| Q7: Sugar | No new syntactic form is needed for the retained rule. |
+| Q8: Optimization | Layout is separate from field validity. |
+| Q9: Compatibility | Pre-v1.0 design revision; accepted documents need an explicit amendment. |
+| Q10: Priority | Retain field safety; defer extra facilities without a concrete use case. |
+
+### Gate Review for the Amendment
+
+These are draft review findings, not acceptance or Human Sign-off.
+
+| Gate | Draft finding |
+|------|---------------|
+| USER_VALUE | Detect mistaken field names without a new annotation. |
+| LOGICAL_CONSISTENCY | Separate field validity, field extension, reflection, and storage; reconcile all classification records together. |
+| CONCEPTUAL_SIMPLICITY | Retain one type-system rule; defer two additional facilities. |
+| ARCHITECTURAL_INTEGRITY | Keep type checking in Language and physical layout out of that semantic guarantee. |
+| IMPLEMENTATION_INDEPENDENCE | Require the same field-validity result without dictating offsets or ABI. |
+| LONG_TERM_MAINTAINABILITY | Preserve the deferred hypothesis and explicit reopening criteria. |
+| LLM_GENERABILITY | An undeclared-field write remains an error; no hidden creation or provisional keyword is accepted. |
+
+**New contradiction:** Deferring open instances keeps ordinary field checks
+simple, but any future open-record capability must preserve those checks
+while explaining runtime-dependent field access. That design work moves
+to the deferred hypothesis; it is not resolved by this amendment.
+
+### Human Sign-off
+
+Pending. The author must supply `Reviewed-by: <author> · Date: YYYY-MM-DD ·
+Verdict: LOCKED` (or changes) before the amendment EDR is filed, per
+[AGENTS.md](../../../../AGENTS.md#74-human-sign-off-mandatory-before-edr).

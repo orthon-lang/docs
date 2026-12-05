@@ -523,6 +523,17 @@ struct User:
 - **Source:** `../what/concepts/DERIVE_SERIALIZATION.md` (EDR-070)
 - **See also:** [Derive](#derive), [Macro](#macro), [Result Type](#result-type)
 
+### Dynamic Field Extension
+
+**Deferred research hypothesis; not an accepted feature.** Adding a field
+to an instance at runtime when that field was not declared by its type.
+Distinct from changing an existing field, enumerating fields through
+reflection, or adding keys to a mapping. `dynamic` is a provisional
+spelling, subject to semantic review and the Syntax Pipeline.
+
+- **Source:** [Dynamic Field Extension hypothesis](../how/concepts/research/deferrable/DYNAMIC_FIELD_EXTENSION.md)
+- **See also:** [SLOTS amendment draft](../how/concepts/research/important/SLOTS.md#review-2026-12-05--proposed-edr-amendment)
+
 ## E
 
 ### EDR (Engineering Decision Record)

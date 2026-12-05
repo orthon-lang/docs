@@ -489,6 +489,13 @@ The resolution process is defined in
 
 ### SLOTS
 
+> **Review pending (2026-12-05):** The retained Language responsibility is
+> declared-field checking. Dynamic field extension and the `Slot` storage
+> annotation are deferred in the author review. The
+> [amendment draft](../how/concepts/research/important/SLOTS.md#review-2026-12-05--proposed-edr-amendment)
+> awaits formal Human Sign-off and an EDR; the pre-amendment entry below
+> is retained for traceability.
+
 | Field | Value |
 |-------|-------|
 | **Status** | Accepted |

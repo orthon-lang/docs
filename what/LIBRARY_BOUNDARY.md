@@ -16,6 +16,14 @@
 
 ## Classification Summary
 
+> **SLOTS reconciliation pending (2026-12-05):** EDR-063 states StdLib,
+> while this table and EDR-079 state Language. The author retained
+> declared-field checking as Language and deferred dynamic field extension
+> and the `Slot` annotation. See the
+> [amendment draft](../how/concepts/research/important/SLOTS.md#review-2026-12-05--proposed-edr-amendment).
+> Formal Human Sign-off and an amendment EDR are pending; the historical
+> rows and counts below have not yet been reconciled.
+
 | Category | Count | Concepts |
 |----------|-------|----------|
 | **Language** | 37 | EQUALITY, NULL_SAFETY, TRAITS, ERROR_HANDLING, LAZY_SEQUENCE_GENERATORS, ITERATOR_PROTOCOL, ERROR_UNION, GENERICS, PATTERN_MATCHING, PATTERN_MATCHING_DISPATCH, TYPE_INFERENCE, TYPE_LEVEL_NULL_SAFETY, AST_MACROS, COMPILER_AS_STATIC_ANALYZER, COMPILE_TIME_EXECUTION, CONCURRENCY_MODEL, ALGEBRAIC_DATA_TYPES, LITERAL_TYPES, STRUCTURAL_TYPING, UNION_INTERSECTION_TYPES, TYPE_LEVEL_COMPUTATION, ASYNC_AWAIT, GENERATORS, EMIT_AS_INTERMEDIATE_RESULT, ITERATION_LOOP, UNPACKING, CONTRACTS, EXTENSION_FUNCTIONS, GRADUAL_TYPING, SMART_CAST, SLOTS, SPAN, CONTEXT_LIMITED_MODULES, DECLARATION_BY_ASSIGNMENT, COMMAND_PATTERN_VIA_DELEGATE, CONSTRAINED_TYPES, REQUIRE_USING_DEPENDENCY_SLOTS |

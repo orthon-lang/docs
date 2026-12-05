@@ -149,6 +149,14 @@ proposals:
 > `COPY_ON_WRITE`'s `shared` semantics. It is open research; neither a new
 > primitive nor a spelling is accepted.
 
+> **Note (2026-12-05):**
+> [Dynamic Field Extension](deferrable/DYNAMIC_FIELD_EXTENSION.md) preserves
+> the deferred possibility of adding fields at runtime. `dynamic` is only
+> a provisional spelling. The author retained declared-field checking and
+> deferred both extension and the `Slot` storage annotation; the
+> [SLOTS amendment draft](important/SLOTS.md#review-2026-12-05--proposed-edr-amendment)
+> awaits formal Human Sign-off before an EDR is filed.
+
 To add a new concept research document:
 
 1. Determine its tier (essential / important / deferrable) based on how
