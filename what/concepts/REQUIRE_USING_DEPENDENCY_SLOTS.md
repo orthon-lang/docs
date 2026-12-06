@@ -85,23 +85,81 @@ class UserService require Database db, Logger log:
     fun find_user(id: Int) -> Option<User>
         // db and log are available here without redeclaration
 
-let prod_svc = UserService(using prod_db, prod_log)
-let test_svc = UserService(using test_db, test_log)
+let prod_svc = UserService() using prod_db, prod_log
+let test_svc = UserService() using test_db, test_log
 ```
 
 ### `using` Position Rule
 
-The `using` keyword appears in two syntactic positions depending on call
-form. The distinction is deliberate, not accidental:
+```orthon
+orderSvc = OrderService() using prod_db
+consume(orderSvc)
+```
 
-| Call form | `using` position | Example | Rationale |
-|-----------|-----------------|---------|-----------|
-| **Function call** | Postfix clause after closing paren | `process(42) using prod_db` | Separates data arguments from context provision; the function's data parameters stand alone. |
-| **Constructor call** | Inside the call parens | `UserService(using prod_db)` | Constructor arguments are all "configuration" — mixing `using` inside parens mirrors the fact that dependency slots are part of the class's initialization contract, not a separate phase. |
+**Author review (2026-12-06): LOCKED direction.** `using` follows the
+closing call parenthesis for both function calls and constructor calls.
+This restores the constructor spelling already shown in EDR-081. The
+previous inside-parentheses constructor rule in this document was inconsistent
+with that record and is superseded by this clarification.
 
-The compiler resolves both forms identically: `using` arguments map to
-`require`-declared slots by name. The positional difference is purely
-syntactic to improve readability at each call site.
+| Call form | Working form | Role |
+|-----------|--------------|------|
+| Function call | `process(42) using prod_db` | Supply context for the call. |
+| Constructor call | `OrderService() using prod_db` | Supply dependencies while creating the instance. |
+
+In the example, `prod_db` belongs to the creation of `OrderService`.
+`consume(orderSvc)` receives the constructed object. The intermediate binding
+makes the boundary between creation and consumption explicit. The author
+selected this standalone construction followed by consumption as the review
+direction because the nested alternatives are less obvious. Nested provision
+forms are not selected by this review and must not be assumed to be accepted.
+This does not impose a naming requirement on unrelated construction expressions.
+
+`using prod_db` is the explicit dependency-provision form. The author left
+room for other dependency-provision mechanisms; this sign-off does not define
+their syntax or resolution rules.
+
+The postfix clause is part of the creation operation. It does not mean that
+an incomplete object is first created and then configured. The existing
+initialization guarantee still requires every dependency slot to be filled
+before methods execute. Resolution and dependency lifetime are unchanged.
+
+**Phase 5 routing:** formalize the selected standalone provision form,
+including its grammar and clause boundaries, under the
+[Syntax Pipeline](../../how/SYNTAX_PIPELINE.md). This question is registered
+in the [Decision Queue](../../how/syntax/README.md#decision-queue), coupled
+with [creation-time closure binding](../../how/concepts/research/essential/CLOSURE_CAPTURE.md#syntax-phase-5--deferred).
+The standalone construction followed by consumption is the selected direction;
+nested alternatives are outside that direction, rather than presumed supported.
+This is an author-confirmed direction, not final syntax acceptance.
+
+**Human Sign-off**
+
+> Reviewed-by: mniedre · Date: 2026-12-06 · Verdict: LOCKED
+>
+> Scope: external explicit `using`, standalone construction into a local binding
+> before consumption, and Phase 5 routing. Recorded from the author's explicit
+> instruction to use their sign-off and close this review. Other provision
+> mechanisms remain possible; no nested provision form is accepted here.
+
+**Alternatives considered:** retain an inside-parentheses `using` clause
+only for constructors. This introduces a call-form exception without changing
+resolution semantics and contradicts the external form already used by EDR-081.
+
+**Pipeline scope:** a spelling correction for the accepted Level 2 pattern;
+existing calls, context resolution, and constructor-parameter/field composition
+suffice. No new primitive, enforcement policy, optimisation, or dependency on
+the deferred dynamic-field extension mechanism is introduced. The old
+inside-parentheses examples are documentation to reconcile, not an implemented
+compatibility requirement.
+
+**Phase 5 gate criteria:**
+- [ ] Specify grammar and clause boundaries for the selected standalone form;
+      do not infer acceptance of nested provision forms.
+- [ ] Check coupling with creation-time `using` in function literals and other
+      uses of the keyword, including resource-management examples.
+- [ ] Preserve initialization and resolution guarantees across call forms.
+- [ ] Complete syntax acceptance gates and final human sign-off.
 
 ## Default Strategy
 
@@ -133,3 +191,19 @@ resolution is the default for class dependency slots.
   slots for per-instance resolution. Concept Pipeline run: 10 Decision Pipeline
   questions answered, 7 Validation Gates passed, 19 Language Design Gate
   criteria satisfied.
+
+- **Author clarification (2026-12-06):** external `using` for function and
+  constructor calls; construct into a local binding before consumption in the
+  selected review direction. Author sign-off recorded; nested alternatives
+  are not selected. Exact grammar routed to Phase 5; UAT G-04.1-1b resolved.
+
+---
+
+### Affected Documents
+
+- [x] [REQUIRE_USING_DEPENDENCY_SLOTS.md](REQUIRE_USING_DEPENDENCY_SLOTS.md) — constructor examples and position rule aligned with EDR-081.
+- [x] [EDR-081](../../how/decision_records/architecture/EDR-081-require-using-dependency-slots.md) — existing external constructor form used as the authority; historical record retained.
+- [x] [Syntax Decision Queue](../../how/syntax/README.md#decision-queue) — call-site position and expression boundaries routed to Phase 5.
+- [x] [UAT 04.1](../../.planning/phases/04.1-concepts-human-s-verification/04.1-UAT.md) — G-04.1-1b and G-04.1-1c resolution recorded.
+- [ ] [CLOSURE_CAPTURE.md](../../how/concepts/research/essential/CLOSURE_CAPTURE.md#syntax-phase-5--deferred) — coordinate function-literal syntax during Phase 5; semantic unification remains unchanged.
+- [ ] [GLOSSARY.md](../GLOSSARY.md), [SYNTAX.md](../SYNTAX.md), and [PARSER.md](../../how/architecture/PARSER.md) — reconcile terminology and grammar when Phase 5 accepts syntax.
