@@ -98,6 +98,7 @@ Recent decisions affecting current work:
 - [unknown] [general] Decide heterogeneous execution model — [todo file](.planning/todos/pending/2026-11-06-decide-heterogeneous-execution-model.md)
 - [2026-11-30] [documentation] Clean up function return type annotations — [todo file](.planning/todos/pending/2026-11-30-clean-up-function-return-annotations.md)
 - [unknown] [general] Apply the comptime phase-marker decision (bake at call site) — [todo file](.planning/todos/pending/apply-comptime-bake-decision.md)
+- [2026-12-08] [general] Weigh selection cost at two narrow points, keep the three stages — [todo file](.planning/todos/pending/2026-12-08-weigh-selection-cost-at-two-points.md)
 - [unknown] [general] Draft Process EDR - Evidence Survey (Step 2a) in Concept Design Review — [todo file](.planning/todos/pending/draft-evidence-survey-process-edr.md)
 - [unknown] [general] Evidence backfill for accepted EDRs (separate phase) — [todo file](.planning/todos/pending/evidence-backfill-accepted-edrs.md)
 - [unknown] [general] Add Interaction Coverage fitness function and EDR — [todo file](.planning/todos/pending/fitness-function-interaction-coverage.md)
