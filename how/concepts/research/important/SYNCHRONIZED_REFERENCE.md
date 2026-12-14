@@ -56,6 +56,42 @@ Candidate obligations:
 
 Mutual exclusion alone does not guarantee freedom from deadlock, starvation, deterministic caller order, or successful completion. Each is a separate contract question.
 
+### Proposed Access Boundary
+
+**Author-proposed rule, awaiting validation:** A synchronized handle does
+not itself grant access to the contents. Access is granted only within a
+protected region. All derived borrows are bounded by that region, and
+conflicting access that bypasses the region is forbidden.
+
+Multiple handles therefore represent multiple opportunities to request
+access, not simultaneous permissions to mutate. The candidate separates
+static proof of access boundaries from runtime selection of the next
+participant granted access. It does not require a deterministic selection
+order or establish a fairness guarantee.
+
+The boundary must compose with ordinary read and mutable borrows, including
+borrows stored in returned aggregates or captured by closures. The owner
+must not bypass protection merely because it owns the object. How Orthon
+can enforce these obligations remains an open research question; stating
+the rule does not demonstrate an implementation or accept new semantics.
+
+### Discriminating Scenarios — Access Boundary
+
+| Scenario | Required observation | Research coverage and unresolved obligation |
+|---|---|---|
+| Two participants hold handles; neither has acquired access | Both handles may coexist without granting content access | Handle coexistence is envisaged; the handle/access distinction is explicit in the proposed rule |
+| Both participants request mutation | Exclusive permissions do not overlap | Mutual exclusion is envisaged; acquisition and release enforcement must be demonstrated |
+| A has an ordinary read reference to the contents; B requests mutation | Mutation does not begin until read access ends, or the conflicting program is rejected | Interaction was unspecified; prove that ordinary reads participate in the same protection boundary and cannot race with a protected writer |
+| A obtains a mutable reference within a protected operation and retains it outside | The reference must not escape the lifetime of the permission | Escape prohibition is now explicit as a proposal; prove it for direct returns, stored views, aggregates, and captures |
+| The owner directly mutates the contents while B holds protected access | Conflicting access that bypasses protection is forbidden | General prohibition exists; demonstrate how the owner and other aliases are prevented from bypassing it |
+
+The last three scenarios discriminate sound access control from a model
+that merely serializes cooperative callers. A two-caller counter example
+can succeed even if an ordinary borrow, escaped reference, or direct owner
+access bypasses protection. Such an example is insufficient validation.
+These rows are requirements for investigation, not passed tests or proof
+that the proposed boundary is enforceable.
+
 ## Lifetime Alternatives
 
 | Candidate | Relationship to the author's unique Owning reference | Unresolved issue |
@@ -108,6 +144,26 @@ The author's supplied comparison is input material, not an authority: in particu
 
 A single public type can hide a composition. API simplicity does not require semantic indivisibility.
 
+### Protected Container Contract Candidate
+
+Synchronized access may be a contract of a protected container that grants
+ordinary borrows inside a protected operation, rather than a distinct kind
+of reference. The handle requests an operation; the container controls the
+contents and permission lifetime. This is a simplification candidate, not a
+selected design or evidence that existing Orthon mechanisms are sufficient.
+
+Before selecting it, demonstrate that the container can prevent direct
+content access, enforce the proposed access boundary for all derived
+borrows, and exclude conflicting aliases including owner access. Coordinate
+the proof with [borrowing and exclusivity](../essential/OWNERSHIP_BORROWING_EXCLUSIVITY.md)
+and [borrow scopes](../essential/OWNERSHIP_BORROW_SCOPES.md). Separately
+establish the synchronization capability that grants runtime access.
+Renaming the abstraction or wrapping data alone proves none of these
+properties. If existing contracts cannot express an obligation, identify
+the precise missing guarantee before proposing a new primitive.
+
+### Architectural Comparison
+
 Compare three candidates: a library type with an enforced access-region API; an existing single-owner execution context with invocation capabilities; and a new Core primitive. A library candidate's proposed decomposition is `reference` + ownership/lifetime + `scope` + `function`/`call`, **plus a synchronization capability whose availability must be established**. This is a proof obligation, not a claim that ordinary reference operations can implement synchronization unaided.
 
 The [Core Inclusion Filter](../../../architecture/CORE_INCLUSION_FILTER.md) requires a demonstrated failure of library and pattern composition before admitting a primitive. Investigate whether exclusivity transfer, publication/visibility, or protected suspension requires a missing semantic operation. If one does, identify that minimal operation; it need not be the entire owning-and-synchronizing wrapper.
@@ -142,11 +198,11 @@ Routing: [ownership question tracker](../../../../notes/ownership-open-questions
 ## Open Questions and Review Criteria
 
 1. Which lifetime alternative is required? Can the common case retain a unique owner?
-2. Does one access region serialize an entire operation, and what may escape it?
+2. Can the proposed access boundary enforce one protected operation, prevent derived-borrow escape, and coordinate ordinary reads with protected mutation?
 3. What happens on nested access, reentrancy, waiting, failure, cancellation, or owner destruction?
 4. What cross-context and visibility guarantees are required? Is fairness promised?
 5. How do multi-object updates differ from transactions and owner-context calls?
-6. Can a library contract enforce these rules using established capabilities? If not, demonstrate the smallest missing primitive.
+6. Can a protected-container contract grant ordinary borrows inside operations and prevent bypass through owner access or other aliases? If not, demonstrate the smallest missing guarantee before considering a primitive.
 7. Should the name emphasize synchronized access, serialized operations, or linear resource usage? No spelling is selected.
 
-Review must distinguish: concurrent increments inside one access region; a forbidden escaped mutable view; an attempted unprotected alias; owner destruction with a live caller; nested acquisition; cancellation after partial mutation; and a two-object transfer. Compare all three architectural candidates on these scenarios. These are documented review cases, not executed tests or completed validation gates.
+Review must apply the [access-boundary scenarios](#discriminating-scenarios--access-boundary), especially ordinary read versus protected mutation, mutable-view escape, and owner bypass. Also distinguish owner destruction with a live caller, nested acquisition, cancellation after partial mutation, and a two-object transfer. Compare all three architectural candidates on these scenarios. These are documented review cases, not executed tests or completed validation gates.

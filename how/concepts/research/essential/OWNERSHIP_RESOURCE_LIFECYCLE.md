@@ -36,3 +36,12 @@ Specify resource protocols, destruction and ordering, explicit close, partial co
 ## Review and Routing
 
 This is a research input, not a completed Decision Pipeline, Design Review, validation gate, or human sign-off. Classify each question using the [post-acceptance gap procedure](../../../CONCEPT_PIPELINE.md#10-post-acceptance-gaps): Type B for an unresolved accepted-concept detail, Type C for a demonstrated cross-concept conflict, or Type A for a missing concept. Apply the relevant review and affected gates before recording any resolution. Nyquist coverage above identifies discriminating documented scenarios, not executable tests or proof of completeness.
+
+## Learning Sources
+
+- [CMU 15-814: Types and Programming Languages (Fall 2026)](https://www.cs.cmu.edu/~janh/courses/814/26/)
+  and its [lecture schedule](https://www.cs.cmu.edu/~janh/courses/814/26/schedule/), especially substructural type systems.
+- Robert Harper, [Practical Foundations for Programming Languages, second edition](https://www.cs.cmu.edu/~rwh/pfpl/index.html).
+  Use the book's framework for static and dynamic semantics alongside the
+  course's substructural material. These sources inform research; they do
+  not establish Orthon's ownership or cleanup rules.

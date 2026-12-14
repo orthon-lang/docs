@@ -113,6 +113,31 @@ fun internal_helper(data: String) -> Int    # explicit, acts as documentation
     return parsed.count
 ```
 
+### Inference Boundaries
+
+For each expression position, distinguish inference from available information,
+checking against an expected type, and a required explicit annotation. This
+clarifies the existing local bidirectional inference contract:
+
+| Position or outcome | Compiler obligation |
+|---|---|
+| Local expression with sufficient information | Infer its type from the expression and available expected type. |
+| Public API parameter or return type | Require the explicit annotation; do not infer across module boundaries. |
+| Generic call with sufficient argument and expected-result information | Infer type arguments subject to the declared bounds. |
+| Multiple unresolved choices after using the permitted context | Report ambiguity and identify the annotation or explicit type argument needed; do not silently default. |
+| No type satisfies the constraints | Report incompatible constraints; an annotation cannot make an invalid program valid. |
+
+The v0.1 review must enumerate the supported inference positions and the
+positions requiring annotations, including lambdas, private functions, empty
+collections, and generic calls. Local generalization in the presence of mutation,
+resource ownership, or captured state needs an explicit safety rule; this section
+does not select that rule or extend the accepted polymorphism fragment.
+
+[CMU 15-814](https://www.cs.cmu.edu/~janh/courses/814/26/) provides the methodological background through static
+semantics and polymorphism. See also Harper's [PFPL](https://www.cs.cmu.edu/~rwh/pfpl/index.html). These sources
+motivate precise boundaries; Orthon's particular bidirectional policy remains
+that of EDR-027.
+
 ### Deferred Syntax
 
 The concrete `: Type` annotation syntax is determined in Phase 5 (Syntax). The semantic model established here is independent of the concrete syntax used for annotations.

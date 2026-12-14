@@ -140,6 +140,31 @@ proposals:
 > hypothesis compares a dedicated annotation form with existing contracts,
 > declaration attributes, and explicit schemas.
 
+## Types and Semantics Review Priorities for v0.1
+
+The proposed review order is ownership, inference boundaries, semantic safety
+questions, implementation hiding, then recursive types. This is a research
+sequence, not an amendment to the accepted roadmap or language semantics.
+
+1. [Ownership categories](essential/OWNERSHIP_TYPE_CATEGORIES.md) and
+   [resource lifecycle](essential/OWNERSHIP_RESOURCE_LIFECYCLE.md): capability
+   propagation and responsibility across scopes and containers.
+2. [Type inference](../../../what/concepts/TYPE_INFERENCE.md): inference,
+   required annotations, and ambiguity; justify the guarantees in the
+   [Type System](../../architecture/TYPE_SYSTEM.md).
+3. [Preservation and Progress](essential/PRESERVATION_AND_PROGRESS.md): new
+   essential-tier review hypothesis for construct and interaction safety.
+4. [Existential Types](important/EXISTENTIAL_TYPES.md): new important-tier
+   hypothesis clarifying existing implementation hiding and erasure terminology.
+5. [Recursive ADTs](../../../what/concepts/ALGEBRAIC_DATA_TYPES.md): distinguish
+   admissible definitions, finite representation, and program termination.
+
+Parametricity is an additional tool for analyzing generics, with assumptions
+about effects and type inspection stated explicitly. Automatic resource-bound
+inference, a polynomial-time restriction on all programs, and full formal
+verification are outside this proposed v0.1 work scope. These research priorities
+do not themselves accept features or certify any validation gate.
+
 ## Adding Research
 
 > **Note (2026-12-05):**

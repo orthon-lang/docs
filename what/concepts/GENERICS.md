@@ -243,6 +243,18 @@ Static dispatch via monomorphisation with trait bounds. Invariant by default. `w
    trait (trait inheritance is rejected by EDR-019, so alias is the only
    mechanism to name a bound set). Status: hypothesis, not yet accepted.
 
+### v0.1 Review: Hidden Types and Erasure
+
+The "No type erasure" principle and the opt-in dynamic-dispatch section need a
+shared definition of erasure. Does the principle prohibit hiding a concrete type
+from callers, discarding information during compilation, or losing runtime type
+metadata? These are distinct claims. What information remains available through
+`dyn Trait`, associated types, and metadata, and which operations remain legal?
+
+The [Existential Types and Implementation Hiding hypothesis](../../how/concepts/research/important/EXISTENTIAL_TYPES.md)
+records alternatives and discriminating scenarios. It does not resolve the
+ambiguity or amend the accepted generics and trait decisions.
+
 ## Decision History
 
 - **Trait-bounded generics** adopted over duck-typed templates (C++) and type erasure (Java). Rationale: Explicit constraints provide type safety and clear error messages while preserving all performance via monomorphisation.

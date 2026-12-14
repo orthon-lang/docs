@@ -22,6 +22,24 @@ The Type System operates between the name resolver and IR construction stages:
 4. **Determinism** — The same program always produces the same type assignment. Type checking is deterministic and reproducible.
 5. **Termination** — Type checking and type inference always terminate. No infinite loops or unbounded recursion in the type checker.
 
+### v0.1 Justification Obligation
+
+The completeness and principal-type statements above require justification for
+Orthon's actually selected features; they are not established merely by choosing
+an HM-based starting point. Before the v0.1 freeze, define the supported fragment
+of generics, trait constraints, associated types, ownership, mutation, and local
+bidirectional inference, then state where each guarantee applies. Distinguish
+completeness of inference relative to the declared typing rules from accepting
+every program whose execution happens to be safe.
+
+Record required annotations, deliberately rejected cases, and any fragment where
+principal types are unavailable or not claimed. Reconcile the HM-based description
+here with the accepted [Type Inference](../../what/concepts/TYPE_INFERENCE.md)
+contract. Counterexamples must lead to a scoped claim or a reviewed design
+amendment; they must not be hidden as implementation exceptions. This is an open
+justification requirement, not a claim of a completed proof. Full mechanized
+verification remains outside v0.1 under [Goals](../../why/GOALS.md).
+
 ## Interface Contracts
 
 | Consumer | Guarantee | Violation |

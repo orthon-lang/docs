@@ -265,6 +265,30 @@ ADTs use a **tagged union** memory layout: a discriminant (tag) followed by the 
 2. Should the compiler support automatic `@derive` for all structural traits when an ADT is declared (opt-out rather than opt-in)?
 3. How do recursive ADTs interact with the Allocation Policy — minimum size bounds for arena allocation?
 
+### v0.1 Review: Three Questions About Recursion
+
+Separate three obligations currently grouped under "recursive types":
+
+1. **Admissible definitions:** which direct and mutually recursive type
+   definitions are legal, and what values can be constructed from them?
+2. **Finite representation:** how is an unbounded inline layout avoided, and
+   which observable properties belong to semantics rather than allocation or
+   layout choices made by an Implementation Strategy?
+3. **Program termination:** does an operation traversing the recursive value
+   terminate? Finite node representation alone does not establish this.
+
+For v0.1, clarify admissible recursive definitions and the boundary between
+semantics and memory placement. General termination checking of all programs is
+outside this review's proposed scope; the existing phrase "termination checks"
+requires clarification before it can be interpreted as such a guarantee. This
+review note does not silently change EDR-039.
+
+Use the recursive-tree example above to compare direct recursion, explicit
+indirection, and strategy-provided indirection. Record rejected definitions and
+strategy-independent observable behavior. [CMU 15-814](https://www.cs.cmu.edu/~janh/courses/814/26/schedule/) separates
+normalization, inductive/coinductive types, and recursive types; Harper's
+[PFPL](https://www.cs.cmu.edu/~rwh/pfpl/index.html) supplies the underlying semantic framework.
+
 ## Decision History
 
 - **EDR-039 (2026-07-27):** ADTs accepted as Language feature. ENUM_ALTERNATIVES folded into this decision — ADTs subsume dedicated enums. Variant fields named by default.
