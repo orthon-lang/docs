@@ -142,6 +142,14 @@ proposals:
 
 ## Types and Semantics Review Priorities for v0.1
 
+The [Integer Semantics](essential/INTEGER_SEMANTICS.md) hypothesis compares
+portable fixed-width and arbitrary-precision models for `Int`, with review
+questions for overflow, division, conversions, and inclusive range cardinality.
+The [Non-Integer Numeric Semantics](essential/NON_INTEGER_NUMBERS.md) hypothesis
+compares Float, Decimal, and Rational contracts for rounding, exactness, and conversion.
+The [Bytes](essential/BYTES.md) hypothesis examines octets, integer representation, and binary slices.
+The [Unicode Text](essential/UNICODE_TEXT.md) hypothesis covers String and Char, UTF-8 decoding, scalar and grapheme positions, and text equality.
+
 The proposed review order is ownership, inference boundaries, semantic safety
 questions, implementation hiding, then recursive types. This is a research
 sequence, not an amendment to the accepted roadmap or language semantics.

@@ -42,6 +42,71 @@ Haskell goes further, allowing arbitrary symbolic operators:
 x |>> f = f x   -- pipeline operator (like F# |>)
 ```
 
+## Infix Functions
+
+An infix function is a named function that may be called between its two
+operands, without the usual member-access dot and call parentheses. Kotlin and
+Scala use this form for selected functions or methods:
+
+```kotlin
+// Kotlin — external language example
+a add b       // infix form
+a.add(b)      // ordinary call form
+```
+
+This is distinct from defining a new symbolic operator. The function keeps a
+readable name, while the call site gains the visual shape of an infix
+expression. The feature therefore provides some of the compositional benefits
+of an operator without requiring the reader to learn an arbitrary glyph.
+
+### Comparison of Notation Forms
+
+| Notation form | Operator position | Example |
+|---|---|---|
+| Infix | Between operands | `A + B` or `a add b` |
+| Prefix (Polish) | Before operands | `+ A B` |
+| Postfix (Reverse Polish) | After operands | `A B +` |
+
+Infix notation is usually easy for people to read, but the parser needs
+precedence and associativity rules to determine grouping. Parentheses are then
+required when the intended grouping differs from the declared precedence.
+Prefix and postfix notation encode grouping more directly and can reduce the
+need for precedence rules, but they are less familiar for ordinary application
+code. This trade-off is documented here as background research, not as a
+decision to add prefix or postfix user-defined notation to Orthon.
+
+### Candidate for Orthon
+
+Orthon could permit a named function to expose an optional infix call form:
+
+```orthon
+// Orthon syntax hypothesis — not accepted syntax
+a add b
+a.add(b)
+```
+
+Both forms would have to denote the same function call and the same argument
+evaluation order. The proposal would preserve the project's **named before
+symbolic** principle better than arbitrary custom symbols, but it would still
+introduce grammar and parsing questions:
+
+- whether every binary function may be used infix, or only explicitly marked
+  functions;
+- how the compiler determines precedence and associativity for named infix
+  calls;
+- how an infix call is distinguished from a sequence of adjacent expressions;
+- whether the form is limited to two operands and whether it supports chaining;
+- whether the ordinary call form must remain available as the canonical named
+  form.
+
+The simplest candidate is to make infix notation opt-in and require a fixed
+precedence class, rather than allowing every function to introduce a new
+precedence level. A fully open precedence system would increase parser
+complexity and weaken the predictability expected from a small language core.
+
+**Source material:** [Infix, Prefix and Postfix Expressions](http://aliev.me/runestone/static/pythonds/BasicDS/InfixPrefixandPostfixExpressions.html)
+and [Infix notation](https://ru.wikipedia.org/wiki/%D0%98%D0%BD%D1%84%D0%B8%D0%BA%D1%81%D0%BD%D0%B0%D1%8F_%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C) (external background references).
+
 ## Examples
 
 | Language | Custom operators | Precedence control | New symbols allowed? | Overload existing? |
@@ -109,6 +174,7 @@ impl Add for Vector {
 3. **Limited custom operators** — If Orthon supports custom operators, they should require explicit declaration of precedence and associativity (Swift model), not be implicit (Scala model). This makes the operator's behaviour transparent to both humans and LLMs.
 
 4. **Operator overloading for built-in operators** — Orthon should support overloading of a fixed set of built-in operators (`+`, `-`, `*`, `/`, `==`, `<`, etc.) via trait implementation, following the Rust model. This is uncontroversial and expected.
+5. **Named infix functions as a separate option** — An opt-in infix call form could provide readable domain-specific notation without opening the language to arbitrary symbolic operators. The ordinary named call remains the canonical fallback. This option requires its own syntax decision and must not be inferred from support for symbolic operator overloading.
 
 ## Open Questions
 
@@ -117,3 +183,4 @@ impl Add for Vector {
 3. Should the standard library define common operators (pipe, compose, optional chaining) as built-in to avoid users needing to define them?
 4. How should operator precedence interact with the parser design in [`how/architecture/PARSER.md`](../architecture/PARSER.md)?
 5. Should custom operators be module-scoped or globally visible? Swift requires file-level scope; Haskell allows local operator definitions.
+6. Should Orthon support opt-in infix calls for named binary functions, and if so, should they use one fixed precedence class or a declared precedence and associativity?

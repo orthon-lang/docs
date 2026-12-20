@@ -197,6 +197,21 @@ Two rules apply to a statement that attaches conditions to a member from outside
 - Cascade: 35 `impl ... for` lines in 17 files, plus `@derive` output and every accepted concept that shows `impl`.
 - The signature tail order is unsolved; the inline-lambda slot is deferred to v0.2 together with lambdas.
 
+## Type call result
+
+**Syntax review direction: LOCKED by the author.** A call through a type
+name uses the return type declared by the selected `Callable` member
+`call`. That return type may differ from the type named at the call site.
+For example, `Age(i)` returns `Age` when its `call` returns `Age`, and
+`Nat(i)` returns `Result<Nat, NegativeInput>` when its `call` declares that
+result. The caller handles the `Result` under the ordinary error handling
+rules. Proving that the input is nonnegative can eliminate validation but
+does not change the declared result type.
+
+See [Natural Numbers](../concepts/research/important/NATURAL_NUMBERS.md#explicit-conversions)
+for the conversion contract. Final conformance and error type notation
+remain in syntax review.
+
 ## Open Questions
 
 1. Reserved word or contextual (soft) keyword that is reserved only in the tail and declaration positions?

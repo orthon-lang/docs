@@ -6400,3 +6400,37 @@ feature review.
 reasoning checks, not compiler/runtime execution or a complete validation of
 Reference, FFI, or collection implementation. UAT finding G-04.1-1d is
 resolved; other UAT findings remain independent.
+
+## Entry: Natural Numbers Decision Pipeline
+
+**Proposal:** [Natural Numbers](../concepts/research/important/NATURAL_NUMBERS.md)
+
+**Verdict:** Decision Pipeline complete. Continue detailed design as an
+explicitly imported standard-library type (Level 3). Formal concept and
+syntax review remain pending.
+
+### Pipeline Q&A
+
+| Step | Confirmed answer |
+|---|---|
+| Q1. Problem | Preserve the nonnegativity guarantee when a value is stored or passed between consumers. |
+| Q2. Layer | `Nat` is a standard-library type (Level 3). |
+| Q3. Existing primitives | An encapsulated immutable `Int`, explicit construction checks, and `Result` preserve the invariant in all builds. |
+| Q4. Design principles | The library semantics align with Orthon's design principles. Surface forms remain under syntax review. |
+| Q5. New semantics | `Nat` adds a library contract expressed through existing language semantics. |
+| Q6. Composition | Combine an encapsulated immutable `Int` with functions, branching, `pack`, and `Result`. |
+| Q7. Syntactic sugar | Operators and calls through a type name can abbreviate existing calls and preserve their contracts. |
+| Q8. Optimization | The invariant, result types, and errors are semantic. Check elimination and representation choices must preserve observable behavior. |
+| Q9. Compatibility | Explicit import keeps the addition compatible when existing signatures and call resolution are preserved. |
+| Q10. Value | Continue designing an explicitly imported `Nat` so independent consumers can share the invariant after validation at construction. |
+
+**Primitive decomposition.** Use `pack` for the nominal value's
+representation and scope for visibility. Use a function and call with an
+`Int` comparison and a conditional branch for construction. `Result`
+represents success or the negative-input error. Reading the stored `Int`
+supports exact conversion back and reuses ordinary integer arithmetic.
+
+**Review dependencies.** The [Syntax Decision Queue](../syntax/README.md#decision-queue)
+tracks type-call and qualified operator-call forms. The
+[Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md)
+review determines the underlying overflow and division-by-zero rules.

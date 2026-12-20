@@ -111,6 +111,8 @@ agents/GSD flows must not self-certify it.
 
 | Question | Hypothesis doc | Deferral source | Coupled with | Status | Human review |
 |----------|----------------|-----------------|--------------|--------|--------------|
+| Width-constrained integers and unsigned range notation | [Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md#open-questions-on-width-and-signedness) | Integer semantics research | Generic argument syntax, constrained types | Open | Pending |
+| Return type of a call through a type name | [Type call result](CONFORMANCE_SYNTAX.md#type-call-result) | Natural numbers research | `Callable`, constrained types, error type notation | Direction locked; final syntax acceptance pending | Author confirmed that the selected `call` determines the result type |
 | Type annotation: `x: Type` vs `Type x` | [TYPE_ANNOTATION_SYNTAX.md](TYPE_ANNOTATION_SYNTAX.md) | EDR-027, EDR-074 | SHADOWING, FUNCTION_ARGUMENT, FUNCTION_RETURN, FUNCTION_RETURNING_FUNCTION | Open (Decision Pipeline run 2026-08-15) | Pending |
 | Rebinding / capture: `var` vs `let`; explicit capture (not `using`) | [REBINDING_SYNTAX.md](REBINDING_SYNTAX.md) | EDR-074 (Principle 5) | SHADOWING (folded), TYPE_ANNOTATION, CLOSURE_CAPTURE | Open (2026-08-19) | Pending |
 | Argument syntax: `(a: Int)` vs `(Int a)` | [FUNCTION_ARGUMENT_SYNTAX.md](FUNCTION_ARGUMENT_SYNTAX.md) | ITERATOR_PROTOCOL review (2026-08-05) | FUNCTION_RETURN, FUNCTION_RETURNING_FUNCTION, TYPE_ANNOTATION | Open | Pending |
@@ -125,6 +127,7 @@ agents/GSD flows must not self-certify it.
 
 | Question | Home document | Status | Human review |
 |----------|---------------|--------|--------------|
+| Qualified call syntax for named operator equivalents | [Subtraction in Natural Numbers](../concepts/research/important/NATURAL_NUMBERS.md#subtraction) | Open; `operators.difference(a, b)` is illustrative | Pending |
 | Named function and lambda body syntax | [Code Block Semantics](../../notes/code-block-semantics.md#selected-function-body-syntax) | `:=` selected as the body separator | Author selected 2026-11-29; Phase 5 review pending |
 | Block initializer syntax and return target | [Code Block Semantics](../../notes/code-block-semantics.md#block-initializer) | `=` selected for block initialization; `return` supplies the initializer value | Author confirmed 2026-11-29; Phase 5 review pending |
 | Standalone scope block | [Code Block Semantics](../../notes/code-block-semantics.md#standalone-scope-block) | Bare braces introduce a lexical scope and preserve the enclosing return target | Author confirmed 2026-11-29; Phase 5 review pending |
