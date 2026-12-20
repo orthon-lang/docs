@@ -55,13 +55,13 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `what/THESES.md` | What | Distilled, verifiable understanding anchors about language semantics — status-tracked, routed to canonical destinations |
 | `what/concepts/README.md` | What | Describes the acceptance pipeline for concept drafts |
 | `how/concepts/README.md` | How | Concept design pipeline: research → design → spec |
-| `how/concepts/research/DATA_MODEL.md` | How | Concept research: formal data model analysis |
-| `how/concepts/research/EQUALITY.md` | How | Concept research: equality semantics |
-| `how/concepts/research/ALLOCATION.md` | How | Concept research: memory allocation model |
-| `how/concepts/research/OWNERSHIP.md` | How | Concept research: ownership model |
-| `how/concepts/research/MUTABILITY.md` | How | Concept research: mutability model |
-| `how/concepts/research/FUNCTIONS.md` | How | Concept research: function model |
-| `how/concepts/research/EXECUTION_PROGRAM.md` | How | Concept research: execution program model |
+| `how/concepts/research/essential/DATA_MODEL.md` | How | Concept research: formal data model analysis |
+| `how/concepts/research/essential/EQUALITY.md` | How | Concept research: equality semantics |
+| `how/concepts/research/essential/ALLOCATION.md` | How | Concept research: memory allocation model |
+| `how/concepts/research/essential/OWNERSHIP.md` | How | Concept research: ownership model |
+| `how/concepts/research/essential/MUTABILITY.md` | How | Concept research: mutability model |
+| `how/concepts/research/essential/FUNCTIONS.md` | How | Concept research: function model |
+| `how/concepts/research/essential/EXECUTION_PROGRAM.md` | How | Concept research: execution program model |
 | `how/concepts/research/` (additional files) | How | Concept research inbox (20+ draft analyses) |
 | `AGENTS.md` | Meta | This file — instructions for AI agents |
 | `what/GLOSSARY.md` | Meta | Unified terminology reference with cross-document links |
@@ -137,19 +137,17 @@ All files in `docs/` follow a consistent naming pattern:
 | **Category directories** | Lowercase, plural | `why/`, `what/`, `how/`, `when/`, `decision_records/`, `templates/`, `gates/` |
 | **Fill-in templates** | `_` prefix + kebab-case inside `templates/` | `how/templates/_edr.md`, `how/templates/_design-review.md` |
 | **Gate checklists** | `_` prefix + kebab-case inside `gates/` | `how/gates/_language-design.md` |
-| **EDR records** | `EDR-NNN-title-with-dashes.md` inside `decision_records/{category}/` | `how/decision_records/architecture/EDR-042-event-sourcing.md` |
+| **EDR records** | `EDR-NNN-title-with-dashes.md` inside `decision_records/{category}/` | `how/decision_records/architecture/EDR-042-dataclasses.md` |
 | **Glossary / reference** | UPPER_CASE, `GLOSSARY.md` | `what/GLOSSARY.md` |
 | **Syntax hypothesis / record** | UPPER_CASE with `_SYNTAX` suffix, in `how/syntax/` (hypotheses) or `what/syntax/` (accepted) | `TYPE_ANNOTATION_SYNTAX.md`, `RANGE_SYNTAX.md` |
 
 **Rules:**
 
-1. **Content docs** live inside their layer directory (`why/`, `what/`, `how/`), use `UPPER_CASE.md`.
-2. **`AGENTS.md`** stays at `docs/` root as the single entry-point for agent instructions.
-3. **Templates** (fill-in forms) use the `_` prefix so they sort first in directory listings. Place them inside `how/templates/`.
-4. **Category directories** (`why/`, `what/`, `how/`, `when/`, `decision_records/`, `templates/`, `gates/`) are lowercase, plural nouns.
-5. **Actual records** (filled-in EDRs, completed gates) drop the `_` prefix — they are content, not forms.
-6. **Do not nest directories deeper than `docs/{layer}/{category}/`** unless explicitly justified.
-7. **When adding a new document type**, create a matching category directory and template, then update this section and §3 Document Map.
+1. Content documents live inside their layer directory (`why/`, `what/`, `how/`).
+2. `AGENTS.md` stays at the `docs/` root as the single entry-point for agent instructions.
+3. Actual records, including completed gates, drop the `_` prefix.
+4. Do not nest directories deeper than `docs/{layer}/{category}/` unless explicitly justified.
+5. When adding a new document type, create a matching category directory and template, then update this section and §3 Document Map.
 
 ---
 
@@ -195,10 +193,9 @@ Before finalizing any new or modified design document:
 1. Place the document in the correct `docs/` location.
 2. Follow the document's existing structure and heading style.
 3. Use Markdown (`*.md`).
-4. Write in English (see §10.9).
-5. Use fenced code blocks with `orthon` as the language tag for Orthon code.
-6. Use `text` for non-Orthon structural diagrams.
-7. Keep table of contents in sync if the document uses one.
+4. Use fenced code blocks with `orthon` as the language tag for Orthon code.
+5. Use `text` for non-Orthon structural diagrams.
+6. Keep table of contents in sync if the document uses one.
 
 ---
 
@@ -216,17 +213,13 @@ Key terms every agent must know:
 - **Sequence** — values produced over time; describes *what*, not *how*.
 - **Orthogonality** — each construct solves one problem and combines freely.
 
-→ See [`what/GLOSSARY.md`](what/GLOSSARY.md) for the complete reference with cross-document links.
-
 ---
 
 ## 7. Design Decision Protocol
 
 Every design decision follows the **Decision Process** defined in
 [`how/process/DECISION_PROCESS.md`](how/process/DECISION_PROCESS.md).
-Before detailed design, run through the **Decision Pipeline** in
-[`how/process/DECISION_PIPELINE.md`](how/process/DECISION_PIPELINE.md)
-to determine whether the feature should exist and at what level.
+See §5.1 for when to run the Decision Pipeline.
 
 Substantive design decisions must be recorded. Use one of these mechanisms, ordered by increasing formality:
 
@@ -262,10 +255,10 @@ For decisions with long-lasting impact — architectural choices, principle chan
 process decisions, or trade-offs that affect multiple documents — create an
 Engineering Decision Record in `docs/how/decision_records/{category}/`.
 
-Use the base template at [`docs/how/templates/_edr.md`](../how/templates/_edr.md)
+Use the base template at [`how/templates/_edr.md`](how/templates/_edr.md)
 or a category-specific template (`_edr-architecture.md`, `_edr-process.md`).
 Name the file `EDR-NNN-title-with-dashes.md` where `NNN` is the next sequential
-number (see [`decision_records/INDEX.md`](../how/decision_records/INDEX.md)).
+number (see [`how/decision_records/INDEX.md`](how/decision_records/INDEX.md)).
 
 EDRs are appropriate when:
 - The decision affects how future design work is evaluated.
@@ -338,21 +331,19 @@ Which docs need updating.
 Checklist for `how/gates/_language-design.md`.
 ```
 
-For proposals that warrant formal peer review, use the template at [`docs/how/templates/_design-review.md`](../how/templates/_design-review.md).
+For proposals that warrant formal peer review, use the template at [`how/templates/_design-review.md`](how/templates/_design-review.md).
 
 ---
 
 ## 9. Review Checklist
 
-Before finalizing any document or proposal, verify against this checklist. For formal peer reviews, use the full template at [`docs/how/templates/_design-review.md`](../how/templates/_design-review.md).
+Before finalizing any document or proposal, verify against this checklist. For formal peer reviews, use the full template at [`how/templates/_design-review.md`](how/templates/_design-review.md).
 
-- [ ] **Consistency:** Does this align with `why/MANIFESTO.md` and `how/DESIGN_PRINCIPLES.md`?
-- [ ] **Orthogonality:** Does this combine freely with existing constructs?
-- [ ] **Minimality:** Is this adding a new concept when composition would suffice?
+- [ ] **Consistency, orthogonality, and minimality:** Does the design satisfy §5.2?
 - [ ] **Explicitness:** Are semantic changes syntactically visible?
 - [ ] **EDR:** Does this decision warrant an EDR in `docs/how/decision_records/`?
 - [ ] **All canonical forms:** Are all equivalent forms documented?
-- [ ] **English (MANDATORY):** Scan every string of text — headings, body, code comments, captions, table cells. Is every single one in English? If any non-English text exists, this check FAILS. Do not mark pass until all text is English.
+- [ ] **English (MANDATORY):** Has all modified text been checked as required by §10.9?
 - [ ] **Terminology:** Are project terms used consistently with [`what/GLOSSARY.md`](what/GLOSSARY.md)?
 - [ ] **Gate:** Does the decision have a gate entry if needed?
 - [ ] **Cross-references:** Are related documents linked?
@@ -375,12 +366,10 @@ Agents operating in this repository must follow these rules:
    to the source document's location. This applies to all referenced
    files — concept docs, gate checklists, strategies, ADRs, templates,
    and any other path — not only those under `what/concepts/`.
-   Additionally, cross-references to documents under `what/concepts/`
-   must use the `concepts/` prefix (e.g., `concepts/CORE_CONCEPTS.md`,
-   not `CORE_CONCEPTS.md`), as these files reside in a subdirectory and
-   bare filenames would not resolve. The same rule applies to
-   `how/concepts/research/` — use the full relative path from the
-   source document.
+   For example, from a document in `what/`, link to
+   `concepts/DELEGATION.md` for `what/concepts/DELEGATION.md`. Links to
+   `how/concepts/research/` must also use the correct relative path from
+   the source document.
 9. **English in files.** All documentation, code snippets, comments, commit messages,
    and any text written to files MUST be in **English**. This is a non-negotiable
    project rule. Chat responses to the user (including explanations, clarifications,
@@ -432,19 +421,17 @@ Agents operating in this repository must follow these rules:
 Behavioural expectations for any agent working in this repository. These apply to
 _interaction_, not to file content (see §10.9 for file-language rules).
 
-### 11.1 Connected Prose
+### 11.1 How to Structure a Response
 
 Start with the main point. If the conclusion depends on an unresolved assumption,
-state that assumption first and explain how it affects the conclusion. When discussing
-a design trade-off, use a concrete example to show what a choice preserves and what
-it costs.
+state it first and explain its effect on the conclusion.
 
 Write questions, arguments, and review comments in connected prose. Make the links
 between claims explicit and use technical terms in complete sentences.
 
-For a design choice, give the recommendation, explain its trade-off with one
-example, and ask the one question whose answer would settle the choice. For
-completed work, report the outcome and how it was verified. Mention an open
+For a design choice, give the recommendation, use one concrete example to show
+what it preserves and costs, and ask the one question that would settle the
+choice. For completed work, report the outcome and verification. Mention an open
 point only if it affects what the author can decide or do next.
 
 ### 11.2 One Question at a Time
@@ -486,8 +473,7 @@ When reviewing a concept or design document with the author:
    review; an actual collision is also tracked in the
    [Syntax Exceptions Registry](how/SYNTAX_EXCEPTIONS.md).
 
-Answering everything at once mixes concerns and produces decisions that do not hold.
-A review may not fit in one session; leftover questions are reviewed in a separate one.
+A review may span sessions; review leftover questions in a separate session.
 
 ### 11.3 Uncertainty Before Solution
 
