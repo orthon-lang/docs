@@ -117,92 +117,15 @@ Every code example in documentation should:
 
 ### 4.3 File Structure
 
-```
-docs/
-├── AGENTS.md                 # Meta — agent instructions
-├── README.md                 # Project root reference
-├── LICENSE
-├── why/                      # WHY — purpose, vision, philosophy
-│   ├── VISION.md
-│   ├── DESIGN_INFLUENCES.md
-│   ├── GOALS.md
-│   ├── MANIFESTO.md
-│   └── ZEN.md
-├── what/                     # WHAT — language design & reference
-│   ├── CORE_CONCEPTS.md      # Accepted concept registry (currently empty; see how/concepts/research/)
-│   ├── GLOSSARY.md
-│   ├── THESES.md             # Distilled understanding anchors (status-tracked)
-│   ├── SEMANTIC_MODEL.md     # Unified semantic model (Phase 2)
-│   ├── PRIMITIVE_BLOCKS.md   # Minimal orthogonal primitive blocks (Phase 3)
-│   ├── LIBRARY_BOUNDARY.md   # Language vs stdlib vs external (Phase 4)
-│   ├── SYNTAX.md             # Syntax hub — principles + pointers (Phase 5)
-│   ├── syntax/               # Accepted syntax records (one per construct)
-│   ├── CROSS_CUTTING.md      # Interaction matrix (Phase 6)
-│   ├── CONFLICT_REGISTRY.md  # Concept-boundary conflicts (Phase 6)
-│   ├── EXECUTION_MODEL.md    # Execution semantics (Phase 7)
-│   ├── OPTIMIZATION_MODEL.md # Semantics vs optimisation (Phase 7)
-│   └── concepts/             # Accepted Orthon concept drafts (see README.md)
-│       └── README.md
-├── how/                      # HOW — implementation & process
-│   ├── DESIGN_PRINCIPLES.md  # 27 design rules organized in 3 groups
-│   ├── process/              # Design process documents
-│   │   ├── DECISION_PROCESS.md   # One-page decision authority (Phase 1)
-│   │   └── DECISION_PIPELINE.md  # 10-question feature pipeline (Phase 4)
-│   ├── EVOLUTION_MODEL.md    # Versioning, deprecation, feature gates (Phase 8)
-│   ├── SYNTAX_PIPELINE.md    # Syntax acceptance pipeline (Phase 5, EDR-087)
-│   ├── syntax/               # Syntax hypothesis inbox + decision queue (Phase 5)
-│   ├── concepts/             # Concept design pipeline
-│   │   ├── README.md
-│   │   ├── research/         # Concept research inbox (raw analyses, triaged by tier)
-│   │   │   ├── README.md
-│   │   │   ├── essential/    # Must-have concepts — semantic bedrock
-│   │   │   ├── important/    # Important concepts — usability & expressiveness
-│   │   │   ├── deferrable/   # Nice-to-have — deferrable to v0.2/v0.3
-│   │   │   ├── reject/       # Contradicts principles — rejection candidates
-│   │   │   └── ... (110+ research files across tiers)
-│   ├── IMPLEMENTATION_POLICIES.md
-│   ├── architecture/         # Compiler architecture
-│   │   ├── ARCHITECTURE.md
-│   │   ├── PARSER.md
-│   │   ├── TYPE_SYSTEM.md
-│   │   ├── NAME_RESOLUTION.md
-│   │   └── IR.md
-│   ├── strategies/           # Implementation strategies
-│   │   ├── IMPLEMENTATION_STRATEGIES.md
-│   │   ├── DEFAULT_STRATEGY.md
-│   │   ├── EMBEDDED_STRATEGY.md
-│   │   └── HIGH_PERFORMANCE_STRATEGY.md
-│   ├── decision_records/    # Engineering Decision Records
-│   │   ├── INDEX.md          #   Unified EDR journal
-│   │   ├── architecture/     #   Architecture-category EDRs
-│   │   ├── process/          #   Process-category EDRs
-│   │   ├── quality/          #   Quality-category EDRs
-│   │   ├── technology/       #   Technology-category EDRs
-│   │   ├── tedr.md
-│       ├── _edr-architecture.md
-│       ├── _edr-process.md
-│       ├── _design-review.md
-│       └── _concept    #   Delivery-category EDRs
-│   │   ├── operations/       #   Operations-category EDRs
-│   │   ├── security/         #   Security-category EDRs
-│   │   ├── governance/       #   Governance-category EDRs
-│   │   ├── data/             #   Data-category EDRs
-│   │   ├── ai/               #   AI-category EDRs
-│   │   ├── documentation/    #   Documentation-category EDRs
-│   │   ├── knowledge/        #   Knowledge-category EDRs
-│   │   ├── collaboration/    #   Collaboration-category EDRs
-│   │   └── product/          #   Product-category EDRs
-│   ├── gates/
-│   │   ├── DECISION_VALIDATION.md
-│   │   └── _language-design.md
-│   └── templates/
-│       ├── _edr.md
-│       ├── _edr-architecture.md
-│       ├── _edr-process.md
-│       ├── _design-review.md
-│       └── _concept.md
-└── when/                     # WHEN — roadmap, milestones
-```
+Use §3 to locate individual documents. The repository root holds the agent guide,
+project README, and license. The four layer directories group documents by purpose:
+
+| Directory | Contents |
+|-----------|----------|
+| `why/` | Purpose, goals, and philosophy |
+| `how/` | Design process, research, architecture, strategies, decision records, gates, and templates |
+| `what/` | Language semantics, accepted concepts and syntax, glossary, and theses |
+| `when/` | Roadmap and milestones |
 
 ### 4.4 Document Naming Conventions
 
@@ -258,6 +181,7 @@ When assigned a task in this project, follow this protocol:
 3. **Prefer named over symbolic.** If adding an operator, also define its named function equivalent.
 4. **Document alternatives.** When proposing a design choice, briefly note what was considered and why it was rejected.
 5. **Preserve orthogonality.** Every new construct must combine freely with existing constructs. No special cases.
+6. **Start with the common case and make additional constraints explicit.** For every feature hypothesis, name the common use cases and the concrete cases where the same contract is insufficient. Seek the simplest default that serves the common cases. Let the compiler infer or implement details when it can preserve the contract. For a remaining use case, state which guarantee or behavior the programmer must choose explicitly, and prefer a form that composes with the default. Compare the complexity of that form with the cost of the unmet use case. Treat the 80/20 split as a heuristic and use representative examples to justify the boundary.
 
 ### 5.3 Gate
 
@@ -431,7 +355,6 @@ Before finalizing any document or proposal, verify against this checklist. For f
 - [ ] **English (MANDATORY):** Scan every string of text — headings, body, code comments, captions, table cells. Is every single one in English? If any non-English text exists, this check FAILS. Do not mark pass until all text is English.
 - [ ] **Terminology:** Are project terms used consistently with [`what/GLOSSARY.md`](what/GLOSSARY.md)?
 - [ ] **Gate:** Does the decision have a gate entry if needed?
-- [ ] **EDR:** Does this decision warrant an EDR in `docs/how/decision_records/`?
 - [ ] **Cross-references:** Are related documents linked?
 
 ---
@@ -511,11 +434,18 @@ _interaction_, not to file content (see §10.9 for file-language rules).
 
 ### 11.1 Connected Prose
 
-Formulate questions, points, and review comments as coherent prose — a self-contained
-train of thought that opens with the logic, builds with explicit connecting words, and
-lands on a conclusion. Avoid lists of weakly connected jargon terms: technical terms
-belong inside sentences, not as bare labels. A paragraph of connected reasoning beats a
-bullet list of fragments.
+Start with the main point. If the conclusion depends on an unresolved assumption,
+state that assumption first and explain how it affects the conclusion. When discussing
+a design trade-off, use a concrete example to show what a choice preserves and what
+it costs.
+
+Write questions, arguments, and review comments in connected prose. Make the links
+between claims explicit and use technical terms in complete sentences.
+
+For a design choice, give the recommendation, explain its trade-off with one
+example, and ask the one question whose answer would settle the choice. For
+completed work, report the outcome and how it was verified. Mention an open
+point only if it affects what the author can decide or do next.
 
 ### 11.2 One Question at a Time
 
@@ -536,11 +466,9 @@ When reviewing a concept or design document with the author:
    LOCK, give a concise, plain-language summary of every resolved question,
    invite the author to correct anything that does not match their intent,
    and ask whether any assumption behind the summary feels wrong — not just
-   factual slips. This is deliberately lighter than classic teach-back — the
-   author is not asked to formulate the conclusion first — to avoid excessive
-   cognitive load in solo review. It still closes the gap where a vague WHAT
-   passes through discussion as implicit agreement and only resurfaces at
-   execution time as unplanned intermediate phases or manual edits.
+   factual slips. The agent formulates this summary; the author does not need
+   to formulate it first. For hypothesis and concept reviews, the separate
+   teach-back gate in §11.4 follows this check.
 
    Treat a silent or approving reply as confirmation. A correction scoped to
    one question reopens that question's LOCK. A correction that invalidates
@@ -568,7 +496,24 @@ questions, assumptions, metrics, options), then narrow (criteria, plan), then ve
 against real data, people, or the system. Generating options is cheap; removing
 uncertainty is not. A plausible answer to the wrong problem is the default failure mode.
 
-### 11.4 Close the Branch: Merge and Cleanup
+### 11.4 Teach-back Gate for Hypothesis and Concept Reviews
+
+At the end of a hypothesis or concept review, after the Decision Summary Check,
+ask the author to explain in their own words what will be done as a result of
+the review. Compare their explanation with the original goal and the outcomes
+of the discussion; check for ambiguities, hidden assumptions, and missed cases.
+Discuss and resolve any discrepancies before proceeding. This gate does not
+apply to other discussions.
+
+If the workflow records the review's outcomes in a phase context file
+(`CONTEXT.md` or `NN-CONTEXT.md`), create that file or update it with those
+outcomes only after the author explicitly confirms `approved`, meaning that the
+formulation is clear to them and matches their expected outcome. Silence or
+general approval of a decision summary does not satisfy this gate. If the agreed
+outcome changes after approval, repeat the check and obtain approval again. This
+gate does not require creating a phase context file for reviews that do not use one.
+
+### 11.5 Close the Branch: Merge and Cleanup
 
 When work on a task branch has been reviewed and the author confirms the change is
 correct, do not leave the branch open-ended. Remind the author of the two closing
