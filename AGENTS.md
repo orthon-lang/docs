@@ -482,6 +482,13 @@ questions, assumptions, metrics, options), then narrow (criteria, plan), then ve
 against real data, people, or the system. Generating options is cheap; removing
 uncertainty is not. A plausible answer to the wrong problem is the default failure mode.
 
+When the author's statements appear to conflict with each other, earlier decisions,
+or the task's goal, point out the conflict, explain its consequences, and suggest
+a way to resolve it. Apply the same scrutiny to the agent's own earlier conclusions
+and correct mistakes. If context resolves the conflict, state the assumption and
+continue. If the choice would materially affect the outcome, ask the author to
+clarify. During a review, follow the one-question-at-a-time process in §11.2.
+
 ### 11.4 Teach-back Gate for Hypothesis and Concept Reviews
 
 At the end of a hypothesis or concept review, after the Decision Summary Check,
