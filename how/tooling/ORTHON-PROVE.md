@@ -2,6 +2,7 @@
 
 > **Status:** Open · **Priority:** P3 · **Target:** M3 (Tooling) / post-v0.1
 > **Source:** [notes/orthon-vs-viper.md](../../notes/orthon-vs-viper.md)
+> **Backend research:** [Viper, Verus, Aeneas and AnTT for Orthon contracts](../concepts/research/CONTRACT_PROOF_BACKENDS.md)
 
 ---
 

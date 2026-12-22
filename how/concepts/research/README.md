@@ -35,6 +35,10 @@ proposals:
 - `language-llm-comparison.md` — language comparison reference
 - `CONCURRENCY_APPROACHES_AND_TRENDS.md` — comparative concurrency research
   and implementation-strategy trends
+- [Rattle and Orthon](RATTLE_COMPARISON.md) compares contract verification,
+  ownership and effects, and proposes experiments for both languages.
+- [Proof backends for Orthon contracts](CONTRACT_PROOF_BACKENDS.md) compares
+  Viper, Verus, Aeneas and AnTT as candidates for optional contract checking.
 
 > **Note (2026-08-15):** Syntax hypotheses previously kept here (for example
 > `TYPE_ANNOTATION_SYNTAX.md`, `SHADOWING_SYNTAX.md`) and in `important/`
