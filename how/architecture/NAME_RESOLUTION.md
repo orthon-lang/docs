@@ -46,7 +46,7 @@ The Name Resolver sits between the parser and the type checker:
 | Document | Relationship |
 |----------|-------------|
 | [PARSER.md](PARSER.md) | Name resolver consumes the AST produced by the parser |
-| [TYPE_SYSTEM.md](TYPE_SYSTEM.md) | Resolved names feed the type checker for type inference |
+| [TYPE_CHECKER.md](TYPE_CHECKER.md) | Resolved names feed the type checker for type inference |
 | [IR.md](IR.md) | IR nodes reference resolved symbols |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Name resolution sits between Syntax and Core Language layers |
 | [IMPLEMENTATION_POLICIES.md](../IMPLEMENTATION_POLICIES.md) | Scope and visibility rules may be affected by module Policy choices |

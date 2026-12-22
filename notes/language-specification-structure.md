@@ -127,7 +127,7 @@ All six layers together make a specification.
 | 1. Ontology | [`SEMANTIC_MODEL.md`](../what/SEMANTIC_MODEL.md) — identity, ownership, mutation, evaluation, visibility, lifetime | ✅ Accepted (Phase 2) |
 | 2. Taxonomy | [`PRIMITIVE_BLOCKS.md`](../what/PRIMITIVE_BLOCKS.md) — blocks categorized by dimension; context taxonomy emerging in [`EXECUTION_CONTEXT_INVOCATION.md`](../how/concepts/research/essential/EXECUTION_CONTEXT_INVOCATION.md) | ⚠️ Primitive blocks accepted; context taxonomy in research |
 | 3. Syntax | [`SYNTAX.md`](../what/SYNTAX.md) — grammar, precedence, keywords | ⚠️ Exists; needs update for two-operator family, `using` sugar, generator syntax (Phase 5) |
-| 4. Static semantics | [`TYPE_SYSTEM.md`](../how/architecture/TYPE_SYSTEM.md) in `how/architecture/` is implementation architecture, not language spec; `Send`/`Move` traits defined in research but not yet formalized | ❌ No formal typing judgments yet |
+| 4. Static semantics | [Type System](../what/TYPE_SYSTEM.md) defines general static rules. [Type Checker](../how/architecture/TYPE_CHECKER.md) describes enforcement. | Formalization in progress |
 | 5. Dynamic semantics | [`EXECUTION_MODEL.md`](../what/EXECUTION_MODEL.md) — execution semantics; needs update for context lifecycle | ⚠️ Exists; substantial gaps (context lifecycle, generator protocol) |
 | 6. Invariants | Partially in [`SEMANTIC_MODEL.md`](../what/SEMANTIC_MODEL.md) (scope-based destruction, single-owner) and [`LIBRARY_BOUNDARY.md`](../what/LIBRARY_BOUNDARY.md) | ⚠️ Scattered; no unified invariants document |
 

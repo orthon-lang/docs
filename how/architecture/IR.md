@@ -48,7 +48,7 @@ The IR guarantees to its consumers:
 
 | Document | Relationship |
 |----------|-------------|
-| [TYPE_SYSTEM.md](TYPE_SYSTEM.md) | IR carries typed nodes; the type checker produces typed IR from untyped AST |
+| [TYPE_CHECKER.md](TYPE_CHECKER.md) | IR carries typed nodes; the type checker produces typed IR from untyped AST |
 | [NAME_RESOLUTION.md](NAME_RESOLUTION.md) | IR nodes reference resolved symbols; name resolution runs before type checking |
 | [PARSER.md](PARSER.md) | Parser produces the untyped AST that the name resolver and type checker transform into typed IR |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | IR sits between Syntax and Implementation Strategy layers |

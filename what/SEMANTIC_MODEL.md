@@ -26,6 +26,7 @@
 This document defines the **semantic foundation** of Orthon — the answer
 to *"What does a program mean?"* It is distinct from:
 
+- [Type System](TYPE_SYSTEM.md) — which programs are statically admissible under these invariants ([EDR-107](../how/decision_records/process/EDR-107-type-system-reference.md))
 - **Syntax** — how programs are written (see [`SYNTAX.md`](SYNTAX.md))
 - **Execution Model** — how programs are executed (see [`EXECUTION_MODEL.md`](EXECUTION_MODEL.md))
 - **Optimization Model** — what is guaranteed vs. optimised (see [`OPTIMIZATION_MODEL.md`](OPTIMIZATION_MODEL.md))

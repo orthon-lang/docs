@@ -132,5 +132,5 @@ Structural typing with static dispatch. The compiler resolves trait satisfaction
 - [ ] `what/SYNTAX.md`
 - [ ] `what/GLOSSARY.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] Other: `how/concepts/research/GENERICS.md`, `how/concepts/research/METAOBJECTS.md`

@@ -83,5 +83,5 @@ Initial research — no decisions recorded yet.
 - [ ] `PATTERN_MATCHING.md`
 - [ ] `NULL_SAFETY.md`
 - [ ] `ALGEBRAIC_DATA_TYPES.md`
-- [ ] `TYPE_SYSTEM.md`
+- [ ] `TYPE_CHECKER.md`
 - [ ] `what/GLOSSARY.md`

@@ -48,7 +48,8 @@ deferred work or deliberate scope decisions.
 |----------|---------|---------------|
 | **Syntax Specification** | Formal grammar, lexical structure | 🔜 `what/SYNTAX.md` (Phase 5) |
 | **Semantic Model** | Identity, ownership, mutation, evaluation, visibility, lifetime | ✅ `what/SEMANTIC_MODEL.md` |
-| **Type System** | Types, subtyping, inference, generics | 🔜 `how/architecture/TYPE_SYSTEM.md` (Phase 4) |
+| **Type System** | Types, subtyping, inference, generics | `what/TYPE_SYSTEM.md` |
+| **Type Checker** | Enforcement of static rules | `how/architecture/TYPE_CHECKER.md` |
 | **Core Concepts** | Each feature formally defined: Data Model, Functions, Error Handling... | 🔜 `what/concepts/` (Phase 4) |
 | **Primitive Blocks** | Minimal orthogonal core — everything decomposes to these | ✅ `what/PRIMITIVE_BLOCKS.md` |
 | **Library Boundary** | What is language vs stdlib vs external | ✅ `what/LIBRARY_BOUNDARY.md` |

@@ -149,4 +149,4 @@ The compiler resolves trait satisfaction at each call site: first check explicit
 - [x] `what/GLOSSARY.md`
 - [ ] `what/concepts/TRAITS.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`

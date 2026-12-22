@@ -61,4 +61,4 @@ Initial research — no decisions recorded yet.
 
 - [OBJECT_INITIALIZATION.md](OBJECT_INITIALIZATION.md)
 - [FUNCTIONS.md](FUNCTIONS.md)
-- [TYPE_SYSTEM.md](../architecture/TYPE_SYSTEM.md)
+- [TYPE_CHECKER.md](../../../architecture/TYPE_CHECKER.md)

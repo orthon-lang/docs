@@ -11,7 +11,7 @@
 | Task | Status | Details |
 |------|--------|---------|
 | **A.1** — Fill IR.md + PARSER.md | ✅ | Both contain ≥200 words of design specification with invariants, interface contracts, key decisions, and date-stamp metadata |
-| **A.2** — Fill TYPE_SYSTEM.md + NAME_RESOLUTION.md | ✅ | Both contain ≥200 words of design specification with invariants, interface contracts, key decisions, and date-stamp metadata |
+| **A.2** — Fill TYPE_CHECKER.md + NAME_RESOLUTION.md | ✅ | Both contain ≥200 words of design specification with invariants, interface contracts, key decisions, and date-stamp metadata |
 | **A.3** — Expand FITNESS_FUNCTIONS.md | ✅ | 3 existing entries preserved + 12 new fitness functions added (15 total); all map to DESIGN_PRINCIPLES.md principles or gate criteria; date-stamp added |
 | **A.4** — Expand DOCUMENTATION_PRINCIPLES.md | ✅ | Restructured with Document Status, Section Structure (8 sections, corrected from 7), and 6 Writing Principles; date-stamp added |
 
@@ -21,7 +21,7 @@
 |------|--------|---------|
 | **B.1** — Archive _adr.md | ✅ | Moved to `.archived/templates/_adr.md`; AGENTS.md had no references to update |
 | **B.2** — Archive EXECUTION_IMAGE.md | ✅ | Moved to `.archived/concepts/EXECUTION_IMAGE.md`; both notes files updated to reference EXECUTION_PROGRAM.md |
-| **B.3** — Add date stamps | ✅ | All 22 concept docs + 5 architecture docs (`ARCHITECTURE.md`, `ANALOGIES.md`, `IR.md`, `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md`, `FITNESS_FUNCTIONS.md`) carry `> **Last updated:** 2026-07-20` |
+| **B.3** — Add date stamps | ✅ | All 22 concept docs + 5 architecture docs (`ARCHITECTURE.md`, `ANALOGIES.md`, `IR.md`, `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md`, `FITNESS_FUNCTIONS.md`) carry `> **Last updated:** 2026-07-20` |
 | **B.4** — Document EDR gap | ✅ | INDEX.md has expanded gap note with Gap Registry; EDR-001.md has full TDR→EDR mapping table with migration rationale |
 
 ## Wave C: Audits & Process Docs
@@ -40,7 +40,7 @@
 ### Wave A (Content Creation)
 - `docs/how/architecture/IR.md` — filled with design specification
 - `docs/how/architecture/PARSER.md` — filled with design specification
-- `docs/how/architecture/TYPE_SYSTEM.md` — filled with design specification
+- `docs/how/architecture/TYPE_CHECKER.md` — filled with design specification
 - `docs/how/architecture/NAME_RESOLUTION.md` — filled with design specification
 - `docs/how/architecture/FITNESS_FUNCTIONS.md` — expanded to 15 fitness functions
 - `docs/how/DOCUMENTATION_PRINCIPLES.md` — expanded with 8-section structure and 6 principles

@@ -127,7 +127,7 @@ and records the static checking requirement.
 - [ ] `what/SEMANTIC_MODEL.md`
 - [ ] `what/PRIMITIVE_BLOCKS.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] `what/GLOSSARY.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
 - [ ] Other: `how/concepts/research/DATA_MODEL.md`

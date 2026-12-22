@@ -61,20 +61,23 @@ fields are filled; see
 
 ### 3. Type System
 
-- **Orthon position:** static checking with local bidirectional inference and explicit API boundaries
-  ([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md));
-  nominal-by-default with opt-in structural ([EDR-044](../how/decision_records/architecture/EDR-044-structural-typing.md));
-  untagged unions ([EDR-045](../how/decision_records/architecture/EDR-045-union-intersection-types.md));
-  a closed set of type-level intrinsics ([EDR-046](../how/decision_records/architecture/EDR-046-type-level-computation.md)).
-- **Competing positions:** full static (Java, Rust); dynamic (Python);
-  full Hindley-Milner inference (Haskell, OCaml); structural-by-default
-  (TypeScript); dependent types (Idris 2, Lean 4).
-- **Trade-off accepted:** explicitness and LLM-generability over maximal
-  inference — no full HM, no HKT, no dependent types, no recursive
-  type-level language; the annotation burden is concentrated at public
-  API boundaries.
-- **New contradiction:** small REPL submissions shorten the feedback loop,
-  while some expressions need expected type information before evaluation.
+- **Orthon position** — [Static checking](TYPE_SYSTEM.md) at every entry point
+  ([EDR-105](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md)),
+  [local bidirectional inference](concepts/TYPE_INFERENCE.md), explicit public
+  signatures and [nominal traits with opt-in structural satisfaction](concepts/STRUCTURAL_TYPING.md).
+  [Generics](concepts/GENERICS.md) default to invariance. [Untagged unions](concepts/UNION_INTERSECTION_TYPES.md)
+  admit named or literal members. [Type intrinsics](concepts/TYPE_LEVEL_COMPUTATION.md) form a closed, non-recursive set.
+- **Competing positions** — unchecked operations, global inference, implicit
+  conformance for every trait, covariant writable containers and unrestricted
+  type-level computation.
+- **Trade-off accepted** — local reasoning and checked writes cost public
+  annotations and some rejected substitutions. An untagged union can combine
+  existing types without declaring variants but lacks the coverage guarantee
+  of a closed ADT. [Higher-kinded parameters](concepts/GENERICS.md#open-questions) and intersections remain outside v0.1.
+- **New contradiction** — a short REPL submission may lack the context needed
+  to infer an element type. Also, narrowing an untagged union needs evidence
+  when two members share a representation. An unchecked assertion can
+  bypass that evidence. See [C-006 and C-010](CONFLICT_REGISTRY.md#open-conflicts).
 
 ### 4. Abstraction and Composition
 
@@ -145,15 +148,14 @@ fields are filled; see
 - **Competing positions:** null (C, Java); exceptions (Java, Python);
   panics (Go); checked exceptions (Java); proof obligations (Dafny,
   SPARK, Vera).
-- **Trade-off accepted:** all fallibility declared in signatures; no
-  hidden control flow; exhaustive handling enforced — at the price of
-  explicit `?` propagation through every fallible call.
-- **New contradiction:** no exceptions means every error is threaded
-  through every intermediate function, and the `?` operator relocates the
-  propagation decision to a marker that must appear at every fallible
-  call — a checkable burden that grows with call depth. Contracts
-  relocate "what may a condition call" to a closed purity list, and the
-  provable/runtime-checked boundary is the undecidability line.
+- **Trade-off accepted** — callers must account for declared domain failures
+  through handling, composition or propagation. System errors have defined
+  terminal behavior. Explicit propagation makes the failure path visible
+  at each intervening call.
+- **New contradiction** — a public interface must expose a stable contract
+  even when its implementation infers a changing set of error tags.
+  A predicate used by callers also needs a justification when the runtime
+  check is elided. See [C-008 and C-011](CONFLICT_REGISTRY.md#open-conflicts).
 
 ### 9. Modules and Compilation
 
@@ -210,7 +212,7 @@ routes the gap to the Decision Pipeline.
 | Axis | Demanded by | Orthon status | Next step |
 |------|-------------|---------------|-----------|
 | Evaluation strategy — strictness / totality | Haskell, Lean 4, Idris 2 (laziness, totality); Halting Problem as a limit | blank — no stated position | Decision Pipeline Q1 |
-| Dependent and refinement types | Idris 2, Lean 4, Dafny, Vera; [`REFINEMENT_TYPES.md`](../how/concepts/research/deferrable/REFINEMENT_TYPES.md) | research | Decision Pipeline Q1 |
+| Dependent and refinement types | Idris 2, Lean 4, Dafny, Vera | [Runtime predicates](concepts/CONSTRAINED_TYPES.md) accepted. General dependent types and static refinements remain outside the baseline. | Evaluate [refinement research](../how/concepts/research/deferrable/REFINEMENT_TYPES.md) through Decision Pipeline Q1. |
 | Effect tracking — algebraic effects | Koka, Vera, Idris 2; the module `effects` header; [`EFFECT_FOOTPRINT.md`](../how/concepts/research/essential/EFFECT_FOOTPRINT.md) | research | Decision Pipeline Q1 |
 | Evolution and compatibility | [`EVOLUTION_MODEL.md`](../how/EVOLUTION_MODEL.md) placeholder; Java (never break) vs Python 3 (epoch) | blank | Decision Pipeline Q1 |
 | Heterogeneous execution — GPU / SIMD | Mojo, Bend, Flint vectors | blank | Decision Pipeline Q1 |

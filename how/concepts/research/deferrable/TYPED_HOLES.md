@@ -212,7 +212,7 @@ The IDE and LLM Toolchain expose holes as actionable diagnostics: the Schema Pro
 - [ ] `what/CORE_CONCEPTS.md`
 - [ ] `what/GLOSSARY.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
 - [x] `how/concepts/research/LLM_NATIVE_TOOLCHAIN.md`
 - [ ] `how/IMPLEMENTATION_POLICIES.md`

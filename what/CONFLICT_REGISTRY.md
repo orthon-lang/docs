@@ -1,10 +1,7 @@
 # Conflict Registry
 
-> **⚠️ DRAFT — Placeholder for Phase 6.**
-> This document tracks all concept-boundary conflicts discovered
-> during cross-cutting analysis, and their resolution status.
->
-> **Status:** Placeholder — to be filled during Phase 6 of M1.
+> **Status** — Working register for Phase 6. Earlier phases may resolve
+> conflicts before the full interaction matrix is assembled.
 > **See also:** [`ROADMAP.md`](../when/ROADMAP.md) § Phase 6,
 > [`CROSS_CUTTING.md`](CROSS_CUTTING.md)
 
@@ -12,11 +9,18 @@
 
 ## Open Conflicts
 
-<!-- To be filled during Phase 6 — one row per unresolved conflict -->
+The [type system review](TYPE_SYSTEM.md#gaps-before-freeze) supplies the cases below. Proposed remedies require review.
 
 | ID | Concepts Involved | Nature of Conflict | Resolution Plan | Status |
 |----|-------------------|-------------------|-----------------|--------|
-| _None_ | — | — | — | — |
+| C-004 | [Generics](concepts/GENERICS.md), [compile-time execution](concepts/COMPILE_TIME_EXECUTION.md) | EDR-031 presents type-valued parameters as the generic mechanism. EDR-086 specifies a separate parameter form. Which mechanism establishes bounds and can types be passed as values? | Phase 04.4. Reconcile staging and substitution by amendment before fixing the static rules. | Open |
+| C-005 | [Inference](concepts/TYPE_INFERENCE.md), [literal types](concepts/LITERAL_TYPES.md) | Inference examples assign the base integer type to an immutable literal binding. Literal rules preserve the singleton. The difference affects generic arguments and unions. | Phase 04.4. Trace an immutable binding, a mutable binding and an expected numeric argument. Distinguish exact type from assignability. | Open |
+| C-006 | [Pattern matching](concepts/PATTERN_MATCHING.md), [unions](concepts/UNION_INTERSECTION_TYPES.md) | A match expression needs a result on every path. Untagged unions lack ADT coverage guarantees. What justifies a member test for overlapping representations and what happens if no arm applies? | Phase 6. Compare a tagged sum, distinct members and overlapping literal and base types. Specify evidence and fallback or rejection. | Open |
+| C-007 | [Static analyzer](concepts/COMPILER_AS_STATIC_ANALYZER.md), [coverage](concepts/PATTERN_MATCHING.md), [entry points](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md) | EDR-030 describes Layer 6 as mandatory and also skips it in relaxed prototypes. A non-release artifact could lack a branch result. | Phase 6. Determine whether such an artifact can execute and how an incomplete closed match is prevented from reaching an undefined state. | Open |
+| C-008 | [Constrained types](concepts/CONSTRAINED_TYPES.md), [contracts](concepts/CONTRACTS.md) | EDR-080 promises a predicate at each raw input boundary but illustrates release elision. What warrants trusting an externally supplied age if the check is absent? | Phase 6. Compare proven and unknown inputs under each policy. Specify when evidence permits elision. Reconcile EDR-080's literal error with the concept's warning and optional static analysis. | Open |
+| C-009 | [Generics](concepts/GENERICS.md#v01-review-hidden-types-and-erasure), [traits](concepts/TRAITS.md) | Generic compilation preserves types while a dynamic handle hides its concrete implementation. The scope of erasure is unclear. | Phase 6. Specify caller-visible operations, associated types, retained compiler information and runtime evidence independently. | Open |
+| C-010 | [Smart casts](../how/decision_records/architecture/EDR-060-smart-cast.md), [static checking](../how/decision_records/architecture/EDR-077-reject-dynamic-typing.md) | EDR-060 permits an unchecked assertion. What prevents a value with the wrong representation from reaching an operation on the asserted type? | Phase 04.4. Specify admissible evidence and failure semantics, or review withdrawal of the unchecked form. Test a false assertion before trusting any derived access. | Open |
+| C-011 | [Error unions](concepts/ERROR_UNION.md), [public signatures](concepts/TYPE_INFERENCE.md) | The inferred set belongs to the result type and can change when the body changes. Consumers depend on explicit public contracts. | Phase 6. Compare two module versions differing by one propagated tag. Define what is exported and how a client detects the change without inspecting the body. | Open |
 
 ## Resolved Conflicts
 

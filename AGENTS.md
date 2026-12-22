@@ -45,7 +45,8 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/strategies/IMPLEMENTATION_STRATEGIES.md` | How | Strategy = named set of Policies; declarative profiles and aspect mapping |
 | `how/IMPLEMENTATION_POLICIES.md` | How | Policy-level decisions for implementation work |
 | `how/architecture/PARSER.md` | How | Source code parsing and lexing |
-| `how/architecture/TYPE_SYSTEM.md` | How | Type checking and type inference |
+| `how/architecture/TYPE_CHECKER.md` | How | Checker interfaces and enforcement of static rules |
+| `what/TYPE_SYSTEM.md` | What | Normative static admissibility rules across concepts (EDR-107) |
 | `how/architecture/NAME_RESOLUTION.md` | How | Symbol resolution and scope management |
 | `how/architecture/IR.md` | How | Intermediate representation and code generation |
 | `how/strategies/DEFAULT_STRATEGY.md` | How | Default implementation strategy |

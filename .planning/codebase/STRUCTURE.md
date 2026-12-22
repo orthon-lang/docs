@@ -58,7 +58,7 @@
 │   │   ├── FITNESS_FUNCTIONS.md           # Measurable architectural checks
 │   │   ├── ANALOGIES.md                   # Design analogies and inspirations
 │   │   ├── PARSER.md                      # Source parsing and lexing
-│   │   ├── TYPE_SYSTEM.md                 # Type checking and inference
+│   │   ├── TYPE_CHECKER.md                 # Type checking and inference
 │   │   ├── NAME_RESOLUTION.md             # Symbol resolution and scope
 │   │   └── IR.md                          # Intermediate representation
 │   │
@@ -225,7 +225,7 @@
 - `ARCHITECTURE.md` — Layered architecture (Language layer, Implementation Strategy layer, Execution Environment layer) with dependency flow
 - `FITNESS_FUNCTIONS.md` — Measurable checks guarding against architectural decay
 - `ANALOGIES.md` — Design analogies and inspirations
-- `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md`, `IR.md` — Compiler component specifications
+- `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md`, `IR.md` — Compiler component specifications
 
 **strategies/** subdirectory (4 files):
 - `IMPLEMENTATION_STRATEGIES.md` — Meta: how strategies work, relationship to policies

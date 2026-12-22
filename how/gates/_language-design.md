@@ -73,6 +73,8 @@
       • For each existing concept, is the interaction described?
       • Are edge cases at concept boundaries identified?
       • Are any special cases or non-orthogonal behaviors documented?
+      • Has [type system compatibility](#type-system-compatibility) been
+        demonstrated or marked `N/A` with a reason?
 - [ ] **Policy footprint** — which Policy Types does the concept
       affect, and is compatibility confirmed for each:
       • concept does not depend on specific Policy values
@@ -87,8 +89,8 @@
 - [ ] **New contradiction** — has the tension this decision creates been
       named (the relocated cost, as distinct from the trade-off it
       accepts)? (EDR-102)
-- [ ] **Gate guard** — has a similar proposal been rejected before? If
-      so, what circumstances have changed?
+- [ ] **Gate guard** — has the final behavior been checked against
+      [prior exclusions](#prior-exclusions), including unresolved Q4 questions?
 - [ ] **Evolution strategy** — is the decision's future-proofing
       documented?
       • Is this decision fundamental or experimental?
@@ -104,3 +106,41 @@
 - [ ] **DECISION_LOG.md entry exists** — does a corresponding entry in
       `how/gates/DECISION_LOG.md` record the per-gate reasoning trail
       for this decision?
+
+## Prior exclusions
+
+Compare the final behavior, including implicit operations and expanded
+syntax, with [Excluded Directions](../../why/EXCLUDED_DIRECTIONS.md).
+Check for conflicts even if Q4 found none. For a match, record the governing
+source, applicable provision, target version and later amendments in the
+existing review notes. Explain how the design preserves the boundary or
+cite the approved decision that changed it.
+
+A renamed mechanism can still violate the original rule. If a conflict
+remains, block convergence and return to Minimal Solution. If evidence
+meets the [reconsideration criteria](../decision_records/process/EDR-109-excluded-directions-review.md#grounds-for-reconsideration),
+pause for separate review. Evidence alone cannot authorize an exception.
+
+## Type system compatibility
+
+As part of **Interaction analysis** at Stage 7 under
+[EDR-108](../decision_records/process/EDR-108-type-compatibility-review.md),
+resolve any [Q4 concern](../process/DECISION_PIPELINE.md#q4-and-type-system-invariants).
+Cite the applicable [typing rules](../../what/TYPE_SYSTEM.md#accepted-rules)
+and reuse design examples. For a change with no typing impact, record
+`N/A` and explain why typing is unchanged.
+
+1. Are the input and result types, required access and bounds defined?
+2. Are compatibility, conversion and inference rules preserved? For sugar,
+   compare the expanded form.
+3. Are ownership, mutation and lifetime guarantees preserved across relevant
+   branches, aliases, effects and module boundaries? State which access remains.
+4. Does every required static check still occur before execution? Identify
+   any runtime checks and the rule permitting them.
+5. Does a valid example have a matching counterexample that changes one
+   condition and must be rejected statically? Identify the violated rule.
+
+A failure or unresolved question blocks convergence. Return to Step 3
+(Minimal Solution) and repeat validation. Follow
+[EDR-107](../decision_records/process/EDR-107-type-system-reference.md)
+for amendments or conflicts between accepted sources.

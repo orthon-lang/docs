@@ -129,6 +129,6 @@ _(To be filled during Concept Design Review)_
 - [ ] `what/GLOSSARY.md`
 - [ ] `what/concepts/LITERAL_TYPES.md`
 - [ ] `what/concepts/UNION_INTERSECTION_TYPES.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] `how/concepts/research/important/OBJECT_INITIALIZATION.md`
 - [ ] `how/concepts/research/important/ERROR_UNION.md`

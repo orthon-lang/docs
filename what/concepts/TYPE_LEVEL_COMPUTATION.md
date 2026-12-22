@@ -122,6 +122,6 @@ Intrinsics are evaluated by the compiler during type checking. Each intrinsic ha
 - [x] `what/CORE_CONCEPTS.md`
 - [x] `what/GLOSSARY.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [x] `what/concepts/LITERAL_TYPES.md`
 - [ ] `what/concepts/AST_MACROS.md`

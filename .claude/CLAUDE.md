@@ -276,7 +276,7 @@ Orthon targets two audiences simultaneously: humans (via orthogonality, delibera
 - Examples: `DEFAULT_STRATEGY.md`, `EMBEDDED_STRATEGY.md`, `HIGH_PERFORMANCE_STRATEGY.md`
 - Purpose: Specify implementation architecture (compiler, runtime structure)
 - Location: `how/architecture/{COMPONENT}.md`
-- Contains: `ARCHITECTURE.md` (layered architecture), `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md`, `IR.md`
+- Contains: `ARCHITECTURE.md` (layered architecture), `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md`, `IR.md`
 
 ## Data Flow
 

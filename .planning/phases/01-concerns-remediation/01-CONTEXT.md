@@ -13,7 +13,7 @@ Resolve every finding in CONCERNS.md — all 17 tech-debt, governance, and maint
 ## Implementation Decisions
 
 ### Technical Approach — Content Depth for Empty Architecture Specs
-- **D-01:** The four empty architecture specs (`IR.md`, `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md`) shall be filled with **design specifications** (interface contracts, architectural invariants, key design decisions) rather than implementation-level detail (concrete algorithms, data structures, code). This is consistent with the documentation-only repo constraint and the pattern set by `ARCHITECTURE.md` and `EDR-010`. The depth bar: sufficient to guide Phase 3 concept design and Phase 5 Freeze validation, without drifting into Milestone 10 compiler-implementation territory.
+- **D-01:** The four empty architecture specs (`IR.md`, `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md`) shall be filled with **design specifications** (interface contracts, architectural invariants, key design decisions) rather than implementation-level detail (concrete algorithms, data structures, code). This is consistent with the documentation-only repo constraint and the pattern set by `ARCHITECTURE.md` and `EDR-010`. The depth bar: sufficient to guide Phase 3 concept design and Phase 5 Freeze validation, without drifting into Milestone 10 compiler-implementation territory.
 
 ### Technical Approach — Fitness Functions Catalogue Scope
 - **D-02:** The fitness functions catalogue shall be sourced primarily from existing fitness-function patterns already latent in the codebase: `DESIGN_PRINCIPLES.md` (27 principles), `EDR-005-fitness-functions.md`, `_language-design.md` gate checklist, `EDR-004-language-design-checklist.md`. Each principle should map to at least one measurable fitness function, following the pattern of the 3 existing entries (Concept Stability, Layered Isolation, Composition Surface).
@@ -60,7 +60,7 @@ None — no pending todos matched Phase 1 scope.
 **Target files to be modified:**
 - `docs/how/architecture/IR.md` — currently empty
 - `docs/how/architecture/PARSER.md` — currently empty
-- `docs/how/architecture/TYPE_SYSTEM.md` — currently empty
+- `docs/how/architecture/TYPE_CHECKER.md` — currently empty
 - `docs/how/architecture/NAME_RESOLUTION.md` — currently empty
 - `docs/how/architecture/FITNESS_FUNCTIONS.md` — currently sparse (3 functions)
 - `docs/how/DOCUMENTATION_PRINCIPLES.md` — currently ~25 line stub

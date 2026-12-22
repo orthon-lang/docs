@@ -135,5 +135,5 @@ ADTs use a **tagged union** memory layout: a discriminant (tag) followed by the 
 - [ ] `what/SYNTAX.md`
 - [ ] `what/GLOSSARY.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] Other: `how/concepts/research/DATA_MODEL.md`, `how/concepts/research/PATTERN_MATCHING.md`, `how/concepts/research/GENERICS.md`

@@ -14,7 +14,7 @@ A complete, self-consistent Orthon v0.1 specification — every concept accepted
 
 ### Validated
 
-- [x] Phase 1 — Concerns Remediation: all 17 DEBT requirements resolved and verified (2026-07-20) — empty architecture specs filled (`IR.md`, `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md`), deprecated `_adr.md`/`EXECUTION_IMAGE.md` archived, date stamps added, fitness functions catalogued, template audit completed, ownership/link audit done, glossary/versioning/IA plans documented.
+- [x] Phase 1 — Concerns Remediation: all 17 DEBT requirements resolved and verified (2026-07-20) — empty architecture specs filled (`IR.md`, `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md`), deprecated `_adr.md`/`EXECUTION_IMAGE.md` archived, date stamps added, fitness functions catalogued, template audit completed, ownership/link audit done, glossary/versioning/IA plans documented.
 - [x] Phase 1.1 — Foundation Completion: Vision consolidated, Design Principles locked as constitutional, process infrastructure finalized (Decision Process, collapsed Concept Design Review, throughput fitness functions).
 - [x] Phase 2 — Semantic Model: all 6 dimensions (Identity, Ownership, Mutation, Evaluation, Visibility, Lifetime) defined as one unified model in `what/SEMANTIC_MODEL.md`, synthesizing the 10 essential-tier source files; cross-dimension conflicts resolved; validated against all 7 Decision Validation gates; accepted via EDR-013 (2026-07-27).
 
@@ -42,7 +42,7 @@ Roadmap restructured 2026-07-21 to mirror `when/ROADMAP.md`'s 8-phase architectu
 - Existing `.planning/codebase/` map (created via `/gsd-map-codebase`) documents the current state in detail: `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md` (validation practices), `STACK.md`, `INTEGRATIONS.md`, and especially `CONCERNS.md` (4 critical issues, 14 tech-debt areas, 12 process gaps).
 - `TODO.md` at the repo root already tracks a milestone roadmap (Vision → Language Inventory → Anti-pattern Analysis → Cross-cutting Review → Naming → Freeze → Stdlib/FFI → Build System → Implementation → Orthon for LLM). This GSD roadmap takes that TODO as its base through Milestone 7 (Freeze), reordered/regrouped in light of CONCERNS.md findings, with each TODO line converted into a GSD requirement/phase seed rather than tracked as freeform TODO checkboxes going forward.
 - 18 of 22 concept documents are currently marked `⚠️ DRAFT` with no formal acceptance process yet — Milestone 1-2 work depends on resolving this (see Foundations/Process requirement above).
-- Four architecture documents referenced in `AGENTS.md` are currently empty (`IR.md`, `NAME_RESOLUTION.md`, `PARSER.md`, `TYPE_SYSTEM.md`) — flagged as the highest-severity blocker in `CONCERNS.md`.
+- Four architecture documents referenced in `AGENTS.md` are currently empty (`IR.md`, `NAME_RESOLUTION.md`, `PARSER.md`, `TYPE_CHECKER.md`) — flagged as the highest-severity blocker in `CONCERNS.md`.
 - Project uses an EDR (Engineering Decision Record) system for documenting consequential design choices; an older TDR system was superseded but not fully archived (EDR numbering gap at 008-009).
 
 ## Constraints

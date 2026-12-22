@@ -25,7 +25,7 @@ Links were checked by:
 ## Links Verified Correct
 
 All other cross-reference links were verified to resolve correctly, including:
-- Architecture docs → each other (IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md, ARCHITECTURE.md)
+- Architecture docs → each other (IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md, ARCHITECTURE.md)
 - Concept docs → DESIGN_PRINCIPLES.md and related concepts
 - EDRs → related records and concept documents
 - AGENTS.md → all referenced documents

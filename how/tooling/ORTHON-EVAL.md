@@ -47,7 +47,7 @@ error feedback that the agent can use to correct itself.
 ## Language Feature Dependencies
 
 - **Type System** — The type system must support querying a specific
-  type signature (`get<T>()` pattern). See `how/architecture/TYPE_SYSTEM.md`.
+  type signature (`get<T>()` pattern). See `how/architecture/TYPE_CHECKER.md`.
 - **Compile-time execution** — The evaluation happens at compile time,
   not runtime. See `COMPILE_TIME_EXECUTION.md` concept research.
 - **AST_MACROS / metaprogramming** — The mechanism may overlap with
@@ -57,7 +57,7 @@ error feedback that the agent can use to correct itself.
 
 ## Spec Documents Affected
 
-- [`how/architecture/TYPE_SYSTEM.md`](../architecture/TYPE_SYSTEM.md) —
+- [`how/architecture/TYPE_CHECKER.md`](../architecture/TYPE_CHECKER.md) —
   Must define how type signatures are queryable at compile time.
 - [`how/architecture/IR.md`](../architecture/IR.md) — The typed eval
   pipeline: source → parse → type-check → produce diagnostics.

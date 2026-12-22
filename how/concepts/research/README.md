@@ -159,7 +159,7 @@ sequence, not an amendment to the accepted roadmap or language semantics.
    propagation and responsibility across scopes and containers.
 2. [Type inference](../../../what/concepts/TYPE_INFERENCE.md): inference,
    required annotations, and ambiguity; justify the guarantees in the
-   [Type System](../../architecture/TYPE_SYSTEM.md).
+   [Type Checker](../../architecture/TYPE_CHECKER.md).
 3. [Preservation and Progress](essential/PRESERVATION_AND_PROGRESS.md): new
    essential-tier review hypothesis for construct and interaction safety.
 4. [Existential Types](important/EXISTENTIAL_TYPES.md): new important-tier

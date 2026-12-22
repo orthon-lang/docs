@@ -7,7 +7,7 @@ depends_on: []
 files_modified:
   - docs/how/architecture/IR.md
   - docs/how/architecture/PARSER.md
-  - docs/how/architecture/TYPE_SYSTEM.md
+  - docs/how/architecture/TYPE_CHECKER.md
   - docs/how/architecture/NAME_RESOLUTION.md
   - docs/how/architecture/FITNESS_FUNCTIONS.md
   - docs/how/DOCUMENTATION_PRINCIPLES.md
@@ -67,7 +67,7 @@ requirements:
 
 must_haves:
   truths:
-    - IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md each contain real design specifications (interface contracts, architectural invariants, key decisions) — none remain at 0 lines
+    - IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md each contain real design specifications (interface contracts, architectural invariants, key decisions) — none remain at 0 lines
     - Deprecated _adr.md template is archived; no live document references it as the current template
     - Zero references to superseded EXECUTION_IMAGE.md remain in active documents; all cross-references point to EXECUTION_PROGRAM.md
     - Every concept and architecture document carries a date-stamp or last_updated field
@@ -82,7 +82,7 @@ must_haves:
   artifacts:
     - docs/how/architecture/IR.md (filled)
     - docs/how/architecture/PARSER.md (filled)
-    - docs/how/architecture/TYPE_SYSTEM.md (filled)
+    - docs/how/architecture/TYPE_CHECKER.md (filled)
     - docs/how/architecture/NAME_RESOLUTION.md (filled)
     - docs/how/architecture/FITNESS_FUNCTIONS.md (full catalogue)
     - docs/how/DOCUMENTATION_PRINCIPLES.md (expanded, 8-sections)
@@ -170,7 +170,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
     - Specify IR invariants: strategy-independence, composability, canonical representation for each Core Language construct
     - Define IR interface contracts: what the IR guarantees to consumers (type-checker, code generator), what it abstracts over
     - Document key design decisions: IR as an explicit tree/graph (not opaque bytecode), representation symmetry with source AST, support for incremental compilation
-    - Document relationship to TYPE_SYSTEM.md (IR carries typed nodes) and NAME_RESOLUTION.md (IR nodes reference resolved symbols)
+    - Document relationship to TYPE_CHECKER.md (IR carries typed nodes) and NAME_RESOLUTION.md (IR nodes reference resolved symbols)
     - Add date-stamp metadata (per DEBT-07): `> **Last updated:** 2026-07-20`
     - Structure: ## Overview, ## Role in Architecture, ## IR Invariants, ## IR Interface Contracts, ## Key Design Decisions, ## Relationships, ## Open Questions
 
@@ -192,15 +192,15 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
 </task>
 
 <task type="auto">
-  <name>Task A.2: Fill TYPE_SYSTEM.md and NAME_RESOLUTION.md with design specifications</name>
+  <name>Task A.2: Fill TYPE_CHECKER.md and NAME_RESOLUTION.md with design specifications</name>
   <files>
-    docs/how/architecture/TYPE_SYSTEM.md
+    docs/how/architecture/TYPE_CHECKER.md
     docs/how/architecture/NAME_RESOLUTION.md
   </files>
   <action>
     Per D-01: Fill each file with design specifications — NOT implementation-level detail (no concrete unification algorithm, no symbol table data structure). Follow ARCHITECTURE.md's layered model.
 
-    For TYPE_SYSTEM.md:
+    For TYPE_CHECKER.md:
     - Define type system's role: validate semantic correctness via type checking and inference, bridge between parsed AST and IR generation
     - Specify type system invariants: soundness (no runtime type errors for well-typed programs), completeness (all valid programs are typeable), principal types (every expression has a unique most-general type)
     - Define interface contracts: what the type checker guarantees to downstream consumers (IR generation, strategy selection)
@@ -214,15 +214,15 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
     - Specify name resolution invariants: hygienic scoping (no accidental capture), lexical scope by default, explicit shadowing with warning
     - Define interface contracts: what the resolver guarantees (e.g., every identifier resolves to exactly one declaration)
     - Document key design decisions: lexical (static) scoping as default, module-level explicit imports, no implicit globals, defer module system design to Phase 3
-    - Document relationship to PARSER.md (resolver consumes AST), TYPE_SYSTEM.md (resolved names feed type checker), IMPLEMENTATION_POLICIES.md (scope policy)
+    - Document relationship to PARSER.md (resolver consumes AST), TYPE_CHECKER.md (resolved names feed type checker), IMPLEMENTATION_POLICIES.md (scope policy)
     - Add date-stamp metadata
     - Structure: ## Overview, ## Role in Architecture, ## Name Resolution Invariants, ## Interface Contracts, ## Key Design Decisions, ## Relationships, ## Open Questions
   </action>
   <verify>
-    <automated>grep -c '## Overview' docs/how/architecture/TYPE_SYSTEM.md && grep -c '## Overview' docs/how/architecture/NAME_RESOLUTION.md</automated>
+    <automated>grep -c '## Overview' docs/how/architecture/TYPE_CHECKER.md && grep -c '## Overview' docs/how/architecture/NAME_RESOLUTION.md</automated>
   </verify>
   <done>
-    TYPE_SYSTEM.md and NAME_RESOLUTION.md each contain ≥200 words of design specification with defined invariants, interface contracts, and key decisions. Both have date-stamp metadata.
+    TYPE_CHECKER.md and NAME_RESOLUTION.md each contain ≥200 words of design specification with defined invariants, interface contracts, and key decisions. Both have date-stamp metadata.
   </done>
 </task>
 
@@ -355,7 +355,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
     docs/how/architecture/FITNESS_FUNCTIONS.md
     docs/how/architecture/IR.md
     docs/how/architecture/PARSER.md
-    docs/how/architecture/TYPE_SYSTEM.md
+    docs/how/architecture/TYPE_CHECKER.md
     docs/how/architecture/NAME_RESOLUTION.md
     docs/how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md
     docs/how/concepts/research/DATA_MODEL.md
@@ -391,7 +391,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
     > **Last updated:** 2026-07-20
     ```
 
-    For the 4 arch spec files just created (IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md): the date-stamp should already be added as part of Tasks A.1/A.2 — skip if already present. For FITNESS_FUNCTIONS.md: should already be added in Task A.3.
+    For the 4 arch spec files just created (IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md): the date-stamp should already be added as part of Tasks A.1/A.2 — skip if already present. For FITNESS_FUNCTIONS.md: should already be added in Task A.3.
 
     For architecture files that are not concept docs (ARCHITECTURE.md, ANALOGIES.md):
     - Add as a standalone line after the opening blockquote paragraph.
@@ -399,7 +399,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
     The 4 empty files should now have content from Wave A — add the date-stamp as part of their content structure.
   </action>
   <verify>
-    <automated>for f in docs/how/architecture/ARCHITECTURE.md docs/how/architecture/FITNESS_FUNCTIONS.md docs/how/architecture/IR.md docs/how/architecture/PARSER.md docs/how/architecture/TYPE_SYSTEM.md docs/how/architecture/NAME_RESOLUTION.md docs/how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md docs/how/concepts/research/DATA_MODEL.md docs/how/concepts/research/ALLOCATION.md docs/how/concepts/research/OWNERSHIP.md docs/how/concepts/research/MUTABILITY.md docs/how/concepts/research/EQUALITY.md docs/how/concepts/research/FUNCTIONS.md docs/how/concepts/research/ASYNC_AWAIT.md docs/how/concepts/research/CONCURRENCY.md docs/how/concepts/research/GENERATORS.md docs/how/concepts/research/ERROR_HANDLING.md docs/how/concepts/research/PATTERN_MATCHING.md docs/how/concepts/research/GENERICS.md docs/how/concepts/research/OBJECT_INITIALIZATION.md docs/how/concepts/research/EXECUTION_PROGRAM.md docs/how/concepts/research/LLM_NATIVE_TOOLCHAIN.md docs/how/concepts/research/LITERATE_PROGRAMMING.md docs/how/concepts/research/METAOBJECTS.md docs/how/concepts/research/SPAN.md docs/how/concepts/research/UNPACKING.md docs/how/concepts/research/SORTING.md; do grep -q 'Last updated' "$f" || echo "MISSING: $f"; done</automated>
+    <automated>for f in docs/how/architecture/ARCHITECTURE.md docs/how/architecture/FITNESS_FUNCTIONS.md docs/how/architecture/IR.md docs/how/architecture/PARSER.md docs/how/architecture/TYPE_CHECKER.md docs/how/architecture/NAME_RESOLUTION.md docs/how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md docs/how/concepts/research/DATA_MODEL.md docs/how/concepts/research/ALLOCATION.md docs/how/concepts/research/OWNERSHIP.md docs/how/concepts/research/MUTABILITY.md docs/how/concepts/research/EQUALITY.md docs/how/concepts/research/FUNCTIONS.md docs/how/concepts/research/ASYNC_AWAIT.md docs/how/concepts/research/CONCURRENCY.md docs/how/concepts/research/GENERATORS.md docs/how/concepts/research/ERROR_HANDLING.md docs/how/concepts/research/PATTERN_MATCHING.md docs/how/concepts/research/GENERICS.md docs/how/concepts/research/OBJECT_INITIALIZATION.md docs/how/concepts/research/EXECUTION_PROGRAM.md docs/how/concepts/research/LLM_NATIVE_TOOLCHAIN.md docs/how/concepts/research/LITERATE_PROGRAMMING.md docs/how/concepts/research/METAOBJECTS.md docs/how/concepts/research/SPAN.md docs/how/concepts/research/UNPACKING.md docs/how/concepts/research/SORTING.md; do grep -q 'Last updated' "$f" || echo "MISSING: $f"; done</automated>
   </verify>
   <done>
     All concept and architecture documents carry a `> **Last updated:**` metadata line. No MISSING output from the verify command.
@@ -652,7 +652,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
 <verification>
 ## Phase Verification
 
-- [ ] All 4 arch specs (IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md) contain ≥200 words of real design specification each
+- [ ] All 4 arch specs (IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md) contain ≥200 words of real design specification each
 - [ ] _adr.md moved to .archived/templates/; AGENTS.md references updated
 - [ ] EXECUTION_IMAGE.md moved to .archived/concepts/; zero EXECUTION_IMAGE refs in active docs outside .planning/
 - [ ] All 27 concept + architecture docs carry `> **Last updated:** 2026-07-20` metadata
@@ -670,7 +670,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
 <success_criteria>
 ## Success Criteria (from ROADMAP.md)
 
-1. ✅ IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md filled with real design content
+1. ✅ IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md filled with real design content
 2. ✅ _adr.md archived/removed, no live references
 3. ✅ EXECUTION_IMAGE.md refs updated to EXECUTION_PROGRAM.md; concept archived
 4. ✅ Date-stamp/freshness metadata on concept and architecture docs
@@ -685,7 +685,7 @@ Output: All 17 DEBT requirements satisfied; filled arch specs, cleaned-up templa
 ```
 Wave A (independent — parallel):
   ├── Task A.1: Fill IR.md + PARSER.md (DEBT-01, DEBT-02)
-  ├── Task A.2: Fill TYPE_SYSTEM.md + NAME_RESOLUTION.md (DEBT-03, DEBT-04)
+  ├── Task A.2: Fill TYPE_CHECKER.md + NAME_RESOLUTION.md (DEBT-03, DEBT-04)
   ├── Task A.3: Expand FITNESS_FUNCTIONS.md (DEBT-09)
   └── Task A.4: Expand DOCUMENTATION_PRINCIPLES.md (DEBT-10)
 

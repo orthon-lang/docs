@@ -12,7 +12,7 @@
 - `docs/how/architecture/IR.md` (0 lines)
 - `docs/how/architecture/NAME_RESOLUTION.md` (0 lines)
 - `docs/how/architecture/PARSER.md` (0 lines)
-- `docs/how/architecture/TYPE_SYSTEM.md` (0 lines)
+- `docs/how/architecture/TYPE_CHECKER.md` (0 lines)
 
 **Problem:** These four core architecture components are referenced in `AGENTS.md` (Document Map, §3) as planned specifications but contain zero content. They represent essential implementation subsystems but block architectural completeness.
 
@@ -113,7 +113,7 @@
 |------|------|--------|-------|
 | `docs/how/architecture/FITNESS_FUNCTIONS.md` | 35 lines | Exists but sparse | Lists only concept template + 2 examples, no fitness functions catalogue |
 | `docs/how/architecture/PARSER.md` | 0 lines | Empty | No parsing strategy, lexer design, or grammar constraints documented |
-| `docs/how/architecture/TYPE_SYSTEM.md` | 0 lines | Empty | No type inference, type checking, or constraint resolution documented |
+| `docs/how/architecture/TYPE_CHECKER.md` | 0 lines | Empty | No type inference, type checking, or constraint resolution documented |
 | `docs/how/architecture/NAME_RESOLUTION.md` | 0 lines | Empty | No scoping rules, symbol tables, or import semantics documented |
 | `docs/how/architecture/IR.md` | 0 lines | Empty | No intermediate representation format or code generation strategy documented |
 | `docs/how/DOCUMENTATION_PRINCIPLES.md` | 25 lines | Minimal | Only defines template structure, lacks enforcement or detailed principles |
@@ -125,7 +125,7 @@
 - Documentation principles too brief — enforcement and consistency checking unclear
 
 **Fix Approach:**
-1. Prioritize TYPE_SYSTEM, PARSER, NAME_RESOLUTION — these are critical for Milestone 5 (Language Specification)
+1. Prioritize TYPE_CHECKER, PARSER, NAME_RESOLUTION — these are critical for Milestone 5 (Language Specification)
 2. Fill FITNESS_FUNCTIONS.md with full catalogue (currently just 2 examples)
 3. Expand DOCUMENTATION_PRINCIPLES.md or reference full policy from IMPLEMENTATION_POLICIES.md
 4. Add to TODO.md Milestone 4-5 with explicit ownership

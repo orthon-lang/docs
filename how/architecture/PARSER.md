@@ -76,7 +76,7 @@ cannot be an identifier, be shadowed, or be passed as a value (EDR-092).
 | Document | Relationship |
 |----------|-------------|
 | [NAME_RESOLUTION.md](NAME_RESOLUTION.md) | Parser feeds unresolved AST to name resolver |
-| [TYPE_SYSTEM.md](TYPE_SYSTEM.md) | Parser AST is consumed after name resolution for type checking |
+| [TYPE_CHECKER.md](TYPE_CHECKER.md) | Parser AST is consumed after name resolution for type checking |
 | [IR.md](IR.md) | Parser AST is the raw material from which typed IR is constructed |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Parser is the Syntax layer component |
 | Core Language concepts | Parser syntax conforms to Core Language semantics (see [FOUNDATIONAL_ABSTRACTIONS.md](../concepts/research/essential/FOUNDATIONAL_ABSTRACTIONS.md) and [DATA_MODEL.md](../concepts/research/essential/DATA_MODEL.md)) |

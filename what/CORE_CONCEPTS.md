@@ -39,7 +39,10 @@
 > accepted after Phase 4 via the full Concept Design Review pipeline
 > ([EDR-089](../how/decision_records/architecture/EDR-089-system-error-taxonomy.md)).
 >
-> **Last updated:** 2026-08-23
+> See the [type system](TYPE_SYSTEM.md) for normative cross-concept rules, the proposed
+> v0.1 minimum and the conflicts that still need review.
+>
+> **Last updated:** 2026-12-22
 
 ---
 

@@ -100,5 +100,5 @@ Type inference uses a **bidirectional algorithm** (local type information + top-
 - [x] `what/CORE_CONCEPTS.md`
 - [x] `what/GLOSSARY.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] `how/process/DECISION_PIPELINE.md`

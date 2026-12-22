@@ -31,6 +31,7 @@ specific failure mode each one prevents.
 | Concept Design Review (8-step) | Procedure | EDR-007, EDR-088 | Unstructured, inconsistent concept design | Variable quality across language concepts |
 | Syntax Pipeline | Procedure | EDR-087 | Deferred syntax decisions lost or decided ad hoc | Syntax chosen without the existing gates; overloaded symbols recur |
 | [Syntax Exceptions Registry](SYNTAX_EXCEPTIONS.md) | Process control | EDR-100 | Unrecorded context-dependent syntax and forgotten collision history | Invisible design debt silently weakens the one-syntactic-element/one-responsibility rule |
+| [Type System](../what/TYPE_SYSTEM.md) | Normative specification | [EDR-107](decision_records/process/EDR-107-type-system-reference.md) | Conflicting static rules across concepts | Checker behavior can silently determine language semantics |
 | Architecture Decision Records (ADR) | Record | EDR-001 | Decisions without documented rationale | Design amnesia — "why did we choose this?" |
 | Tools Decision Records (TDR) | Record | EDR-001 | Process tools without documented rationale | Process becomes unexamined ritual |
 | Layered Architecture | Architecture | EDR-010 | Cross-layer coupling | Changes in one layer ripple unpredictably to others |
@@ -66,6 +67,8 @@ flowchart TD
     EDR-006 -.-> EDR-011
     EDR-007 -.-> EDR-011
     EDR-010 -.-> EDR-011
+    EDR-107["EDR-107: Type System Authority"] --> TS["what/TYPE_SYSTEM.md"]
+    EDR-107 -.-> EDR-011
     EDR-100 -.-> EDR-011
     TLR -.-> EDR-011
 ```
@@ -82,7 +85,7 @@ Which tools are active at each milestone:
 | Milestone | Tools Active |
 |-----------|-------------|
 | **M0 — Vision** | EDR-002 (Gates), EDR-003 (Methods), EDR-004 (Checklist), EDR-005 (Fitness Functions), EDR-006 (Policies), EDR-001 (EDR System), EDR-010 (Architecture) |
-| **M1 — Inventory** | All M0 tools + EDR-011 (Process Inventory) |
+| **M1 — Inventory** | All M0 tools + EDR-011 (Process Inventory), EDR-107 (Type System) |
 | **M2 — Concept Design** | EDR-007 (Concept Design Review), all Gates (EDR-002), all Methods (EDR-003), Checklist (EDR-004), Fitness Functions (EDR-005), Policies (EDR-006), EDR (EDR-001), **Tooling Requirements** (collection starts) |
 | **M3 — Cross-cutting** | `ARCHITECTURAL_INTEGRITY_GATE`, `LOGICAL_CONSISTENCY_GATE` (from EDR-002) |
 | **M4 — Consistency** | `CONCEPTUAL_SIMPLICITY_GATE`, `LONG_TERM_MAINTAINABILITY_GATE` (from EDR-002) |

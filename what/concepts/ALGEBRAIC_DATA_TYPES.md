@@ -302,5 +302,5 @@ normalization, inductive/coinductive types, and recursive types; Harper's
 - [ ] `what/PRIMITIVE_BLOCKS.md`
 - [ ] `what/SYNTAX.md`
 - [x] `what/GLOSSARY.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] Other: `how/concepts/research/DATA_MODEL.md`, `what/concepts/TRAITS.md`, `what/concepts/PATTERN_MATCHING.md`

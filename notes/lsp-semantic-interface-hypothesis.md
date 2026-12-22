@@ -360,7 +360,7 @@ validation possible:
    interactive; which incremental-reanalysis contracts must `PARSER.md` and
    `NAME_RESOLUTION.md` guarantee?
 3. **Which spec contracts must exist first?** The LSP depends on a queryable
-   semantic core — `TYPE_SYSTEM.md` (types inspectable), an effect checker,
+   semantic core — `TYPE_CHECKER.md` (types inspectable), an effect checker,
    and a symbol model. Do the architecture docs currently commit to these?
 4. **Ecosystem boundary** — the LSP is classified as Tooling (M3), not
    language core. The language defines the contracts; the server is an

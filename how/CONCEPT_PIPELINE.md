@@ -14,15 +14,16 @@
 
 ```mermaid
 flowchart TD
-    R["Research inbox<br/>Raw analysis; not Orthon specification"] --> P{"Decision Pipeline<br/>10-question pre-filter"}
+    R["Research inbox<br/>Raw analysis; not Orthon specification"] --> P{"Decision Pipeline<br/>10-question pre-filter including typing and prior exclusions"}
     P -->|Accept for design| D["Primitive decomposition<br/>Check against the primitive set"]
     P -->|Library problem or existing primitives| X["Reject as language feature"]
     P -->|Syntactic sugar| S["Document as syntax variant"]
     P -->|Optimisation| O["Move to OPTIMIZATION_MODEL"]
+    P -->|Inherent typing conflict or applicable exclusion| TQ["Reject or pause for amendment EDR"]
     P -->|Defer or reject| H["Defer or reject proposal"]
     D --> L["Semantic layer classification<br/>Data, primitives, patterns, or library"]
     L --> C["Concept Design Review: steps 1–6<br/>Problem, alternatives, solution, principles, examples, tooling"]
-    C --> V{"Validation<br/>Applicable gates, fitness functions, and checklist"}
+    C --> V{"Validation<br/>Applicable gates, fitness functions, and checklist including typing"}
     V -->|Fail or unresolved flag| C
     V -->|Pass| G{"Convergence Check<br/>Human Sign-off required"}
     G -->|Revise| C
@@ -67,11 +68,27 @@ languages solve this?"* rather than *"how does Orthon solve this?"*
 10 sequential questions determine whether a concept should exist
 as a language feature. See [`DECISION_PIPELINE.md`](process/DECISION_PIPELINE.md) for the full list.
 
+**Preliminary type system check ([EDR-108](decision_records/process/EDR-108-type-compatibility-review.md)).**
+At [Q4](process/DECISION_PIPELINE.md#q4-and-type-system-invariants), compare the
+idea with [accepted typing rules](../what/TYPE_SYSTEM.md#accepted-rules).
+Reject an inherently conflicting variant or pause for a separate amendment
+EDR and repeat Q4 after approval. If compatibility depends on design details,
+record the open question and continue. Resolve it at Stage 7.
+
+**Prior exclusions ([EDR-109](decision_records/process/EDR-109-excluded-directions-review.md)).**
+At [Q4 and Q10](process/DECISION_PIPELINE.md#prior-exclusions-at-q4-and-q10),
+consult [Excluded Directions](../why/EXCLUDED_DIRECTIONS.md). At Q4 compare
+behavior with the current source. Reject an excluded variant or pause for
+separate review if material circumstances changed. At Q10 check version
+scope, deferrals and open research. Resolve design-dependent questions at
+Stage 7 or before taking a bypass.
+
 **Exit paths:**
-- **REJECT** — library problem, exists in primitives, violates principle
+- **REJECT** — library problem, exists in primitives, violates principle or applicable exclusion
 - **Syntactic sugar** — mark as sugar; no new semantics
 - **Optimisation** — move to `what/OPTIMIZATION_MODEL.md`
-- **ACCEPT / DEFER** — proceeds to next stage
+- **ACCEPT** — proceeds to next stage
+- **DEFER** — postpone until the conditions for reconsideration are met
 
 **Status:** Pipeline definition finalized (Phase 1.1). Application log to be populated during Phase 4.
 
@@ -216,8 +233,20 @@ concrete yes/no checks. Every criterion must be satisfied before the
 concept enters specification. Record the proposal, applied gates, verdict,
 and notes in the [Decision Journal](gates/DECISION_VALIDATION.md#decision-journal).
 
-See [`_language-design.md`](gates/_language-design.md) for the full
-checklist.
+**Mandatory type system check ([EDR-108](decision_records/process/EDR-108-type-compatibility-review.md)).**
+Complete the [five typing checks](gates/_language-design.md#type-system-compatibility)
+in Interaction analysis even when Q4 found no conflict. Resolve open Q4
+questions using the concrete design and examples. Record a justified `N/A`
+only for a proposal with no typing impact. Failure or unresolved uncertainty
+blocks Convergence Check and human sign-off. Return to design Step 3
+(Minimal Solution) and repeat validation. Stage 11 still checks interactions
+between accepted concepts.
+
+**Prior exclusions ([EDR-109](decision_records/process/EDR-109-excluded-directions-review.md)).**
+Use the [Gate guard](gates/_language-design.md#prior-exclusions) to compare
+the finished design with prior exclusions, including any questions left
+open at Q4. An unresolved conflict blocks convergence. Return to Minimal
+Solution or pause for a separate review of the original decision.
 
 ---
 
@@ -339,6 +368,7 @@ Not every concept follows the full pipeline. The Decision Pipeline
 ```mermaid
 flowchart TD
     P["Proposal"] --> D{"Decision Pipeline"}
+    D -->|Inherent typing conflict or applicable exclusion| TQ["Reject or pause for amendment EDR"]
     D -->|Library problem| R["Reject as language feature"]
     D -->|Syntactic sugar| S["Document as syntax variant<br/>No new semantics"]
     D -->|Optimisation| O["what/OPTIMIZATION_MODEL.md"]
@@ -360,7 +390,7 @@ postponed to a later milestone (recorded in `when/ROADMAP.md`).
 | **Phase 3** — Primitive Blocks | Stage 3 input — `PRIMITIVE_BLOCKS.md` |
 | **Phase 4** — Derived Features | **Stages 1–9** active — research → accepted drafts |
 | **Phase 5** — Syntax | Syntax design (parallel to Phase 6) |
-| **Phase 6** — Cross-Cutting | **Stage 10** — pair-wise interaction matrix, conflict resolution |
+| **Phase 6** — Cross-Cutting | **Stage 11** — pair-wise interaction matrix, conflict resolution |
 | **Phase 7** — Execution & Opt. | Optimisation bypass path active |
 | **Phase 8** — Evolution & Freeze | All stages complete; final registry audit |
 

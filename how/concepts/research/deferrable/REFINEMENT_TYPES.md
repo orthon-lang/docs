@@ -138,7 +138,7 @@ Adopt **Constrained Types (EDR-080)** as the accepted pragmatic form —
 no new language work needed for v0.1. This document's *static refinement*
 hypothesis is deferred: investigate a decidable predicate subset in
 v0.2 pending Type System design
-([`TYPE_SYSTEM.md`](../../architecture/TYPE_SYSTEM.md)).
+([`TYPE_CHECKER.md`](../../../architecture/TYPE_CHECKER.md)).
 
 ## Alternative Strategies
 

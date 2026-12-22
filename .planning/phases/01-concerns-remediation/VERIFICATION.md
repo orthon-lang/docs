@@ -12,7 +12,7 @@
 |-------------|---------|--------|
 | DEBT-01 — IR.md design spec | A.1 | ✅ Covered |
 | DEBT-02 — PARSER.md design spec | A.1 | ✅ Covered |
-| DEBT-03 — TYPE_SYSTEM.md design spec | A.2 | ✅ Covered |
+| DEBT-03 — TYPE_CHECKER.md design spec | A.2 | ✅ Covered |
 | DEBT-04 — NAME_RESOLUTION.md design spec | A.2 | ✅ Covered |
 | DEBT-05 — Archive _adr.md; clean refs | B.1 | ✅ Covered |
 | DEBT-06 — Archive EXECUTION_IMAGE.md; update refs | B.2 | ✅ Covered |
@@ -34,7 +34,7 @@
 
 | # | Success Criterion (from ROADMAP.md) | Task(s) | Status |
 |---|--------------------------------------|---------|--------|
-| 1 | IR.md, PARSER.md, TYPE_SYSTEM.md, NAME_RESOLUTION.md filled with real design | A.1, A.2 | ✅ |
+| 1 | IR.md, PARSER.md, TYPE_CHECKER.md, NAME_RESOLUTION.md filled with real design | A.1, A.2 | ✅ |
 | 2 | _adr.md archived/removed; no live refs | B.1 | ✅ |
 | 3 | EXECUTION_IMAGE.md refs → EXECUTION_PROGRAM.md; concept archived | B.2 | ✅ |
 | 4 | Date-stamp/freshness metadata on concept and architecture docs | B.3 | ✅ |

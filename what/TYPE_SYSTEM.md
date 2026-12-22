@@ -1,0 +1,215 @@
+# Orthon Type System
+
+> **Authority** — [EDR-107](../how/decision_records/process/EDR-107-type-system-reference.md)
+> adopts this specification for general static admissibility across concepts.
+> The [Semantic Model](SEMANTIC_MODEL.md) constrains these rules. The
+> [Type Checker](../how/architecture/TYPE_CHECKER.md) enforces them.
+> Only [accepted rules](#accepted-rules) backed by accepted language decisions
+> are normative. Examples, proposed release scope and open conflicts carry
+> no independent authority.
+
+Orthon checks user operations before execution. Local context can supply a
+type. A public API declares its parameter and result types. When the available
+information is insufficient, checking stops before the submission has effects.
+This applies equally to modules, scripts, prototypes and the REPL
+([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md),
+[EDR-105](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md)).
+The precise export of inferred error tags remains open (C-011).
+
+## Proposed minimum for v0.1
+
+A fallible lookup has three ordinary outcomes. This type sketch uses
+pseudocode and assumes an independently owned record.
+
+```text
+Result<Option<Record>, ReadError>
+    Ok(Some(record))    the key was found
+    Ok(None)            the search completed without a match
+    Error(reason)       the search could not complete
+```
+
+Only the first path supplies a record. Collapsing the last two paths into
+absence would let a storage failure appear to be a successful search.
+
+A generic lookup also needs a key type with a declared equality operation.
+The result must remain usable after the call.
+
+The following obligations are candidates for the mandatory minimum. Each
+row identifies what breaks if the obligation disappears. An accepted
+construct may realize several rows. The rows do not each require a new
+[primitive](PRIMITIVE_BLOCKS.md).
+
+| Obligation | What the lookup requires | Failure without it |
+|---|---|---|
+| Type formation and identity | Scalar keys, products with typed fields, and distinct declared domain types | An account identifier can stand in for a customer identifier solely because the storage matches. |
+| Binding, application and compatibility | Check arguments, results and assignments against a known type. Infer locally where possible. | A caller can pass a record where a key is required, or a library change can silently change an inferred public contract. |
+| Closed sums and exhaustive matching | Represent presence, absence and declared failure. Check each reachable variant of a closed sum. | A client can use the payload on the absent path. |
+| Generics and trait bounds | Substitute a type consistently and check the required trait bounds. | A generic lookup can call equality on a key that supplies no such operation. |
+| Access and lifetime | Distinguish an independent copy from a move or a borrowed view. Check every continuing path. | A correctly shaped record can still refer to expired storage. |
+
+A lookup that returns an owned value needs no exposed lifetime relationship.
+A lookup returning a view needs a valid relationship to its source. A generic
+caller can use a bound directly. Choosing implementations at runtime needs a
+checked trait handle. These extra requirements arise independently.
+
+Start the [closure audit and grading](../when/ROADMAP.md#type-system-review)
+with those five obligations. Try to remove each mechanism while retaining the
+examples below. Include any necessary dependencies. Require a separate use
+case for each additional mechanism. Acceptance and release scope are separate
+decisions.
+
+## Accepted rules
+
+### Types and operations
+
+[Representation and schema](../how/DESIGN_PRINCIPLES.md#schema-separate-from-representation)
+answer different questions. Representation gives the visible shape of Data
+as Value, Tuple, Reference, Sequence, Set, Option or Result. A schema can
+add a nominal identity or constraint at a boundary. A Data Modifier can
+change the representation. A change of physical layout alone grants no
+additional operation ([EDR-038](../how/decision_records/architecture/EDR-038-representation-modifiers.md)).
+
+- A [product](concepts/ALGEBRAIC_DATA_TYPES.md) carries all its components.
+  A closed sum carries one declared variant and its payload. A constructor
+  belongs to its enclosing sum. [Pattern matching](concepts/PATTERN_MATCHING.md)
+  checks coverage of closed variants and binds the corresponding payloads.
+  Arms must produce a common result type through permitted conversions.
+  Whether a relaxed prototype can skip coverage is open (C-007).
+- [Option](concepts/NULL_SAFETY.md) expresses absence. Orthon has no null
+  sentinel. [Result](concepts/ERROR_HANDLING.md) separates a
+  successful value from a payload-bearing domain error. Both reuse sum
+  elimination. [Error unions](concepts/ERROR_UNION.md) separately support
+  inferred tag sets and widening from a subset. [System errors](concepts/SYSTEM_ERROR.md)
+  have defined terminal behavior outside the domain result.
+- A [constrained type](concepts/CONSTRAINED_TYPES.md) has a distinct nominal
+  identity. An integer accepted by a predicate still needs the construction
+  boundary to become an instance. [EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md)
+  allows checked conversion on entry, including parameter passing. Predicate
+  enforcement across builds needs clarification below.
+- [Functions and calls](PRIMITIVE_BLOCKS.md) bind arguments to parameters
+  and return a result. A call must satisfy the visible signature and its
+  bounds. [Module visibility](SEMANTIC_MODEL.md#visibility) controls which
+  declarations a caller can use. [Module effects](concepts/CONTEXT_LIMITED_MODULES.md)
+  constrain operations independently of the result type.
+
+### Compatibility
+
+Use the relation required by the operation. [Equality of values](concepts/EQUALITY.md)
+does not decide whether one type can stand in for another.
+
+| Question | Accepted rule |
+|---|---|
+| Can a literal be used at its base type? | [Scalar literal types](concepts/LITERAL_TYPES.md) are assignable to the base type. Immutable bindings preserve literal precision and mutable bindings widen. Some inference examples disagree about the exact type (C-005). |
+| Can a value enter a union? | A named or literal member can enter its [untagged union](concepts/UNION_INTERSECTION_TYPES.md). A member-specific use requires narrowing. The ADT coverage guarantee does not extend to this union. |
+| Does a type satisfy a bound? | [Traits](concepts/TRAITS.md) require explicit implementation by default. A [structural trait](concepts/STRUCTURAL_TYPING.md) permits signature matching. An explicit implementation takes priority. Conformance alone creates no class hierarchy or general record conversion. |
+| Can a generic argument vary? | [Generics](concepts/GENERICS.md#variance-rules) are invariant by default. Output-only occurrences permit covariance and input-only occurrences permit contravariance under the trait rules. Reading and writing the same parameter requires invariance. |
+| Can an earlier test justify this use? | [Option narrowing](concepts/TYPE_LEVEL_NULL_SAFETY.md) and [smart casts](concepts/SMART_CAST.md) use path facts. Smart casts require effective immutability. Reassignment invalidates a fact. Uncertainty retains the wider type. |
+
+The explicit unchecked assertion in [EDR-060](../how/decision_records/architecture/EDR-060-smart-cast.md)
+is separate from narrowing after a successful test. Its relationship to
+[EDR-077](../how/decision_records/architecture/EDR-077-reject-dynamic-typing.md)
+is unresolved (C-010). Any soundness argument must account for a false
+assertion or explicitly exclude it from the fragment under review.
+
+### Checking a program
+
+1. Use visible declarations and the expected type at the use site.
+   [Local bidirectional inference](concepts/TYPE_INFERENCE.md#inference-boundaries)
+   combines information from subexpressions and context. Clients need no
+   inference across module boundaries.
+2. At a generic call, infer or read the type arguments, substitute them
+   throughout the signature, and check bounds and associated types.
+   Static dispatch is the default. A dynamic trait call still has a
+   statically checked interface.
+3. Distinguish insufficient information from incompatible constraints.
+   The first can require a type argument or annotation. The second requires
+   changing the program. Inferred types remain inspectable.
+4. Check [ownership](SEMANTIC_MODEL.md#ownership), mutation and lifetime
+   alongside type compatibility. A moved resource cannot be reused. Shared
+   reads exclude concurrent exclusive access. [Copy-on-write](concepts/COPY_ON_WRITE.md)
+   cannot extend a borrow or grant write permission.
+5. Check coverage and the result of each continuing branch. Discharge the
+   applicable [verification layers](concepts/COMPILER_AS_STATIC_ANALYZER.md).
+   A checked decoder may still reject external data at runtime.
+
+These are semantic dependencies. The [checker architecture](../how/architecture/TYPE_CHECKER.md)
+owns the implementation interface. The eight [type intrinsics](concepts/TYPE_LEVEL_COMPUTATION.md)
+form a closed, non-recursive set. [Macros](concepts/AST_MACROS.md) and
+[compile-time execution](concepts/COMPILE_TIME_EXECUTION.md) have separate
+staging obligations. Their relationship to generic parameters is open
+(C-004).
+
+## Scope of the proposed minimum
+
+The following distinctions guide grading. Existing decisions remain in
+force until reviewed.
+
+| Common need | First mechanism to test | Additional need that would justify more |
+|---|---|---|
+| Represent alternatives | Closed variants and coverage | Combine existing independent types without new constructors. Test untagged unions and their narrowing evidence. |
+| Recover from failure | A declared result with one error type | Propagate tag-only failures across many calls. Measure the cost of maintaining explicit error sets. |
+| Reuse an operation | A nominal bound and local argument inference | Accept foreign shapes without an implementation declaration, or select heterogeneous implementations at runtime. Test each separately. |
+| Hide a representation | Module visibility and a checked interface | Package different concrete implementations together. Establish which operations remain available before adding a new existential form. |
+| Restrict input values | A nominal constructor and a checked predicate | Prove the predicate for arbitrary callers. Static refinement research carries a separate proof cost. |
+
+[EDR-098](../how/decision_records/architecture/EDR-098-trait-contract-unification.md)
+is proposed. Unification of traits and function contracts cannot supply
+missing evidence for the current minimum.
+
+## Review cases
+
+These are semantic scenarios, independent of final syntax. Each row varies
+one condition. They specify expected outcomes for review, without claiming
+that an implementation has run them.
+
+| Case | Valid use | Change and expected outcome |
+|---|---|---|
+| Lookup | Distinguish all three paths in the type sketch above. | Handle only successful searches. Report missing failure coverage on the outer result. |
+| Inference | Pass an empty list to a parameter expecting a list of integers. | Remove all element context in a REPL submission. Report the missing element type before any effect. |
+| Domain | Pass a constructed age to a function requiring that nominal type. | Pass the age directly where an ordinary integer is required. Reject implicit conversion back to the base type. |
+| Absence | Read a payload in the present arm and supply a fallback in the absent arm. | Omit the absent arm and any catch-all. Report missing coverage in a checked match. |
+| Reuse | Instantiate lookup with a key satisfying its nominal equality bound. | Keep only a same-shaped method. Report the missing implementation. |
+| Variance | Pass a read/write collection of text to a parameter of that same type. | Let the parameter also write integers through a widened element type. Reject that substitution. |
+| Flow | Use an effectively immutable optional within the branch that established presence. | Move the use past a join where absence is possible. Reject access to the unproven payload. |
+| Lifetime | Consume a borrowed slice while its source is alive. | Return the slice past the local source's lifetime. Reject the escape. |
+| Forced access | Force a present optional and obtain its payload. | Force an absent optional instead. Expect the defined `PROGRAM_ERROR` outcome under [EDR-089](../how/decision_records/architecture/EDR-089-system-error-taxonomy.md). |
+| Dispatch | Call a declared operation through a valid trait handle. | Call an implementation-only member through the handle. Report that the contract lacks the member. |
+
+## Gaps before freeze
+
+| Work | What remains to be decided or demonstrated | Phase |
+|---|---|---|
+| Representations and ground types | Map the seven Representations to their type and access rules. Specify ranges, conversion, overflow, rounding, decoding and indexing units for the selected [numeric, byte and text types](../how/concepts/research/README.md#types-and-semantics-review-priorities-for-v01). Examples using a name do not settle its domain. | 04.4–04.5 |
+| Static rules | Give formation, identity, assignability, substitution and branch-result rules for each retained form. Include callable signatures, associated type resolution, ambiguity and termination. Separate an impossible constraint from a missing annotation. | 04.4 |
+| Inference | List annotation positions for private functions, lambdas, empty collections and generic calls. Decide whether a local binding may be generalized when it captures mutable or owned state. Test two uses of the same cell at different element types. | 04.4–04.5 |
+| Ownership | Specify how [capabilities](../how/concepts/research/essential/OWNERSHIP_TYPE_CATEGORIES.md) propagate through products, sums and closures. Trace a branch-only move, failed partial construction and [cleanup](../how/concepts/research/essential/OWNERSHIP_RESOURCE_LIFECYCLE.md). | 04.4–6 |
+| Recursion | Separate [admissible recursive definitions](concepts/ALGEBRAIC_DATA_TYPES.md#v01-review-three-questions-about-recursion), finite representation and termination of a traversal. Test a direct cycle and an indirect tree. | 04.4–7 |
+| Abstraction | Specify which operations can be called through a hidden implementation. Separate [interface hiding](../how/concepts/research/important/EXISTENTIAL_TYPES.md), compiler knowledge and runtime identity. Test two unrelated hidden implementations. | 04.4–6 |
+| Interactions | Resolve the [registered conflicts](CONFLICT_REGISTRY.md#open-conflicts). Also check narrowing after alias writes and allocation failure across strategies. | 04.4–7 |
+| Safety | For the selected fragment, state the assumptions and justify each claim in the [checker contract](../how/architecture/TYPE_CHECKER.md). Replay the cases against the schema and specification. | 6–8 |
+
+For the safety review, track the type and access state after each step
+(**preservation**). For a closed, well-typed configuration, identify a
+permitted step or a specified outcome (**progress**). Include defined
+failures and state assumptions about waiting and external input. A move
+changes which bindings remain usable. A proof about the original environment
+alone would miss that change. These [review questions](../how/concepts/research/essential/PRESERVATION_AND_PROGRESS.md)
+do not establish a theorem, termination of user programs or deadlock freedom.
+
+## Trade-off check
+
+The [trade-off ledger](DIALECTICAL_TRADEOFFS.md) records the costs behind
+the rules. The following checks distinguish alignment from unresolved work.
+
+| Axes | Consistent commitment | Remaining tension |
+|---|---|---|
+| 1–2. Data and lifetime | Independent values and checked access survive storage sharing. | A view needs a validity argument across mutation. |
+| 3–4. Types and composition | Explicit public signatures, nominal bounds, local inference and exhaustive ADTs compose. | Literal precision, unchecked assertions, union discrimination and hidden types need resolution (C-005, C-006, C-009, C-010). |
+| 5–6. Control and concurrency | A stream has an element type. A deferred call must preserve captured access. | Check moves, early exit and cancellation before assuming a captured resource is still usable. |
+| 7–8. Effects and failure | Module effects, declared errors and terminal outcomes have different roles. | General effects remain open. Coverage, predicate enforcement and exported tags need review (C-007, C-008, C-011). |
+| 9–10. Modules and staging | Consumers depend on visible signatures. Type intrinsics form a closed set. | Resolve the generic parameter model across stages (C-004). |
+| 11–14. Syntax, deployment, evolution and tools | Checking precedes execution. Inferred types are inspectable. | Preserve the observable contract through syntax choices, strategies and API changes. |
+
+The comparison with [other languages](../how/concepts/research/TYPE_SYSTEM_TRADEOFFS.md)
+motivates the cases. The [excluded directions](../why/EXCLUDED_DIRECTIONS.md)
+identify which alternatives would reopen an existing decision.

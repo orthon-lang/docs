@@ -12,7 +12,7 @@ Requirements for the v0.1 specification. Each maps to roadmap phases (the 8-phas
 
 - [x] **DEBT-01**: `docs/how/architecture/IR.md` filled with intermediate representation design
 - [x] **DEBT-02**: `docs/how/architecture/PARSER.md` filled with parsing strategy / grammar design
-- [x] **DEBT-03**: `docs/how/architecture/TYPE_SYSTEM.md` filled with type inference/checking design
+- [x] **DEBT-03**: `docs/how/architecture/TYPE_CHECKER.md` filled with type inference/checking design
 - [x] **DEBT-04**: `docs/how/architecture/NAME_RESOLUTION.md` filled with scoping/symbol resolution design
 - [x] **DEBT-05**: Deprecated `docs/how/templates/_adr.md` archived or removed; references cleaned up
 - [x] **DEBT-06**: Superseded `EXECUTION_IMAGE.md` references updated to point to `EXECUTION_PROGRAM.md`; concept archived

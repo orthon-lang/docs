@@ -95,7 +95,7 @@ infrastructure so subsequent phases have a defined acceptance procedure.
 
 1. **Remediate concerns** — resolve architecture gaps, tech debt, governance
    issues from current codebase audit:
-   - Fill `IR.md`, `PARSER.md`, `TYPE_SYSTEM.md`, `NAME_RESOLUTION.md` stubs
+   - Fill `IR.md`, `PARSER.md`, `TYPE_CHECKER.md`, `NAME_RESOLUTION.md` stubs
    - Archive stale templates (`_adr.md`, `EXECUTION_IMAGE.md`)
    - Date-stamp/freshness metadata on all concept and architecture documents
    - Complete `FITNESS_FUNCTIONS.md` catalogue
@@ -313,6 +313,46 @@ classified as language/stdlib/external, and accepted via EDR.
 
 ---
 
+#### Type system review
+
+> **Proposed work only.** These items do not change phase exit criteria.
+> See [EDR-107](../how/decision_records/process/EDR-107-type-system-reference.md).
+
+Use the [type system](../what/TYPE_SYSTEM.md) to connect the Phase 4
+follow-up work in the [planning roadmap](../.planning/ROADMAP.md) to
+the M1 exit criteria. The [comparison](../how/concepts/research/TYPE_SYSTEM_TRADEOFFS.md)
+supplies counterexamples. The [exclusions](../why/EXCLUDED_DIRECTIONS.md)
+identify prior decisions.
+
+- [ ] **04.4 — Primitive closure.** Derive the static rules for formation,
+      identity, assignment, application, substitution, bounds and branches.
+      Map the seven Representations to typing and access rules.
+      Define the annotation boundary and local generalization restrictions.
+      Resolve C-004, C-005 and C-010 in the [conflict register](../what/CONFLICT_REGISTRY.md).
+      Test a false cast assertion against the static checking requirement.
+      Document where inference terminates and where a principal type is claimed.
+- [ ] **04.5 — MVP grading.** Test the proposed minimum with a typed lookup,
+      an absent key, invalid input, a generic bound and a borrowed result.
+      Record which ground types, recursive forms and access rules the scenarios
+      require. Remove each candidate in turn and document the failed use case
+      or the smaller equivalent. Verify dependency closure before assigning
+      release scope.
+
+- [ ] **Phase 5.** Show required annotations and disambiguation for generic calls,
+      trait handles, closed variants and untagged unions. Check the
+      [existing syntax queue](../how/syntax/README.md#decision-queue).
+- [ ] **Phase 6.** Resolve [C-006 through C-009 and C-011](../what/CONFLICT_REGISTRY.md#open-conflicts)
+      or record an explicit scope deferral. Test generalization with shared
+      state, branch-dependent moves, escaping captures and public error sets.
+      Record expected diagnostics and surviving access on each path.
+- [ ] **Phase 7.** Trace preservation and progress for the selected examples. Distinguish
+      finite representation from traversal termination. Compare view lifetime,
+      predicate enforcement and declared allocation failures across strategies.
+- [ ] **Phase 8.** Reconcile [typing gaps](../what/TYPE_SYSTEM.md#gaps-before-freeze) with
+      the checker contract, specification and schema. Give each retained rule
+      a successful case and a diagnostic or defined failure. Document the scope
+      of soundness, completeness and principal-type claims and any deferrals.
+
 ### Phase 5: Syntax Design
 
 **Goal:** Design syntax as the *external interface* of the semantic model —
@@ -518,6 +558,7 @@ Test the language design in practice before freezing.
   cases, and interaction pairs from the Interaction Matrix; each test
   annotated with expected behaviour
 - Produce new EDRs for issues discovered
+
 
 **Step 8.5 — Freeze:**
 Freeze the first version of the language specification.

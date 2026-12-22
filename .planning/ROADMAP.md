@@ -61,7 +61,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Status**: Complete (executed and verified 2026-07-20 — see `.planning/phases/01-concerns-remediation/01-01-SUMMARY.md`)
 **Success Criteria** (what must be TRUE):
 
-  1. `docs/how/architecture/IR.md`, `PARSER.md`, `TYPE_SYSTEM.md`, and `NAME_RESOLUTION.md` are each filled with a real design (intermediate representation format, parsing/grammar strategy, type inference/checking rules, and scoping/symbol-resolution rules respectively) — none remain at 0 lines.
+  1. `docs/how/architecture/IR.md`, `PARSER.md`, `TYPE_CHECKER.md`, and `NAME_RESOLUTION.md` are each filled with a real design (intermediate representation format, parsing/grammar strategy, type inference/checking rules, and scoping/symbol-resolution rules respectively) — none remain at 0 lines.
   2. `docs/how/templates/_adr.md` is archived or removed, and no live document references it as the current template.
   3. Zero references to the superseded `EXECUTION_IMAGE.md` remain in active documents (e.g., `docs/how/concepts/research/imperative-crutch-lazy-sequences.md`, `imperative-crutch-resource-management.md`); all such cross-references point to `EXECUTION_PROGRAM.md`, and `EXECUTION_IMAGE.md` itself is archived.
   4. Concept and architecture documents carry date-stamp/freshness metadata (e.g., a `last_updated` field), addressing the "only 2 files have date stamps" finding.
@@ -253,6 +253,8 @@ Plans:
 Plans:
 - [ ] TBD (run /gsd-plan-phase 04.3 to break down)
 
+> **Proposed type system work for Phases 04.4–8** — see the [review backlog](../when/ROADMAP.md#type-system-review). Phase success criteria remain unchanged pending review.
+
 ### Phase 04.4: Primitive Closure Audit (INSERTED)
 
 **Goal**: The claim "every accepted concept is built from a closed set of primitives" becomes falsifiable and verified, layer by layer, before concepts are graded. Each of three layers (dynamic core: values, calls, control; static semantics: types; staging: macros and comptime) gets a fixed kernel (a fully-expanded-program grammar), and every construct of every accepted concept is shown to derive from its layer's kernel or is recorded as a new-primitive candidate. Source analysis: `.planning/notes/2026-10-18-graded-spec-growth.md`; first concrete finding: `.planning/todos/pending/fix-control-flow-primitive-contradiction.md`.
@@ -306,7 +308,7 @@ Plans:
 
 **Deferred keyword decisions (Phase 5 input — from the STRUCTURAL_TYPING review, 2026-09-06):**
 
-  - **Trait-object dispatch marker** (`dyn Trait`). `dyn` is provisional abstract syntax for the erased, dynamically-dispatched trait handle. Concrete naming is coupled to the gradual-typing untyped-side keyword, since "dynamic" is reserved for that side: candidate keywords are `dyn`, `any`, and `dynamic` (the last only if the untyped side takes `untyped`). Sources: `what/concepts/TRAITS.md` Open Question 6; `what/concepts/GRADUAL_TYPING.md` Open Question 4.
+  - **Trait-object dispatch marker** (`dyn Trait`). Choose the spelling for a statically checked handle with runtime dispatch. [EDR-105](../how/decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md) withdrew the untyped mode, removing the earlier naming dependency. See [Traits](../what/concepts/TRAITS.md#open-questions).
   - **Trait-implementation keyword** (`impl` vs `implement`). No recorded decision exists; `impl` is Rust-inherited abstract syntax from the EDR-019 trait model. Decide and record the concrete keyword. Source: `what/concepts/TRAITS.md` and `what/concepts/STRUCTURAL_TYPING.md` (EDR-019/044 syntax).
 
 **Plans**: TBD

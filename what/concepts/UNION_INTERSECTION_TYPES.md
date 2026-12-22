@@ -125,6 +125,6 @@ Union type values use the same memory representation as the active member — no
 - [x] `what/CORE_CONCEPTS.md`
 - [x] `what/GLOSSARY.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [x] `what/concepts/LITERAL_TYPES.md`
 - [x] `what/concepts/ALGEBRAIC_DATA_TYPES.md`

@@ -1,20 +1,26 @@
-# Type System
+# Type Checker
 
-> **Last updated:** 2026-07-20
+> **Last updated:** 2026-12-22
 
 ## Overview
 
-The Type System validates the semantic correctness of an Orthon program through type checking and type inference. It bridges the parsed AST (from the name resolver) and the typed IR (consumed by code generation). The type system guarantees that well-typed programs do not encounter runtime type errors, while inferring types to reduce syntactic burden on the programmer.
+The checker enforces the [Type System](../../what/TYPE_SYSTEM.md) and the
+applicable concept specifications under [EDR-107](../decision_records/process/EDR-107-type-system-reference.md).
+It consumes resolved declarations, validates the program
+and supplies types to IR construction and the Schema Provider.
 
 ## Role in Architecture
 
-The Type System operates between the name resolver and IR construction stages:
-- **Input:** Resolved AST (identifiers mapped to declarations)
-- **Output:** Typed AST / typed IR (every expression has an inferred or annotated type)
-- **Guarantee:** Type soundness — no well-typed program produces a runtime type error
-- **Constraint:** The type system is strategy-independent — type rules do not depend on Implementation Strategy choices
+- **Input** — resolved AST with visible declarations and explicit contracts.
+- **Output** — typed expressions and resolved calls, or diagnostics identifying
+  the missing evidence or conflicting types.
+- **Constraint** — an Implementation Strategy cannot relax a typing rule.
+  Coordinate with ownership, effects and coverage analysis before execution.
 
-## Type System Invariants
+## Checker Obligations
+
+These are engineering obligations. Their scope depends on accepted language
+rules and the justification below. They cannot establish a new language guarantee.
 
 1. **Soundness** — Every well-typed program is free of runtime type errors. This is the fundamental contract: if the type checker accepts a program, no type error can occur at runtime.
 2. **Completeness** — All valid programs are typeable. The type system must not reject programs that are semantically valid. (Practical exceptions, e.g., undecidable cases, must be explicitly documented.)
@@ -51,10 +57,17 @@ verification remains outside v0.1 under [Goals](../../why/GOALS.md).
 
 ## Key Design Decisions
 
-1. **Hindley-Milner-based inference as default** — Hindley-Milner type inference (HM) is the default approach. It is proven, predictable, and well-understood. HM supports parametric polymorphism (generics) without requiring explicit type annotations in most contexts. Explicit annotations are required at module boundaries to serve as documentation and compiler-checked contracts.
-2. **Structural typing over nominal** — Types are compared by structure, not by name. This aligns with the Data-first philosophy: two values with the same structure are interchangeable regardless of how they were declared. Nominal typing (newtypes, branded types) is available as an explicit opt-in.
-3. **Explicit annotations at module boundaries** — Function signatures, type aliases, and module exports require explicit type annotations. This ensures that the public interface of every module is self-documenting and compiler-verified. Internal expressions within a function body are fully inferred.
-4. **Type system is strategy-independent** — Type rules do not reference Allocation Policy, Lifetime Policy, or any other Implementation Policy. The same program, when type-checked, produces the same type assignment regardless of the selected strategy.
+1. Follow [local bidirectional inference](../../what/concepts/TYPE_INFERENCE.md)
+   and [EDR-105](../decision_records/architecture/EDR-105-static-type-checking-in-scripts-and-the-repl.md).
+   Require explicit public signatures. Diagnose unresolved types before
+   execution. HM techniques may be evaluated within this contract.
+2. Keep type identity, assignability and trait satisfaction separate.
+   [Structural matching](../../what/concepts/STRUCTURAL_TYPING.md) is an
+   explicit trait choice. Comparing type structure during unification does
+   not make distinct nominal types interchangeable.
+3. Preserve the evidence for [generic bounds and variance](../../what/concepts/GENERICS.md)
+   through call resolution. A dynamically selected implementation must
+   satisfy the statically checked trait contract.
 
 ## Relationships
 
@@ -64,11 +77,16 @@ verification remains outside v0.1 under [Goals](../../why/GOALS.md).
 | [IR.md](IR.md) | Type checker produces typed IR nodes for code generation |
 | [PARSER.md](PARSER.md) | Type checker operates on the resolved AST produced by the parser + name resolver pipeline |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Type system is part of the Core Language layer |
-| [DATA_MODEL.md](../how/concepts/research/DATA_MODEL.md) | Data representations map to types in the type system |
+| [Data model research](../concepts/research/essential/DATA_MODEL.md) | Maps data representations to type questions |
 
 ## Open Questions
 
-1. Should the type system support higher-kinded polymorphism? Deferred to Phase 3.
-2. How are type errors reported for complex generic types? The error message strategy (e.g., error context, type provenance tracking) needs specification.
-3. Should row polymorphism be supported for structural records? Deferred to Phase 3.
-4. What is the exact relationship between the type system and the Representation system (Value, Tuple, Reference, Sequence, etc.)?
+1. Which evidence should diagnostics expose for a failed generic bound,
+   ambiguous call or missing expected type?
+2. How is each Representation checked, including borrowed views and
+   composites containing resources?
+3. Would row polymorphism address an unmet use case beyond opt-in structural
+   traits? Higher-kinded parameters are already outside v0.1.
+
+See [gaps before freeze](../../what/TYPE_SYSTEM.md#gaps-before-freeze) for
+the shared review schedule.

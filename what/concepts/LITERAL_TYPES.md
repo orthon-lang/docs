@@ -120,6 +120,6 @@ Literal types are tracked as singleton types in the type system. Immutable decla
 - [x] `what/CORE_CONCEPTS.md`
 - [x] `what/GLOSSARY.md`
 - [ ] `what/SYNTAX.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [x] `what/concepts/UNION_INTERSECTION_TYPES.md`
 - [x] `what/concepts/TYPE_LEVEL_COMPUTATION.md`

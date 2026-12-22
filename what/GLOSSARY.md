@@ -1654,6 +1654,15 @@ into named Strategies.
 - **Source:** `../how/IMPLEMENTATION_POLICIES.md`
 - **See also:** [Implementation Strategy](#implementation-strategy), [Architecture](#architecture)
 
+### Principal Type
+
+A most general type from which every other admissible typing of an
+expression follows under the rules of a specified fragment. Orthon has
+no established language-wide principal type guarantee.
+
+- **Source:** [Checker Obligations](../how/architecture/TYPE_CHECKER.md#checker-obligations)
+- **See also:** [Type Inference](#type-inference)
+
 ### Principle of Least Astonishment
 
 The behaviour of a construct must match what a competent programmer intuitively expects. Surprises belong in discovery, not in semantics.
@@ -2189,6 +2198,24 @@ compiler cannot prove a value is non-null, it remains `Option<T>`. The
 - **Source:** `../what/concepts/TYPE_LEVEL_NULL_SAFETY.md` (EDR-028)
 - **See also:** [Flow-Sensitive Narrowing](#flow-sensitive-narrowing), [Option Type](#option-type), [Pattern Matching](#pattern-matching)
 
+### Type Soundness
+
+The obligation that well-typed programs respect the declared typing rules
+as they execute. Defined failure outcomes are part of the contract.
+Preservation and progress are review questions for the selected fragment.
+
+- **Source:** [Safety review](TYPE_SYSTEM.md#gaps-before-freeze)
+- **See also:** [System Error](#system-error), [Type System](#type-system)
+
+### Type System
+
+The rules that determine well-formed types, classify expressions and
+decide which operations are permitted. Orthon checks user code statically
+and allows local inference from expressions and their context.
+
+- **Source:** [Orthon Type System](TYPE_SYSTEM.md)
+- **See also:** [Type Inference](#type-inference), [Type Soundness](#type-soundness), [Variance](#variance)
+
 ---
 
 ## V
@@ -2202,6 +2229,16 @@ pass/fail conditions, and scope of examination.
 - **Source:** `../how/gates/DECISION_VALIDATION.md`
 - **See also:** [Decision Validation](#decision-validation), [Language Design Gate](#language-design-gate)
 
+### Variance
+
+How a subtype relation between arguments affects types built from them.
+Covariance preserves the direction, contravariance reverses it, and
+invariance gives no substitution on that basis. Orthon defaults to
+invariance and derives variance from trait method positions.
+
+- **Source:** [Generics](concepts/GENERICS.md#variance-rules)
+- **See also:** [Type System](#type-system)
+
 ### Verification Layer
 
 One of seven ordered stages of static analysis in the compiler pipeline. Each layer depends on the layers before it:
@@ -2214,7 +2251,8 @@ One of seven ordered stages of static analysis in the compiler pipeline. Each la
 6. **Exhaustiveness & Completeness** — pattern match coverage, return paths
 7. **Contract Verification** (optional) — pre/post conditions, loop invariants
 
-Layers 1–6 are always enabled. `--relaxed` mode skips layers 6–7 for prototyping.
+Release builds require layers 1–6. The scope of layer 6 for relaxed
+prototypes is tracked in [C-007](CONFLICT_REGISTRY.md#open-conflicts).
 
 - **Source:** `../what/concepts/COMPILER_AS_STATIC_ANALYZER.md`, EDR-030
 - **See also:** [Decision Validation](#decision-validation), [Language Design Gate](#language-design-gate)

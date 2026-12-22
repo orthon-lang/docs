@@ -107902,19 +107902,19 @@
       "norm_label": "open questions"
     },
     {
-      "label": "TYPE_SYSTEM.md",
+      "label": "TYPE_CHECKER.md",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L1",
       "_origin": "ast",
       "id": "architecture_type_system",
       "community": 462,
-      "norm_label": "type_system.md"
+      "norm_label": "type_checker.md"
     },
     {
       "label": "Type System",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L1",
       "_origin": "ast",
       "id": "architecture_type_system_type_system",
@@ -107924,7 +107924,7 @@
     {
       "label": "Overview",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L5",
       "_origin": "ast",
       "id": "architecture_type_system_overview",
@@ -107934,7 +107934,7 @@
     {
       "label": "Role in Architecture",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L9",
       "_origin": "ast",
       "id": "architecture_type_system_role_in_architecture",
@@ -107944,7 +107944,7 @@
     {
       "label": "Type System Invariants",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L17",
       "_origin": "ast",
       "id": "architecture_type_system_type_system_invariants",
@@ -107954,7 +107954,7 @@
     {
       "label": "v0.1 Justification Obligation",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L25",
       "_origin": "ast",
       "id": "architecture_type_system_v0_1_justification_obligation",
@@ -107964,7 +107964,7 @@
     {
       "label": "Interface Contracts",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L43",
       "_origin": "ast",
       "id": "architecture_type_system_interface_contracts",
@@ -107974,7 +107974,7 @@
     {
       "label": "Key Design Decisions",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L52",
       "_origin": "ast",
       "id": "architecture_type_system_key_design_decisions",
@@ -107984,7 +107984,7 @@
     {
       "label": "Relationships",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L59",
       "_origin": "ast",
       "id": "architecture_type_system_relationships",
@@ -107994,7 +107994,7 @@
     {
       "label": "Open Questions",
       "file_type": "document",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L69",
       "_origin": "ast",
       "id": "architecture_type_system_open_questions",
@@ -281471,7 +281471,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L1",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281481,7 +281481,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L25",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281491,7 +281491,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L34",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281501,7 +281501,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L51",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281511,7 +281511,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L5",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281521,7 +281521,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L41",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281531,7 +281531,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L9",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281541,7 +281541,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L17",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -281551,7 +281551,7 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "how/architecture/TYPE_SYSTEM.md",
+      "source_file": "how/architecture/TYPE_CHECKER.md",
       "source_location": "L25",
       "weight": 1.0,
       "source": "architecture_type_system_type_system_invariants",

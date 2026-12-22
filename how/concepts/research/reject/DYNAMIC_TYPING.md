@@ -77,6 +77,6 @@ This clarifies EDR-077 and applies alongside the
 
 ### Cross-References
 
-- [TYPE_SYSTEM.md](../architecture/TYPE_SYSTEM.md)
+- [TYPE_CHECKER.md](../../../architecture/TYPE_CHECKER.md)
 - [REFLECTION_ALTERNATIVES.md](REFLECTION_ALTERNATIVES.md)
 - [NULL_SAFETY.md](NULL_SAFETY.md)

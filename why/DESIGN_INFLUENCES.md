@@ -133,12 +133,18 @@ ledger, per [`how/process/DIALECTICAL_METHOD.md`](../how/process/DIALECTICAL_MET
 
 ### 3. Type System
 
+The [comparative note](../how/concepts/research/TYPE_SYSTEM_TRADEOFFS.md)
+traces each recurring problem to a language choice, its benefit and the cost
+to test in Orthon. See the [type system](../what/TYPE_SYSTEM.md) for the
+resulting obligations and [excluded directions](EXCLUDED_DIRECTIONS.md)
+for the scope of earlier decisions.
+
 - **Checking regime** — static (Java, Rust), dynamic (Python), gradual (TypeScript).
-- **Inference** — full Hindley-Milner (Haskell, OCaml), local (Java, C#), bidirectional local (Rust).
+- **Inference** — inference of polymorphic bindings (Haskell, OCaml), local inference (Java, C#), inference from expected types (Rust).
 - **Nominal vs structural** — nominal (Java), structural (TypeScript, Go interfaces), both (OCaml).
-- **Subtyping and variance** — nominal inheritance (Java), structural (TypeScript), none (Rust).
-- **Dependent and refinement types** — dependent (Idris 2, Lean 4, Dafny), refinement (Vera, Liquid Haskell).
-- **Totality** — total (Coq, Agda, Dafny) vs partial (most languages).
+- **Subtyping and variance** — nominal hierarchies (Java), structural compatibility (TypeScript), variance of types with lifetimes (Rust).
+- **Dependent types and predicates** — dependent types (Idris 2, Lean 4), refinements (Liquid Haskell), verification contracts (Dafny, Vera).
+- **Totality** — structural termination checks (Coq, Agda), termination measures (Dafny), explicit partial definitions (Lean 4).
 
 ### 4. Abstraction and Composition
 

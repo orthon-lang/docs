@@ -186,7 +186,7 @@ The default expression language is a pure subset of Orthon itself — no separat
 
 - [ ] `what/CORE_CONCEPTS.md`
 - [ ] `what/GLOSSARY.md`
-- [ ] `how/architecture/TYPE_SYSTEM.md`
+- [ ] `how/architecture/TYPE_CHECKER.md`
 - [ ] `how/DESIGN_PRINCIPLES.md`
 - [ ] `how/IMPLEMENTATION_POLICIES.md` — Contract Enforcement Policy, Contract Inheritance Policy
 - [x] `how/concepts/research/ERROR_HANDLING.md`
