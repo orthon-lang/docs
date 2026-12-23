@@ -324,7 +324,7 @@ the M1 exit criteria. The [comparison](../how/concepts/research/TYPE_SYSTEM_TRAD
 supplies counterexamples. The [exclusions](../why/EXCLUDED_DIRECTIONS.md)
 identify prior decisions.
 
-- [ ] **04.4 — Primitive closure.** Derive the static rules for formation,
+- [ ] **04.4 — Primitive Closure Audit.** Derive the static rules for formation,
       identity, assignment, application, substitution, bounds and branches.
       Map the seven Representations to typing and access rules.
       Define the annotation boundary and local generalization restrictions.
@@ -355,7 +355,8 @@ identify prior decisions.
 
 ##### Complete the minimum type system review
 
-- [ ] **Phase 04.4, in progress.** Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+- [ ] **Subtask of [Phase 04.4 — Primitive Closure Audit](../.planning/ROADMAP.md#phase-044-primitive-closure-audit-inserted), criteria 1–2.**
+      Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
       and supply the candidate minimum for Phase 04.5. The review has reached
       type formation and identity. Resume with the order of introspection,
       AST generation and type checking.
