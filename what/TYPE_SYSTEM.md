@@ -18,6 +18,83 @@ The precise export of inferred error tags remains open (C-011).
 
 ## Proposed minimum for v0.1
 
+**Agreed review baseline.** Distinguish base types from type constructors.
+The mandatory base set includes `Bool`, `Int`, `Float` and `String`, the four
+scalar domains used by [literal types](concepts/LITERAL_TYPES.md).
+Their representation and detailed numeric and text contracts remain open.
+
+The agreed fundamental constructors for this review are Product (all
+components), Sum (one distinguished variant) and Function (a callable
+signature). Parameterization and recursive definitions are mechanisms
+for defining types. Whether these suffice for every accepted form remains
+open. In particular, [untagged unions](concepts/UNION_INTERSECTION_TYPES.md)
+retain their existing semantics pending review.
+
+For this review, treat borrowing as an access dimension orthogonal to
+the underlying data type. Keep a general `Reference` type constructor
+outside the candidate fundamental set for now. The existing
+[reference operation](PRIMITIVE_BLOCKS.md#326-reference) still requires
+access and lifetime checks, including when a borrow escapes through a
+result. Shared identity remains a separate question.
+
+**Review direction pending amendments.** Retire general unions and literal
+unions as type combinators. The latter change requires a mandatory static
+membership check for known literals entering a finite constrained type.
+The [syntax queue](../how/syntax/README.md#decision-queue) tracks the proposed
+shorthand.
+
+The author also agreed to retire singleton literal types. A literal has
+a context-appropriate base type. Track its known value independently as
+a static analysis fact. Losing that fact leaves the type unchanged.
+Define the required scope of value tracking, resolve C-005 and C-008,
+and review generic variance and [compile-time keys](concepts/TYPE_LEVEL_COMPUTATION.md)
+before replacing the accepted rules.
+
+The agreed review direction excludes the eight specialized intrinsics
+of [EDR-046](../how/decision_records/architecture/EDR-046-type-level-computation.md)
+from the mandatory core. Assess [compile-time reflection](concepts/COMPILE_TIME_EXECUTION.md),
+ordinary data transformations, [typed AST macros](concepts/AST_MACROS.md)
+and [associated types](concepts/TRAITS.md) as replacements.
+The existing decision remains in force pending amendment.
+
+**Agreed terminology for the review.** A [Type](GLOSSARY.md#type) defines
+the semantic contract. [Representation](GLOSSARY.md#representation) gives
+the structural form of data. [Schema](GLOSSARY.md#schema) supplies nominal
+identity or constraints at a boundary. [TypeInfo](GLOSSARY.md#typeinfo)
+describes a type at compile time. [TypeDef](GLOSSARY.md#typedef) represents
+a declaration in the AST.
+
+**TypeInfo review baseline.** [Type](GLOSSARY.md#type) belongs to static
+semantics. [TypeInfo](GLOSSARY.md#typeinfo) is a first-class immutable
+compile-time value. Compile-time functions can accept, return and collect
+descriptions. Each description carries an opaque designation of the original
+type, Kind, Components and optional [Schema](GLOSSARY.md#schema). The
+designation supports identity comparison. It cannot be used as a type
+argument or converted directly into a type. Generated declarations undergo
+ordinary static checking. The [EDR-031 amendment](CONFLICT_REGISTRY.md#open-conflicts)
+remains open under C-004.
+
+Identity follows the rules for the declaration, structure and type
+arguments. It is independent of which components an observer can inspect.
+Implementations choose how to represent identity.
+
+**Equality review direction pending amendment.** Use `a === b` or
+`equal(a, b)` for value equality, including type identity when comparing
+designations of the original types. Use `a == b` or `eq(a, b)` for semantic
+equality through `Eq`. Keep `a is b` and `same(a, b)` for reference identity.
+No separate `sameType` operation is needed. A user-defined comparison of
+instances cannot change the identity of their types. The proposed names
+reverse the [current named equivalents](concepts/EQUALITY.md#named-function-equivalents)
+for the first two operators. Apply the change consistently across all
+operands when amending [EDR-017](../how/decision_records/architecture/EDR-017-equality.md).
+The [Phase 04.4 task](../when/ROADMAP.md#complete-the-minimum-type-system-review)
+tracks when the compiler can supply these designations during expansion.
+
+Schema exposes value constraints and applicable [type invariants](concepts/CONTRACTS.md#type-invariants)
+within [visibility rules](SEMANTIC_MODEL.md#visibility). The contract model
+governs when invariants must hold. A component retains the constraints of
+its declared type. TypeInfo carries no separate list of constraints.
+
 A fallible lookup has three ordinary outcomes. This type sketch uses
 pseudocode and assumes an independently owned record.
 
@@ -34,9 +111,11 @@ absence would let a storage failure appear to be a successful search.
 A generic lookup also needs a key type with a declared equality operation.
 The result must remain usable after the call.
 
-The following obligations are candidates for the mandatory minimum. Each
-row identifies what breaks if the obligation disappears. An accepted
-construct may realize several rows. The rows do not each require a new
+The author agreed to use these five obligations as the starting scope
+for the mandatory core review. The mechanisms needed to satisfy them and
+their v0.1 scope remain open. Each row identifies what breaks if the
+obligation disappears. An accepted construct may realize several rows.
+The rows do not each require a new
 [primitive](PRIMITIVE_BLOCKS.md).
 
 | Obligation | What the lookup requires | Failure without it |

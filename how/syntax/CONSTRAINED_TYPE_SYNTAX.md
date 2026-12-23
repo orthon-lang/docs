@@ -115,3 +115,20 @@ new EDR is claimed by this hypothesis.
 > Scope: explicit input naming and the preferred `requires name where predicate`
 > candidate for Phase 5. Recorded from the author's explicit review-closing
 > instruction. Final grammar and syntax acceptance remain Phase 5 work.
+
+## Finite literal choices
+
+Open syntax hypothesis pending the [type system review](../../what/TYPE_SYSTEM.md).
+Compare these alternative spellings for one declaration (pseudocode).
+
+```text
+type Method = "GET" | "POST"
+type Method = String requires value where value in {"GET", "POST"}
+```
+
+Both would introduce the same nominal constrained type with the same
+membership check. A known literal outside the set must fail statically.
+Review the [existing separator exception](../SYNTAX_EXCEPTIONS.md) before
+adopting this replacement for the union spelling. This example covers
+literals of one base type. It leaves anonymous constraints and mixed
+base types open. EDR-045 remains in force pending amendment.

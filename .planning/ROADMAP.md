@@ -257,6 +257,9 @@ Plans:
 
 ### Phase 04.4: Primitive Closure Audit (INSERTED)
 
+- [ ] [Complete the minimum type system review](../when/ROADMAP.md#complete-the-minimum-type-system-review)
+      — resume with introspection, AST generation and type checking under C-004.
+
 **Goal**: The claim "every accepted concept is built from a closed set of primitives" becomes falsifiable and verified, layer by layer, before concepts are graded. Each of three layers (dynamic core: values, calls, control; static semantics: types; staging: macros and comptime) gets a fixed kernel (a fully-expanded-program grammar), and every construct of every accepted concept is shown to derive from its layer's kernel or is recorded as a new-primitive candidate. Source analysis: `.planning/notes/2026-10-18-graded-spec-growth.md`; first concrete finding: `.planning/todos/pending/fix-control-flow-primitive-contradiction.md`.
 **Depends on**: Phase 04.1 (verified concept inventory), Phase 04.2 (concepts bound to the problems they solve), Phase 04.3 (the machine-readable metadata schema in which the derivation table and the form inventory are recorded, so that semantic metrics K, F, R, D, C can be computed deterministically)
 **Requirements**: TBD (to be added to `.planning/REQUIREMENTS.md` when the phase is planned)

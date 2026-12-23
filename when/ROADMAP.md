@@ -353,6 +353,43 @@ identify prior decisions.
       a successful case and a diagnostic or defined failure. Document the scope
       of soundness, completeness and principal-type claims and any deferrals.
 
+##### Complete the minimum type system review
+
+- [ ] **Phase 04.4, in progress.** Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+      and supply the candidate minimum for Phase 04.5. The review has reached
+      type formation and identity. Resume with the order of introspection,
+      AST generation and type checking.
+  - [x] Agree on the review baseline. `Type` belongs to static semantics.
+        `TypeInfo` is a first-class compile-time value.
+  - [ ] Specify which declarations introspection may inspect before
+        [macro expansion](../what/concepts/AST_MACROS.md#expansion-order).
+        Compare two transformations inside one macro with an expansion
+        that depends on a different macro's output. Specify when generated
+        names resolve and when the compiler rejects a dependency cycle.
+  - [ ] Resolve [C-004](../what/CONFLICT_REGISTRY.md#open-conflicts) against
+        [Decision 7](../.planning/notes/2026-10-18-graded-spec-growth.md#decisions).
+        Reconcile EDR-031 with EDR-086. Specify what `TypeInfo` can expose,
+        compare and carry into a declaration without introducing a dependency
+        from static semantics on staging. Test hidden fields, recursive types
+        and one-pass generation of a derived record.
+  - [ ] Review the [named equality operations](../what/concepts/EQUALITY.md#named-function-equivalents)
+        under EDR-017. Check type identity with `===` and `equal`, semantic
+        equality with `==` and `eq`, and unchanged reference identity. Use
+        a custom `Eq` example where switching the names changes the result.
+  - [ ] Settle nominal and structural identity, aliases, function signatures,
+        generic arguments, empty products and sums, and admissible recursion.
+  - [ ] Review the proposed retirement of unions and singleton types against
+        EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
+        inputs against finite constraints. Account for each of the eight
+        EDR-046 operations with a derivation, a documented loss or a deferral.
+  - [ ] Complete compatibility and inference, closed alternatives and coverage,
+        polymorphism and bounds, ownership and lifetime. Check each retained
+        guarantee with a valid use and a counterexample. Record the limits
+        of the safety claims and the cost of removing each mechanism.
+  - [ ] After author sign-off, file the applicable amendments and synchronize
+        the specifications, glossary, theses, syntax queue and conflict records.
+        Hand off the remaining scope decisions to Phase 04.5.
+
 ### Phase 5: Syntax Design
 
 **Goal:** Design syntax as the *external interface* of the semantic model —

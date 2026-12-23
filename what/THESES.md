@@ -39,6 +39,22 @@ destination (GLOSSARY term, concept doc, or EDR), then marked
 
 ## Theses
 
+### Type System — which uses of a value are allowed
+
+**Status:** VERIFIED
+**Source:** [Type System](TYPE_SYSTEM.md#accepted-rules),
+[Ownership](SEMANTIC_MODEL.md#ownership),
+[EDR-107](../how/decision_records/process/EDR-107-type-system-reference.md)
+
+**Thesis:** Orthon's type system lets programmers check before execution
+whether an operation is allowed on a value at a given point in the program.
+
+> The rules describe how types are formed, which values an operation accepts
+> and what access the caller still has. For example, a function may accept
+> a file handle. Once the caller transfers ownership, the compiler rejects
+> a second call through the original binding. A valid call can still fail
+> at runtime if the device cannot supply the requested data.
+
 ### T (non-optional) — contract of guarantee
 
 **Status:** VERIFIED

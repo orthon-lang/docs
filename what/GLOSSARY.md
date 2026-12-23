@@ -2129,6 +2129,14 @@ nothing = ()                  # same as tuple()
 - **Source:** `../what/concepts/UNPACKING.md` § The 1-Tuple and the Empty Tuple ([EDR-096](../how/decision_records/architecture/EDR-096-redesigned-unpacking-syntax.md))
 - **See also:** [Unpacking (Destructuring)](#unpacking-destructuring), [Label](#label), [Rest Pattern](#rest-pattern), [Product Type](#product-type)
 
+### Type
+
+The semantic contract governing which values belong to a type and which
+operations are available on them.
+
+- **Source:** [Type system review](TYPE_SYSTEM.md#proposed-minimum-for-v01)
+- **See also:** [Representation](#representation), [Schema](#schema), [TypeInfo](#typeinfo)
+
 ### Type Inference
 
 The compiler's ability to determine the type of an expression from its
@@ -2215,6 +2223,25 @@ and allows local inference from expressions and their context.
 
 - **Source:** [Orthon Type System](TYPE_SYSTEM.md)
 - **See also:** [Type Inference](#type-inference), [Type Soundness](#type-soundness), [Variance](#variance)
+
+### TypeDef
+
+A typed AST node representing a type declaration. The compiler checks
+declarations produced by macros after expansion.
+
+- **Source:** [Macro Declaration](concepts/AST_MACROS.md#macro-declaration)
+- **See also:** [TypeInfo](#typeinfo), [Macro](#macro)
+
+### TypeInfo
+
+The compile-time description of a [Type](#type) available through
+`@typeInfo(T)`. Under the [review baseline](TYPE_SYSTEM.md#proposed-minimum-for-v01),
+TypeInfo is an immutable value that compile-time functions can receive
+and return. Its opaque designation identifies the original type without
+making the type itself a first-class value.
+
+- **Source:** [Comptime Reflection](concepts/COMPILE_TIME_EXECUTION.md#comptime-reflection)
+- **See also:** [TypeDef](#typedef), [Schema](#schema)
 
 ---
 
