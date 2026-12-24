@@ -135,20 +135,27 @@ primitive without such a decomposition needs a deterministic cost rule
 defined by its semantics. Data layout, optimization and cache hits must
 preserve the logical cost.
 
-**Agreed budget scope for review.** Each independent evaluation required
-by the language is a [root evaluation](GLOSSARY.md#root-evaluation)
-with its own finite budget. Examples
-include a macro invocation, an independent compile-time block and a
-required constant initializer. All work nested within a root shares its
-budget, including recursive calls, nested blocks and AST generation.
-Evaluated code cannot create, replenish or increase a budget.
+**Agreed budget scope for review.** Three invariants govern each
+[root evaluation](GLOSSARY.md#root-evaluation).
 
-If two initializers use the same independently declared constant, its
-initializer has its own budget. Reading the value does not repeat the
-initializer's charges. Diagnose cyclic dependencies separately. The
-rules that introduce roots must also preclude an infinite chain of fresh
-budgets. Optional constant folding consumes none of a root's budget.
-Aggregate build resource limits belong to tooling.
+1. **Finite roots.** The source program determines a finite set of
+   independent required evaluations before any compile-time code runs.
+   Examples include a source macro invocation, an independent compile-time
+   block and a required source constant initializer. Each root receives
+   its budget once. Evaluated code cannot add roots or replenish budgets.
+2. **Inherited budget.** All derived evaluation shares the originating
+   root's budget. This includes recursive calls, nested blocks, AST
+   generation and evaluation of generated initializers, even in a later
+   phase. Specializing a generic declaration grants no fresh budget.
+3. **Acyclic dependencies.** Reject cycles among roots that require
+   one another's results. If two initializers read the same independent
+   source constant, its own root pays for initialization once. Reading
+   the value does not repeat that charge. Mutual recursion within a
+   root remains subject to its budget.
+
+Optional constant folding consumes none of a root's budget. Aggregate
+build resource limits belong to tooling. Termination of static type
+resolution and specialization requires a separate argument.
 
 **Agreed budget limit for review.** Each version of the language
 specification sets one fixed logical step limit for all root evaluations.
@@ -156,6 +163,20 @@ Source code, build options and implementation strategies cannot change
 or disable it. Review changes to the limit and primitive costs together
 for compatibility. The numeric limit remains open until the cost rules
 are calibrated against representative workloads.
+
+**Agreed exhaustion diagnostic for review.** A required evaluation fails
+with a distinct, uncatchable compile-time error before the first logical
+charge that exceeds the remaining budget. Spending exactly the budget
+is valid if no further positive charge is needed. Discard partial results,
+including generated AST fragments. Skipping optional constant folding
+does not produce this error.
+
+Use the [structured diagnostic format](concepts/COMPILER_AS_STATIC_ANALYZER.md#llm-friendly-diagnostics)
+with a stable code, error severity, message, source location of the
+unaffordable operation and a repair hint. Also identify the root and its
+source location, the step limit, the steps already consumed and the
+category of the attempted charge. Evaluation traces, cost breakdowns
+and reports of expensive operations are optional.
 
 A fallible lookup has three ordinary outcomes. This type sketch uses
 pseudocode and assumes an independently owned record.

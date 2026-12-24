@@ -272,7 +272,7 @@ Plans:
   6. An amendment procedure for a primitive gap found after the audit is written down.
 
 **Subtask for criteria 1–2** — [Complete the minimum type system review](../when/ROADMAP.md#complete-the-minimum-type-system-review).
-Resume with diagnostics for compile-time evaluation budget exhaustion.
+Resume with termination of static specialization and type resolution.
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 04.4 to break down)

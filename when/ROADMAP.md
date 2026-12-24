@@ -358,8 +358,8 @@ identify prior decisions.
 - [ ] **Subtask of [Phase 04.4 — Primitive Closure Audit](../.planning/ROADMAP.md#phase-044-primitive-closure-audit-inserted), criteria 1–2.**
       Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
       and supply the candidate minimum for Phase 04.5. The review has reached
-      type formation and identity. Resume with diagnostics for required
-      compile-time evaluations that exhaust their budget.
+      type formation and identity. Resume with termination of static
+      specialization and type resolution.
   - [x] Agree on the review baseline. `Type` belongs to static semantics.
         `TypeInfo` is a first-class compile-time value.
   - [x] Agree on the order of introspection, AST generation and checking.
@@ -375,7 +375,17 @@ identify prior decisions.
         Nested work shares it. Optional folding cannot consume it.
   - [x] Use one fixed limit per specification version for all roots.
         Source code, build options and strategies cannot override it.
-  - [ ] Define the diagnostic for budget exhaustion.
+  - [x] Agree on the mandatory exhaustion diagnostic. Traces and
+        profiling remain optional.
+  - [x] Limit roots to a finite set determined by the source program.
+        Derived evaluation inherits its budget. Dependencies between
+        roots must be acyclic.
+  - [ ] Establish termination of static specialization and type
+        resolution separately from the evaluation budget. Check repeated
+        requests and chains of distinct requests with growing arguments.
+  - [ ] Test exact exhaustion, a charge larger than the remaining
+        budget and failure during AST generation. Check the diagnostic
+        identifies both the root and the operation that could not run.
   - [ ] Specify cost rules for the remaining variable-cost primitives.
         Check that optimizations preserve budget outcomes.
   - [ ] Calibrate the limit against representative workloads before
@@ -385,8 +395,9 @@ identify prior decisions.
         charges. Include implicit calls,
         a lazy filter that rejects every input from an infinite source,
         and loops with an early `continue`.
-  - [ ] Verify that fresh roots cannot form an infinite chain. Check
-        shared constants, dependency cycles and successive specializations.
+  - [ ] Test shared constants, dependency cycles and successive
+        specializations. Verify that generated initializers keep the
+        originating macro's budget across phases.
   - [ ] Check required evaluation with optional folding enabled and disabled.
         Test a finite field projection, an infinite loop, mutually recursive
         helpers and excessive AST output. Verify that caching and expansion
