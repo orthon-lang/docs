@@ -172,6 +172,15 @@ One of the equivalent syntactic ways to express a language construct. All canoni
 - **Source:** `../how/DESIGN_PRINCIPLES.md` § Documentation Principle
 - **See also:** [Operator Equivalence](#operator-equivalence)
 
+### Checked Application
+
+An open hypothesis for a call that explicitly tests a declared input
+condition and returns a typed `Result`. Rejection occurs before the body
+runs. The same declaration could support ordinary calls with static evidence.
+
+- **Source:** [Checked Application research](../how/concepts/research/essential/CHECKED_APPLICATION.md)
+- **See also:** [call](#call), [Result Type](#result-type)
+
 ### Collection Literal
 
 A compact, readable syntax for constructing collections (lists, maps, sets)

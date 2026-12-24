@@ -419,6 +419,10 @@ identify prior decisions.
         a custom `Eq` example where switching the names changes the result.
   - [ ] Settle nominal and structural identity, aliases, function signatures,
         generic arguments, empty products and sums, and admissible recursion.
+  - [ ] Review [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md)
+        as a type system hypothesis. Compare a shared call rule with separate
+        library functions. Test trait conformance, function values and stable
+        result types across proof contexts and optimization levels.
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight
