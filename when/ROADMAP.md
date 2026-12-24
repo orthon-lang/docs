@@ -358,15 +358,44 @@ identify prior decisions.
 - [ ] **Subtask of [Phase 04.4 — Primitive Closure Audit](../.planning/ROADMAP.md#phase-044-primitive-closure-audit-inserted), criteria 1–2.**
       Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
       and supply the candidate minimum for Phase 04.5. The review has reached
-      type formation and identity. Resume with the order of introspection,
-      AST generation and type checking.
+      type formation and identity. Resume with diagnostics for required
+      compile-time evaluations that exhaust their budget.
   - [x] Agree on the review baseline. `Type` belongs to static semantics.
         `TypeInfo` is a first-class compile-time value.
-  - [ ] Specify which declarations introspection may inspect before
+  - [x] Agree on the order of introspection, AST generation and checking.
+        Macros cannot depend on one another's expansion results.
+  - [x] Agree on the [termination guarantee](../what/DIALECTICAL_TRADEOFFS.md#10-metaprogramming).
+        A finite deterministic budget bounds compile-time evaluation.
+  - [x] Use logical steps with selective charging.
+  - [x] Agree on Iteration, Invocation and Built-in Work. Every infinite
+        evaluation path must incur unbounded total cost.
+  - [x] Agree on semantic costs for Built-in Work. Derived operations
+        inherit the cost of their canonical decomposition.
+  - [x] Give each independent required root evaluation its own budget.
+        Nested work shares it. Optional folding cannot consume it.
+  - [x] Use one fixed limit per specification version for all roots.
+        Source code, build options and strategies cannot override it.
+  - [ ] Define the diagnostic for budget exhaustion.
+  - [ ] Specify cost rules for the remaining variable-cost primitives.
+        Check that optimizations preserve budget outcomes.
+  - [ ] Calibrate the limit against representative workloads before
+        selecting a number. Include TypeInfo queries, nested schemas,
+        AST generation and constant tables. Test both sides of the limit.
+  - [ ] Verify that execution cannot continue indefinitely between
+        charges. Include implicit calls,
+        a lazy filter that rejects every input from an infinite source,
+        and loops with an early `continue`.
+  - [ ] Verify that fresh roots cannot form an infinite chain. Check
+        shared constants, dependency cycles and successive specializations.
+  - [ ] Check required evaluation with optional folding enabled and disabled.
+        Test a finite field projection, an infinite loop, mutually recursive
+        helpers and excessive AST output. Verify that caching and expansion
+        order cannot change the outcome.
+  - [ ] Test the boundary of introspection before
         [macro expansion](../what/concepts/AST_MACROS.md#expansion-order).
-        Compare two transformations inside one macro with an expansion
-        that depends on a different macro's output. Specify when generated
-        names resolve and when the compiler rejects a dependency cycle.
+        Compare two transformations inside one macro with a request for a
+        different macro's output. Check name resolution for ordinary source
+        code using generated declarations and diagnostics for cyclic requests.
   - [ ] Resolve [C-004](../what/CONFLICT_REGISTRY.md#open-conflicts) against
         [Decision 7](../.planning/notes/2026-10-18-graded-spec-growth.md#decisions).
         Reconcile EDR-031 with EDR-086. Specify what `TypeInfo` can expose,

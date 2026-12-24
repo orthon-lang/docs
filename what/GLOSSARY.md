@@ -1803,6 +1803,15 @@ information, while `Option` represents mere absence.
 - **Source:** `../what/concepts/ERROR_HANDLING.md`
 - **See also:** [Error Propagation](#error-propagation), [Option Type](#option-type)
 
+### Root Evaluation
+
+In the proposed type system, an independent computation whose result
+the language requires at compile time. Each root receives a separate
+budget of logical steps. Nested work shares that budget.
+
+- **Source:** [Type system review](TYPE_SYSTEM.md#proposed-minimum-for-v01)
+- **See also:** [Comptime](#comptime)
+
 ---
 
 ## S

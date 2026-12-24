@@ -95,6 +95,68 @@ within [visibility rules](SEMANTIC_MODEL.md#visibility). The contract model
 governs when invariants must hold. A component retains the constraints of
 its declared type. TypeInfo carries no separate list of constraints.
 
+**Agreed phase order for review.** After parsing, collect source declarations.
+Resolve names and validate the declarations needed for introspection before
+running compile-time code. Each macro may inspect only visible facts that
+are available independently of the current expansion. Reject a request
+that requires another macro's output, even if that macro ran earlier.
+Multiple transformations of metadata inside one macro are permitted.
+
+Generate and insert AST nodes in [one expansion pass](concepts/AST_MACROS.md#expansion-order).
+Then resolve names in the expanded program, including references to generated
+declarations, and check the whole program before IR construction. A source
+function may thus use a generated record even though a second macro cannot
+inspect that record during expansion.
+
+**Agreed termination guarantee for review.** A finite, deterministic work
+budget bounds [compile-time evaluation](concepts/COMPILE_TIME_EXECUTION.md).
+The evaluator must return a result or stop with a diagnostic. Exhaustion
+alone establishes neither divergence nor a type error. Ordinary loops and
+recursive calls remain available within the budget. Count logical steps
+at three kinds of events.
+
+| Event | When to charge |
+|---|---|
+| Iteration | Charge one step at the start of each iteration, before the body can skip to the next iteration. |
+| Invocation | Charge one step on each entry into or resumption of user code, including implicit calls. |
+| Built-in Work | Charge for variable work performed by built-in operations, including work that yields no output. |
+
+**Coverage criterion.** Every infinite evaluation path must incur
+unbounded total cost. In particular, a lazy filter that rejects every
+element of an infinite input must consume steps even though it never
+produces a value.
+
+**Agreed cost model for review.** A derived operation inherits the cost
+of its canonical decomposition. Charge each logical event once. For
+example, a built-in implementation of a loop over elements with a user
+callback preserves the iteration and invocation charges and the cost of
+the callback body. The wrapper adds no surcharge. Each variable-cost
+primitive without such a decomposition needs a deterministic cost rule
+defined by its semantics. Data layout, optimization and cache hits must
+preserve the logical cost.
+
+**Agreed budget scope for review.** Each independent evaluation required
+by the language is a [root evaluation](GLOSSARY.md#root-evaluation)
+with its own finite budget. Examples
+include a macro invocation, an independent compile-time block and a
+required constant initializer. All work nested within a root shares its
+budget, including recursive calls, nested blocks and AST generation.
+Evaluated code cannot create, replenish or increase a budget.
+
+If two initializers use the same independently declared constant, its
+initializer has its own budget. Reading the value does not repeat the
+initializer's charges. Diagnose cyclic dependencies separately. The
+rules that introduce roots must also preclude an infinite chain of fresh
+budgets. Optional constant folding consumes none of a root's budget.
+Aggregate build resource limits belong to tooling.
+
+**Agreed budget limit for review.** Each version of the language
+specification sets one fixed logical step limit for all root evaluations.
+Source code, build options and implementation strategies cannot change
+or disable it. Review changes to the limit and primitive costs together
+for compatibility. The numeric limit remains open until the cost rules
+are calibrated against representative workloads.
+
 A fallible lookup has three ordinary outcomes. This type sketch uses
 pseudocode and assumes an independently owned record.
 
