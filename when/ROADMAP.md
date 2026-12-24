@@ -358,8 +358,8 @@ identify prior decisions.
 - [ ] **Subtask of [Phase 04.4 — Primitive Closure Audit](../.planning/ROADMAP.md#phase-044-primitive-closure-audit-inserted), criteria 1–2.**
       Complete the [five-part review](../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
       and supply the candidate minimum for Phase 04.5. The review has reached
-      type formation and identity. Resume with termination of static
-      specialization and type resolution.
+      type formation and identity. Resume with the admissibility of
+      [recursive type definitions](../what/concepts/ALGEBRAIC_DATA_TYPES.md#v01-review-three-questions-about-recursion).
   - [x] Agree on the review baseline. `Type` belongs to static semantics.
         `TypeInfo` is a first-class compile-time value.
   - [x] Agree on the order of introspection, AST generation and checking.
@@ -380,8 +380,14 @@ identify prior decisions.
   - [x] Limit roots to a finite set determined by the source program.
         Derived evaluation inherits its budget. Dependencies between
         roots must be acyclic.
-  - [ ] Establish termination of static specialization and type
-        resolution separately from the evaluation budget. Check repeated
+  - [x] Require decidable static checking without a separate semantic
+        budget. Require finite-state progress or a decreasing structural
+        measure. Keep rules lacking a termination argument outside the core.
+  - [ ] Test direct and mutual recursion, transparent aliases and growing
+        type arguments. Separate admissible definitions, finite value
+        representation and termination of a traversal.
+  - [ ] Justify termination of specialization, inference, trait resolution
+        and associated type normalization together. Include repeated
         requests and chains of distinct requests with growing arguments.
   - [ ] Test exact exhaustion, a charge larger than the remaining
         budget and failure during AST generation. Check the diagnostic

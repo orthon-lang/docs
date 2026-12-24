@@ -272,7 +272,7 @@ Plans:
   6. An amendment procedure for a primitive gap found after the audit is written down.
 
 **Subtask for criteria 1–2** — [Complete the minimum type system review](../when/ROADMAP.md#complete-the-minimum-type-system-review).
-Resume with termination of static specialization and type resolution.
+Resume with admissibility of recursive type definitions.
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 04.4 to break down)

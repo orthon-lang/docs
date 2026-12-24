@@ -178,6 +178,25 @@ source location, the step limit, the steps already consumed and the
 category of the attempted charge. Evaluation traces, cost breakdowns
 and reports of expensive operations are optional.
 
+**Agreed static termination criteria for review.** Apply four criteria
+to the [checker obligations](../how/architecture/TYPE_CHECKER.md#checker-obligations).
+
+1. Static checking must be decidable. For every finite input, the rules
+   must support a terminating procedure that accepts or reports a diagnostic.
+2. Static specialization, inference and type resolution have no separate
+   semantic step budget.
+3. Recursive resolution must make progress through a finite set of states
+   without repeatedly expanding the same work, or strictly decrease a
+   well-founded structural measure on each recursive cycle. Check mutually
+   dependent rules together. Each local step must finish and produce only
+   finitely many immediate obligations.
+4. Keep a rule outside the mandatory core until its termination argument
+   is established. Detecting a repeated request alone cannot rule out
+   an infinite sequence of distinct requests with growing type arguments.
+
+These criteria leave the specific restrictions on recursive definitions,
+generic specialization, trait resolution and associated types open.
+
 A fallible lookup has three ordinary outcomes. This type sketch uses
 pseudocode and assumes an independently owned record.
 
