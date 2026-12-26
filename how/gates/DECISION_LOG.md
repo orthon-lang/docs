@@ -6603,7 +6603,7 @@ branch supplies the destination without a project-specific Git service.
 
 **Proposal:** [Explicit receiver and parameter access modes](../concepts/research/essential/EXCLUSIVE_DECLARATIONS.md#method-kinds-review)
 
-**Verdict:** Pause A1 at Q4 for a Tier 1 semantic amendment. The remaining
+**Initial verdict (A1, since withdrawn).** Pause A1 at Q4 for a Tier 1 semantic amendment. The remaining
 rows assess independent design choices and the impact of a possible
 amendment. They confer no approval on the blocked rule.
 
@@ -6625,3 +6625,19 @@ and [EDR-108](../decision_records/process/EDR-108-type-compatibility-review.md),
 review the amendment separately, repeat Q4 after acceptance and verify the
 [paired cases](../concepts/research/essential/EXCLUSIVE_DECLARATIONS.md#amendment-boundary-and-checks)
 at Stage 7. The existing records remain effective.
+
+### Method Kinds Q4 recheck
+
+**2026-12-26.** The author chose [M1 C](../concepts/research/essential/EXCLUSIVE_DECLARATIONS.md#review-decisions)
+in place of A1. A named owner must visibly give up ownership at the call,
+including when it is the receiver. Both kinds of borrow use the visible
+signature. Fresh owned temporaries retain the existing exemption.
+
+**Q4 outcome.** C preserves [Invariant 6](../../what/SEMANTIC_MODEL.md#semantic-invariants).
+The separate amendment to transfer visibility is unnecessary. For Q5 and
+Q7 the remaining semantic changes concern receiver modes and compatibility.
+For Q9 an unmarked final use of a named owner fails after a parameter
+changes from borrow to take. Q10 can proceed with C. No other exclusion
+changes. The [receiver notation](../concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md#precedence)
+is open. The changes to EDR-013's mutation rule and EDR-016's declaration
+tags still require validation and human sign-off.

@@ -89,16 +89,29 @@ remains open.
 
 ### Precedence
 
-`$` binds tighter than `.` (field/method access):
+**Open receiver question.** [Method Kinds M1 C](EXCLUSIVE_DECLARATIONS.md#review-decisions)
+requires a visible transfer when a named owner supplies `$self`. Compare
+the following alternatives for `fn freeze($self) -> Bytes`. Each row must
+transfer the same value as `freeze($buffer)` would in function notation.
 
-```
-$a.b        // interpreted as $(a.b) — take ownership of the result of a.b
-            // NOT ($a).b — do not take ownership of a and then access .b
-```
+| Candidate | Receiver | Field as receiver, if moving the field is legal | Cost |
+|---|---|---|---|
+| Tight prefix | `$buffer.freeze()` | `$(packet.buffer).freeze()` | A prefix binds more tightly than the dot. `$packet.buffer` would mark the whole packet. |
+| Grouped prefix with tighter member access | `($buffer).freeze()` | `($packet.buffer).freeze()` | Explicit grouping preserves the operand boundary at the cost of parentheses. |
+| Postfix | `buffer$.freeze()` | `packet.buffer$.freeze()` | The boundary is visible immediately before the call. Compare the different position in `freeze($buffer)`. |
+| Mark the method | `buffer.$freeze()` | `packet.buffer.$freeze()` | The marker can look like part of the method name. |
 
-Rationale: `$` is applied to the *value being moved*, which is the result of
-the entire expression to its right. `($a).b` would move `a` and then access
-a field on the moved-from value — a use-after-move error in nearly all cases.
+If member access and invocation bind more tightly than a prefix, then
+`$buffer.freeze()` groups as `$(buffer.freeze())`. That parse leaves the
+receiver unmarked. Conversely, a tight prefix groups as `($buffer).freeze()`.
+In that reading the call operates on the transferred value. A later use
+of the original binding is invalid. A parser must determine the operand
+before checking a signature.
+
+Test `Buffer.create().freeze()` (fresh receiver), `buffer.sorted().freeze()`
+(fresh owned result with the original still usable), and a marked transfer
+followed by another call on the result. A borrowed view never qualifies as
+an owned temporary. These tests do not settle partial moves.
 
 ### Fresh-Value Exemption
 
@@ -226,8 +239,8 @@ let d3 = delegate($items)         // $ required — items is a named binding
   for ownership transfer.
 - **No direct English mnemonic** — the meaning must be memorized rather than
   inferred from the word.
-- **Precedence must be learned** — `$a.b` = `$(a.b)` is not obvious to a
-  reader unfamiliar with the rule.
+- **Precedence must be learned** — the choice between `$(a.b)` and
+  `($a).b` determines which value moves.
 - **Requires the fresh-value exemption rule** — otherwise `delegate(List())`
   would need `$`, defeating the conciseness goal.
 
@@ -237,7 +250,8 @@ let d3 = delegate($items)         // $ required — items is a named binding
 
 - **`move` keyword** — the baseline alternative from which this hypothesis
   departs. May remain as a secondary/documentation form.
-- **Postfix `a$`** — less convenient for parsing and reading; not recommended.
+- **Postfix `a$`** — reopened for [receiver access](#precedence). Compare
+  operand boundaries in a chain with consistency across free and method calls.
 - **`@ownership` metaproperty** — a separate, competing hypothesis (see
   [`OWNERSHIP_METAPROPERTY.md`](OWNERSHIP_METAPROPERTY.md)). More verbose but
   more self-documenting. Uses the `@` operator as a universal metaproperty
@@ -271,3 +285,4 @@ let d3 = delegate($items)         // $ required — items is a named binding
 |------|----------|
 | 2026-07-26 | Hypothesis created. `$` proposed as candidate syntax for the ownership transfer concept. `move` remains the concept name; `$` is one possible concrete syntax. `DELEGATE.md`, `OWNERSHIP.md`, and other files continue to use `move` as the concept term. |
 | 2026-11-29 | The author selected `$source` as the working transfer form for further review and flagged the conflict with dollar-prefixed interpolation. |
+| 2026-12-26 | M1 C retains explicit moves at calls. Receiver spelling remains open. The earlier tight-prefix claim contradicted its `$(a.b)` example. Both parses are now distinguished. |
