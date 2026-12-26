@@ -428,10 +428,12 @@ identify prior decisions.
   - [x] Agree on the [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md)
         review baseline. One declaration with success type R and one
         implementation support ordinary and checked application.
-  - [ ] Resume the separate [call review](../how/concepts/research/essential/CHECKED_APPLICATION.md#review-scope-and-progress)
-        at question 3. Compare the inferred types of a literal and a guarded
-        call without an expected type. Recheck direct matching, propagation
-        and operator equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
+  - [x] Agree on [default call inference](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review).
+        An immediate call with recoverable admission and no expected type
+        yields `Result<R, E>` even under a guard. An expected R requires proof.
+  - [ ] Resume the separate call review at [question 4](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence).
+        Settle mandatory evidence and invalidation. Recheck operator
+        equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight

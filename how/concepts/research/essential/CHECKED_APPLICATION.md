@@ -12,8 +12,9 @@ and a typed rejection. Ordinary application requires static evidence and
 returns R. Checked application returns `Result<R, E>`. The declaration
 keeps `-> R` and specifies the recoverable condition and rejection
 separately. Neither a second trait member nor a public wrapper is required.
-Selection of the rule and the [call spelling](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
-remain open.
+Without an expected type, an immediate call defaults to checked application.
+Static evidence alone never changes its type. The [call spelling](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
+remains under review.
 
 Consider division with a nonzero divisor. A caller inside a guarded branch
 already has evidence. A caller processing external input needs a value
@@ -43,15 +44,15 @@ Leave general proof search, library redesign and final grammar to the
 |---|---|---|
 | 1 | Agreed for review | How many declarations and bodies? One of each, with ordinary and checked application rules. |
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
-| 3 | Current | [Which rule applies without an expected type?](#one-call-form-under-review) Compare a literal, a guarded variable, an unknown divisor and zero. Test explicit expected types, direct matching and propagation. |
-| 4 | Pending | Which evidence is mandatory and decidable? Test an unchanged guard and a write that invalidates it. Check ambiguity, overloads and generic arguments. |
+| 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
+| 4 | Current | [Which evidence is mandatory and decidable?](#minimum-static-evidence) Test an unchanged guard and a write that invalidates it. Check ambiguity, overloads and generic arguments. |
 | 5 | Pending | What executes on each path? Test single evaluation, multiple failing predicates, error payloads, body failures, effects, moves and borrowed results. |
 | 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
 **Exit criteria for this research review**
 
-- [ ] Specify a result type or diagnostic for every selection case in
+- [x] Specify a result type or diagnostic for every selection case in
       question 3, including what changes when a guard is added or removed.
       Optimization must leave each outcome unchanged.
 - [ ] Demonstrate an admitted call, a required static rejection and a
@@ -133,10 +134,12 @@ Contextual invocation and the point at which it checks inputs remain open.
 
 ### One call form under review
 
-**Resume here.** Given the same declaration, should proof alone change
-the inferred type of an unannotated call? Compare both candidates with
-explicit selection. Each candidate assigns one static type to a call.
-Neither requires a union in the signature.
+**Agreed for review — B.** The expected type selects the application rule.
+Evidence determines whether ordinary application is admissible. Without
+an expected type, checked application preserves the same result type
+when a guard is added or removed. The cost is that an unannotated proven
+quotient stays wrapped. An argument or return position can supply R
+without a local annotation. Each call has one static type.
 
 | Immediate call in pseudocode | A. Infer ordinary application when proven | B. Default to checked application |
 |---|---|---|
@@ -148,12 +151,10 @@ Neither requires a union in the signature.
 | `let x: Int = divide(a, b)` | Proof required | Proof required |
 | `let x: Result<Int, DivisionByZero> = divide(12, 3)` | `Ok(4)` | `Ok(4)` |
 
-**Counterexample to test.** Assume the match operand has no expected
-type. Moving this match under the guard supplies evidence. Under A the
-operand becomes `Int`, so the result patterns no longer apply. Under B
-the match remains valid, but the unannotated quotient stays wrapped.
-Repeat with postfix propagation in a compatible caller. Decide whether a
-caller must be able to request checked application explicitly in both cases.
+**Reason for rejecting A.** Moving a direct match into a guarded branch
+would turn its operand into `Int`, invalidating the result patterns.
+Likewise, postfix propagation would lose its result operand. Under B
+both remain valid. A known rejection still has type `Result<R, E>`.
 
 The following pseudocode illustrates B.
 
@@ -165,6 +166,8 @@ let rejected = divide(12, 0)           // Error(DivisionByZero)
 
 if b != 0 {
     let n: Int = divide(a, b)          // stable branch fact
+    let guarded = divide(a, b)         // Result<Int, DivisionByZero>
+    let value = divide(a, b)?          // Int in a compatible caller
     match divide(a, b) {
         case Ok(value) => print(value)
         case Error(DivisionByZero) => print("Invalid divisor")
@@ -179,9 +182,8 @@ if b != 0 {
    Type the operand before inspecting the arms. Preserve its type when
    moving the match into or out of the guarded branch.
 2. If the context independently requires exactly R, select ordinary
-   application and require a static proof. Start with constants and
-   stable branch facts. Reject missing proof without retrying another
-   overload. This rule applies only to the immediate application. It
+   application and require a static proof. Reject missing proof without
+   retrying another overload. This rule applies only to the immediate application. It
    cannot unwrap a stored `Result` or suppress failures of the body.
 3. With an expected `Result<R, E>`, keep checked application even when
    the compiler proves success. Postfix `?` propagates an existing
@@ -190,12 +192,64 @@ if b != 0 {
 
 Both candidates treat unannotated division by a known zero as a checked
 failure. The integer hypothesis rejects a known zero in ordinary `/`.
-Reconcile the named and operator forms before extending either candidate.
+Reconcile the named and operator forms in question 7 before extending
+the call rule to operators.
 
 Test [local inference](../../../../what/concepts/TYPE_INFERENCE.md#inference-boundaries)
 with unknown generic arguments and overloads. An unresolved choice
 requires clarification. Also test an operation whose R is itself a
 result, where the caller must be able to distinguish the two failures.
+
+### Minimum static evidence
+
+**Question 4 — proposal for v0.1.** For an immediate call expecting R,
+substitute the bound arguments into the declared condition. Require a
+local proof from the following sources. An operation without a recoverable
+condition keeps its existing call rules.
+
+| Source | Proposed minimum | Example |
+|---|---|---|
+| Known values | Literals and mandatory constant results, including unchanged local bindings to those values. Optional folding supplies no evidence. | `3 != 0` holds and `0 != 0` fails. |
+| Enforced guarantees | Visible type bounds and conditions established on every entry to the current body, through proof or a mandatory successful check. | A bounded unsigned integer is nonnegative but may be zero. Inside `divide`, admission establishes `b != 0`. |
+| Local control flow | Stable facts from a branch, the continuing path after an early exit, short-circuit conjunctions, matched variants and bounded loop indices. | After `if b == 0 { return 0 }`, the continuing path establishes `b != 0`. |
+
+Reuse an identical tested predicate only for the same deterministic,
+side-effect-free operation on unchanged inputs and observed state.
+For example, a guard `isValid(x)` proves that exact condition. Deriving
+`x != 0` from the implementation of `isValid` is outside this proposal.
+For built-in integers, combine conjunctions, direct comparisons and
+interval containment. Either `b > 0` or `b < 0` implies `b != 0`.
+Keep explicit disequalities even when a single interval cannot express
+them. A loop over `1..len(xs)` supplies bounds for that collection only.
+See the [integer evidence model](INTEGER_SEMANTICS.md#boundary-checking-and-inferred-widths)
+and [index stability cases](INTEGER_SEMANTICS.md#indexing-compatibility).
+
+Apply the [smart cast stability rule](../../../../what/concepts/SMART_CAST.md#principles).
+Retain only facts valid on every incoming path. Drop a fact if reassignment,
+an alias or an intervening call could invalidate it, including during
+argument evaluation. Recheck a length bound after possible shrinkage.
+An assertion that a build may omit cannot supply a mandatory guarantee.
+
+The following pseudocode contrasts three ordinary calls with the checked
+default. Assume `b` can be reassigned and `readInt()` returns an unknown integer.
+
+```text
+let known: Int = divide(a, 3)           // proven
+if b > 0 {
+    let guarded: Int = divide(a, b)     // proven
+    b = readInt()
+    let stale: Int = divide(a, b)       // reject, evidence expired
+    let checked = divide(a, b)          // Result<Int, DivisionByZero>
+}
+```
+
+Use a finite set of facts from the signature and local expressions.
+Do not unfold arbitrary function bodies, synthesize loop invariants or
+search for algebraic identities. An optional solver cannot admit extra
+programs. For an ordinary call, distinguish a refuted condition from
+insufficient evidence in the diagnostic. Neither permits a silent fallback
+to a different overload or result type. Resolve generic arguments and
+ambiguities by the existing local inference rules before proving admission.
 
 ### Boundaries with accepted rules
 
@@ -248,9 +302,8 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at question 3 in the [review queue](#review-scope-and-progress).
-Two issues block a recommendation to adopt the rule. Selection must work
-for both an unannotated quotient and a direct match. The review must also
+Resume at [question 4](#minimum-static-evidence) in the
+[review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
 If a change to an accepted rule is required, pause that variant for amendment.

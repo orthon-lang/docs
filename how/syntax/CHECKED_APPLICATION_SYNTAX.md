@@ -8,14 +8,15 @@
 How should a caller request [checked application](../concepts/research/essential/CHECKED_APPLICATION.md)
 without suggesting that the operation declares a second method?
 The author ruled out the compound operator `?(`. If a marker is
-necessary it must be one symbol. First test whether the
-[two application rules can share a spelling](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review).
+necessary it must be one symbol. The [call review](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review)
+now assumes a checked result without an expected type. Test that rule
+against named and operator forms before settling the grammar.
 
 ## Candidates
 
 | Form | Reading | Issue |
 |---|---|---|
-| `divide(a, b)` | Use the same spelling for both rules. | Requires a predictable rule for calls without an expected type. |
+| `divide(a, b)` | Use the same spelling for both rules. | The review defaults to a checked result. Verify operator equivalence. |
 | `divide?(a, b)` | Check admission and produce a result using a single `?`. | Conflicts with propagating an existing failure. Postfix propagation followed by a call can have the same token sequence. |
 | `divide!(a, b)` | Demand a check. | Forced unwrap suggests a terminal failure. The registry already blocks another use of `!`. |
 | `divide:(a, b)` | Choose an alternative outcome. | Competes with type annotations, including a parenthesized type. |
@@ -65,7 +66,7 @@ receiver access (`?.`) and fallback (`??`).
 |---|---|
 | 1–3 | Mark the selected application rule at the call site. A branch, ordinary call and existing result constructors express the checked path. |
 | 4 | The [syntax principles](../../what/SYNTAX.md#syntax-principles) require one meaning per symbol and whitespace-independent parsing. The compact candidate has an open conflict. |
-| 5–7 | Selection by expected type changes inference. Return that alternative to the concept review before settling syntax. |
+| 5–7 | The concept review selected a checked default for immediate calls. The grammar remains open. |
 | 8–9 | Optimization cannot select the spelling or result type. Existing propagation followed by invocation is the compatibility test. |
 | 10 | Test one spelling first. If necessary, review a single-symbol marker with a distinct responsibility. |
 

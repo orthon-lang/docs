@@ -177,8 +177,9 @@ One of the equivalent syntactic ways to express a language construct. All canoni
 In the proposed call model, an application that tests a declared
 input condition and returns a typed `Result`. Rejection occurs before the
 body runs. Ordinary application uses the same declaration and body with
-static evidence that the condition holds. Selection between the two
-rules remains open.
+static evidence that the condition holds. In this hypothesis, an immediate
+call without an expected type defaults to checked application even when
+the condition is proven.
 
 - **Source:** [Checked Application research](../how/concepts/research/essential/CHECKED_APPLICATION.md)
 - **See also:** [call](#call), [Result Type](#result-type)
