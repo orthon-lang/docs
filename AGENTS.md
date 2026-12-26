@@ -75,6 +75,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/gates/_language-design.md` | Meta | Quality gate checklist for language design decisions |
 | `how/gates/DECISION_VALIDATION.md` | How | Six independent validation gates for language design decisions |
 | `how/process/DECISION_PROCESS.md` | How | One-page decision authority — who decides what, using which criteria |
+| `how/process/FOLLOW_MAIN_TOPIC.md` | How | Review scope, question routing, dependencies and resumption (EDR-110) |
 | `how/process/DECISION_PIPELINE.md` | How | 10-question pipeline — pre-filter before detailed concept design |
 | `how/process/DIALECTICAL_METHOD.md` | How | Dialectical method — reconstruct axes, overlay Orthon, name trade-off and new contradiction |
 | `how/EXPLORING_THE_DOCS.md` | How | Using `graphify` to build a queryable knowledge graph of this repository for orientation and research |
@@ -435,7 +436,20 @@ what it preserves and costs, and ask the one question that would settle the
 choice. For completed work, report the outcome and verification. Mention an open
 point only if it affects what the author can decide or do next.
 
-### 11.2 One Question at a Time
+### 11.2 Follow Main Topic
+
+Apply [Follow Main Topic](how/process/FOLLOW_MAIN_TOPIC.md)
+([EDR-110](how/decision_records/process/EDR-110-follow-main-topic.md)).
+Prepare and show the subject, goal, scope, ordered questions and exit criteria.
+Proceed without waiting for plan approval. Only the author may initiate a
+change of subject.
+
+Classify each new question. Capture independent hypotheses autonomously,
+report where they were recorded and resume the primary queue. Resolve only
+the part of a dependency needed here. Preserve the next question and open
+blockers across switches, sessions and context compaction.
+
+### 11.3 One Question at a Time
 
 When reviewing a concept or design document with the author:
 
@@ -445,18 +459,19 @@ When reviewing a concept or design document with the author:
 3. Iterate on that single question until the outcome is **LOCKED** — a document
    clarification, a partial or full concept revision plus EDR, or an explicit
    "not a problem — skip".
-4. State the lock explicitly, then ask whether to move to the next question.
-   If no question remains, run the Decision Summary Check (step 7) before
-   closing the session.
+4. State the lock explicitly, identify the next question in the primary
+   queue and ask whether to proceed. When the queue is exhausted, check
+   the exit criteria under §11.2. Report blockers or restore missing work
+   to the queue. Proceed to step 7 only when the criteria are met.
 5. Compact the context between questions when the session grows long.
-6. Expect questions to be added mid-review ("add one more question ...").
-7. **Decision Summary Check.** When the last question of the session reaches
-   LOCK, give a concise, plain-language summary of every resolved question,
+6. Route questions introduced mid-review under §11.2 before pursuing them.
+7. **Decision Summary Check.** When the review meets its exit criteria,
+   give a concise, plain-language summary of every resolved question,
    invite the author to correct anything that does not match their intent,
    and ask whether any assumption behind the summary feels wrong — not just
    factual slips. The agent formulates this summary; the author does not need
    to formulate it first. For hypothesis and concept reviews, the separate
-   teach-back gate in §11.4 follows this check.
+   teach-back gate in §11.5 follows this check.
 
    Treat a silent or approving reply as confirmation. A correction scoped to
    one question reopens that question's LOCK. A correction that invalidates
@@ -476,7 +491,7 @@ When reviewing a concept or design document with the author:
 
 A review may span sessions; review leftover questions in a separate session.
 
-### 11.3 Uncertainty Before Solution
+### 11.4 Uncertainty Before Solution
 
 Do not jump to a solution while uncertainty is open. Widen first (stakeholder
 questions, assumptions, metrics, options), then narrow (criteria, plan), then verify
@@ -488,9 +503,9 @@ or the task's goal, point out the conflict, explain its consequences, and sugges
 a way to resolve it. Apply the same scrutiny to the agent's own earlier conclusions
 and correct mistakes. If context resolves the conflict, state the assumption and
 continue. If the choice would materially affect the outcome, ask the author to
-clarify. During a review, follow the one-question-at-a-time process in §11.2.
+clarify. During a review, follow the one-question-at-a-time process in §11.3.
 
-### 11.4 Teach-back Gate for Hypothesis and Concept Reviews
+### 11.5 Teach-back Gate for Hypothesis and Concept Reviews
 
 At the end of a hypothesis or concept review, after the Decision Summary Check,
 ask the author to explain in their own words what will be done as a result of
@@ -507,7 +522,7 @@ general approval of a decision summary does not satisfy this gate. If the agreed
 outcome changes after approval, repeat the check and obtain approval again. This
 gate does not require creating a phase context file for reviews that do not use one.
 
-### 11.5 Close the Branch: Merge and Cleanup
+### 11.6 Close the Branch: Merge and Cleanup
 
 When work on a task branch has been reviewed and the author confirms the change is
 correct, do not leave the branch open-ended. Remind the author of the two closing

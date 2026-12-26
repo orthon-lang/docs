@@ -6502,3 +6502,37 @@ from this screening.
 Carry the Q4 questions into the [language design gate](_language-design.md#type-system-compatibility)
 and [prior exclusions check](_language-design.md#prior-exclusions).
 An incompatible variant requires rejection or separate amendment review.
+
+---
+
+## Entry: Follow Main Topic (EDR-110)
+
+**Date:** 2026-12-26
+
+**Process:** [Review scope and routing](../process/FOLLOW_MAIN_TOPIC.md)
+under [EDR-110](../decision_records/process/EDR-110-follow-main-topic.md).
+
+### User value — Working Backwards
+
+**Pass.** A reviewer returning to the type system needs the next question
+about recursion even after discovering a new call rule. The roadmap retains
+that question and links to the separate call review.
+
+### Logical consistency — Socratic Method
+
+**Pass.** Could extracting a question hide a blocker? Division still needs
+a defined outcome for a zero divisor. The agent can record a general call
+mechanism separately, but the affected stage stays open until its own
+required behavior is settled.
+
+### Conceptual simplicity — Scientific Method
+
+**Pass.** Test whether the agent needs an extra tracking document.
+The existing Checked Application research file can hold the queue, exit
+criteria and related topics. A single roadmap link locates the next question.
+
+### Long-term maintainability — Einstein's Method
+
+**Pass.** The author chooses the subject. The agent keeps the return point.
+The same rule handles an interruption, a new discovery and a resumed session
+without changing the acceptance pipeline.

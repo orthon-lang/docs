@@ -111,6 +111,7 @@
 | EDR-107 | Process | [Authority of the Type System Specification](process/EDR-107-type-system-reference.md) | Accepted | 2026-12-22 | — |
 | EDR-108 | Process | [Type Compatibility in Concept Review](process/EDR-108-type-compatibility-review.md) | Accepted | 2026-12-22 | — |
 | EDR-109 | Process | [Prior Exclusions in Concept Screening](process/EDR-109-excluded-directions-review.md) | Accepted | 2026-12-22 | — |
+| EDR-110 | Process | [Follow Main Topic](process/EDR-110-follow-main-topic.md) | Accepted | 2026-12-26 | — |
 
 > **Note:** EDR-008, EDR-009, EDR-039 through EDR-046 are intentionally skipped. TDR-007 and TDR-008
 > are superseded by EDR-001, not migrated.
@@ -248,6 +249,7 @@
 | EDR-107 | [Authority of the Type System Specification](process/EDR-107-type-system-reference.md) | Accepted | 2026-12-22 |
 | EDR-108 | [Type Compatibility in Concept Review](process/EDR-108-type-compatibility-review.md) | Accepted | 2026-12-22 |
 | EDR-109 | [Prior Exclusions in Concept Screening](process/EDR-109-excluded-directions-review.md) | Accepted | 2026-12-22 |
+| EDR-110 | [Follow Main Topic](process/EDR-110-follow-main-topic.md) | Accepted | 2026-12-26 |
 
 ### Quality
 | ID | Title | Status | Date |
@@ -264,7 +266,7 @@
 
 | Status | Count |
 |--------|-------|
-| Accepted | 87 |
+| Accepted | 88 |
 | **Rejected** | **4** |
 | Proposed | 2 |
 | Deprecated | 0 |

@@ -29,6 +29,7 @@ specific failure mode each one prevents.
 | Implementation Policies | Policy | EDR-006 | What and how entangled | Cannot change implementation strategy without changing semantics |
 | Implementation Strategies | Strategy | EDR-006 | Ad-hoc strategy selection | No coherent implementation profiles for different use cases |
 | Concept Design Review (8-step) | Procedure | EDR-007, EDR-088 | Unstructured, inconsistent concept design | Variable quality across language concepts |
+| [Follow Main Topic](process/FOLLOW_MAIN_TOPIC.md) | Procedure | [EDR-110](decision_records/process/EDR-110-follow-main-topic.md) | Scope drift during agent-assisted review | Discoveries displace the original decision and its exit criteria |
 | Syntax Pipeline | Procedure | EDR-087 | Deferred syntax decisions lost or decided ad hoc | Syntax chosen without the existing gates; overloaded symbols recur |
 | [Syntax Exceptions Registry](SYNTAX_EXCEPTIONS.md) | Process control | EDR-100 | Unrecorded context-dependent syntax and forgotten collision history | Invisible design debt silently weakens the one-syntactic-element/one-responsibility rule |
 | [Type System](../what/TYPE_SYSTEM.md) | Normative specification | [EDR-107](decision_records/process/EDR-107-type-system-reference.md) | Conflicting static rules across concepts | Checker behavior can silently determine language semantics |
@@ -69,6 +70,7 @@ flowchart TD
     EDR-010 -.-> EDR-011
     EDR-107["EDR-107: Type System Authority"] --> TS["what/TYPE_SYSTEM.md"]
     EDR-107 -.-> EDR-011
+    EDR-110["EDR-110: Follow Main Topic"] -.-> EDR-011
     EDR-100 -.-> EDR-011
     TLR -.-> EDR-011
 ```
@@ -80,7 +82,8 @@ Dotted arrows: inventory reference (Process Inventory catalogues the tool).
 
 ## Coverage Map
 
-Which tools are active at each milestone:
+[Follow Main Topic](process/FOLLOW_MAIN_TOPIC.md) applies to
+agent-assisted reviews at every milestone. Other tools vary by milestone.
 
 | Milestone | Tools Active |
 |-----------|-------------|
