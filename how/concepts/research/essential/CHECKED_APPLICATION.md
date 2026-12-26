@@ -46,8 +46,8 @@ Leave general proof search, library redesign and final grammar to the
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
-| 5 | Current | [Evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection) and [borrowed results](#borrowed-results) agreed for review. Resolve [composition with body errors](#nested-results). |
-| 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
+| 5 | Agreed for review | Preserve [evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection), [borrowed results](#borrowed-results) and [nested results](#nested-results). Error composition is explicit. |
+| 6 | Current | [What contract survives abstraction?](#function-values-and-traits) Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
 **Exit criteria for this research review**
@@ -55,7 +55,7 @@ Leave general proof search, library redesign and final grammar to the
 - [x] Specify a result type or diagnostic for every selection case in
       question 3, including what changes when a guard is added or removed.
       Optimization must leave each outcome unchanged.
-- [ ] Demonstrate an admitted call, a required static rejection and a
+- [x] Demonstrate an admitted call, a required static rejection and a
       checked failure. Account for state changes, ownership and body errors.
 - [ ] Show that a caller cannot bypass a condition through a function value
       or change trait membership by supplying different values.
@@ -271,7 +271,7 @@ requires a valid backing store under either choice.
 
 ### Nested results
 
-**Question 5 — proposal for v0.1.** Apply the same rule for every R.
+**Question 5 — agreed for review.** Apply the same rule for every R.
 When the body declares `R = Result<T, F>`, ordinary application yields
 `Result<T, F>` with proof of admission. Checked application yields
 `Result<Result<T, F>, E>`. The outer tag records whether the call was
@@ -298,7 +298,9 @@ guarantee delivery. With no expected type the outer layer remains present.
 An expected `Result<Receipt, TransportError>` requires proof of admission.
 An expected `Receipt` alone cannot remove either error obligation.
 
-**Explicit composition.** At an API boundary a caller may expose a single
+**Explicit composition.** Standard library operations may combine the
+errors explicitly. No implicit flattening occurs, even when E and F
+coincide. At an API boundary a caller may expose a single
 [named sum](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) for the
 two errors. The following pseudocode consumes the stored result once.
 
@@ -325,6 +327,84 @@ One [propagation](../../../../what/concepts/ERROR_HANDLING.md#named-function-equ
 step on a stored checked outcome returns the inner result on admission
 and propagates only the outer error to a compatible caller. It never
 unwraps both layers. No new operator or implicit error conversion is proposed.
+
+### Function values and traits
+
+**Question 6 — proposal for v0.1.** Choose the application rule from the
+statically visible interface. A caller can request R on proof only where
+the declaration or trait member exposes the recoverable condition and its
+typed rejection. Knowledge of a concrete implementation through inlining,
+specialization or dispatch analysis grants no additional permission.
+
+#### Plain function values
+
+The following pseudocode assumes a uniquely resolved declaration of
+`divide`. Each assignment is a separate case.
+
+```text
+let f = divide
+let checked: (Int, Int) -> Result<Int, DivisionByZero> = divide
+let unsafe: (Int, Int) -> Int = divide                     // reject
+
+let r = f(12, 3)                                         // Result<Int, DivisionByZero>
+let q: Int = f(12, 3)                                    // reject
+let rejected = f(12, 0)                                  // Error(DivisionByZero)
+```
+
+When taking a recoverable operation as a plain function value, propose
+exposing only its checked application. For this example the meaning is
+equivalent to a forwarding lambda accepting two integers and returning
+`divide(a, b)` with an explicit `Result<Int, DivisionByZero>` result.
+Taking the value runs no predicate. Each invocation enforces admission
+once. The callback already returns the checked result, so invoking it
+adds no further wrapper. Keep any nesting due to failures of the body.
+
+Passing, returning or storing that value across a module boundary keeps
+the same callable type. The callback type exposes the possible error but
+does not state which inputs exclude it. Even a guard on the divisor cannot
+unwrap its result. Reject an assignment to a plain total function type
+at the boundary. A later caller could otherwise pass zero. Preserve access
+modes, effects and borrow dependencies or reject the conversion if the
+target cannot express them.
+
+#### Trait members
+
+Use an existing nominal trait when clients need both application rules.
+This pseudocode shows the contract of one member and calls through it.
+
+```text
+trait Divider
+    fn divide(self, a: Int, b: Int) -> Int
+        requires b != 0 else DivisionByZero
+
+let r = d.divide(a, b)                                   // Result<Int, DivisionByZero>
+if b != 0 {
+    let q: Int = d.divide(a, b)                          // proven
+}
+let bad: Int = d.divide(a, 0)                            // reject
+```
+
+Extend [unchanged precondition inheritance](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
+to the entire recoverable clause, including clause order, error type,
+payload construction and resource recovery. The implementation supplies
+the body once. It cannot add a private restriction, replace the rejection
+or attach a recoverable failure to a member promising an unconditional R.
+There is no second trait member. The value of b never changes conformance.
+
+Check the three calls above with a concrete receiver implementing the
+member, a generic receiver bounded by `Divider` and a `dyn Divider`
+receiver where [dynamic dispatch](../../../../what/concepts/TRAITS.md#static-vs-dynamic-dispatch)
+is supported. All must agree even in a client module without the body.
+Taking the bound member as a plain callback exposes only the checked
+application, just as for a free function.
+
+**Cost and version boundary.** A plain callback loses proof-based access
+to R. Keeping both modes through arbitrary function parameters would
+require expressing the condition in their interfaces and defining contract
+compatibility. [Higher-order contracts](../../../../what/concepts/CONTRACTS.md#open-questions)
+are deferred to v0.2. A bound on an ordinary receiver type already has
+a visible member signature. The proposal assumes neither contract bounds
+on function values nor acceptance of [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
 
 ### One call form under review
 
@@ -496,7 +576,7 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at [question 5 — nested results](#nested-results) in the
+Resume at [question 6 — function values and traits](#function-values-and-traits) in the
 [review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
