@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-08-17
+> **Last updated:** 2026-12-26
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -12,6 +12,35 @@
 > `../../../../what/SEMANTIC_MODEL.md` § Ownership,
 > `OWNERSHIP_TRANSFER_OPERATOR.md`, `CONTRACTS.md` (EDR-056),
 > `../../../../what/GLOSSARY.md`
+
+## Declaring external effects
+
+**Open D8 from [Method Kinds](EXCLUSIVE_DECLARATIONS.md#decision-scope-and-return-point).**
+The author confirmed D1–D7 and proposed a single declaration word with
+an explicit effect clause. The earlier model below uses declaration kinds
+for receiver access. Use the confirmed parameter modes for this comparison.
+
+Illustrative signatures only. The clause spelling is provisional.
+
+```orthon
+fn size(self) -> Int
+fn append(~self, value: Byte)
+fn save(self, path: String) effects io
+```
+
+Compare a checked upper bound on each function's external effects with a
+binary `fn` and `proc` distinction. If omission means no external effects
+and the checker verifies callees transitively, a second keyword that only
+signals a nonempty bound carries no additional information. A distinct
+kind would need a separate guarantee, for example permission to perform
+unspecified external effects. No such permission has been adopted.
+
+The [module header](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
+already constrains effects across the module. Test a module permitting I/O
+where only `save` performs it. Can a client establish from the public
+signature that `size` cannot call `save`, including through a callback?
+Keep this separate from permission to mutate an explicit parameter.
+Revisit Method Kinds only if the effect rule changes parameter access.
 
 ## Problem
 

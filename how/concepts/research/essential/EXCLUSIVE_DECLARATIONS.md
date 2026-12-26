@@ -4,8 +4,10 @@
 
 **Status (2026-12-26).** M1 C, M2 B, M3 B and M4 A2 are locked for the
 research review. The [Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck)
-clears the transfer visibility objection. Next comes the author summary
-check, then teach-back. Formal acceptance and syntax review remain pending.
+clears the transfer visibility objection. The author confirmed summary
+decisions D1–D7. Teach-back is next. D8 remains open in
+[Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects).
+Formal acceptance and syntax review remain pending.
 [EDR-013](../../../decision_records/architecture/EDR-013-semantic-model.md)
 and [EDR-016](../../../decision_records/architecture/EDR-016-primitive-blocks.md)
 still govern the language. Sections 1–9 below preserve the earlier alternative.
@@ -109,7 +111,16 @@ The [syntax queue](../../../syntax/README.md#decision-queue) retains A2 as
 the preferred spelling. Neither a new effect system nor a general right
 to move out of a collection follows from this review.
 
-Resume with the decision summary. Reopen M4 if a named receiver cannot be
+**Decision summary confirmed by the author (2026-12-26).** D1 unifies
+functions and methods through an explicit first receiver. D2 applies
+the three access modes to all parameters. D3 transfers responsibility
+without requiring destruction of identity. D4 uses independent values
+and postconditions for result guarantees. D5 marks transfers from named
+owners at calls and leaves both borrows unmarked. D6 places the marker
+before the selected source name. D7 permits weaker borrowing in an
+implementation while requiring exact ownership matching.
+
+Resume with teach-back on D1–D7. Reopen M4 if a named receiver cannot be
 identified before type checking. Reopen M3 if mode weakening would relax
 a caller obligation or grant an unsupported result lifetime. Otherwise
 keep the remaining Ownership and syntax work in the linked reviews.
@@ -117,9 +128,9 @@ Complete validation and explicit human sign-off before filing an EDR.
 
 ### Related reviews
 
-- [Effect Footprint](EFFECT_FOOTPRINT.md) tracks `fn` without hidden effects
-  and `proc` permitting external effects. A write through `~self` alone does
-  not require `proc`. Review `call` as an alternative spelling separately.
+- [Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects) compares
+  a single `fn` with declared effects against a separate effectful kind.
+  Receiver access stays independent of this choice.
 - [Mutability](MUTABILITY.md) covers immutable bindings by default, `var`
   for mutation, removal of `val` and possible `let` shadowing.
   [Closure Capture](CLOSURE_CAPTURE.md) owns the `deps` replacement for
