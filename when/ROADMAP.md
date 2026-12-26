@@ -434,8 +434,10 @@ identify prior decisions.
   - [x] Agree on [minimum evidence](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence)
         for the review. Use known values, enforced guarantees and stable
         control-flow facts with limited interval reasoning.
-  - [ ] Resume the separate call review at [question 5](../how/concepts/research/essential/CHECKED_APPLICATION.md#application-and-evaluation).
-        Settle evaluation order, rejection and ownership. Recheck operator
+  - [x] Agree on the [eight evaluation invariants](../how/concepts/research/essential/CHECKED_APPLICATION.md#application-and-evaluation).
+        Rejection skips the body and preserves completed argument effects.
+  - [ ] Resume question 5 at [ownership on rejection](../how/concepts/research/essential/CHECKED_APPLICATION.md#ownership-on-rejection).
+        Check resource recovery, borrowed outputs and body failures. Recheck operator
         equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown

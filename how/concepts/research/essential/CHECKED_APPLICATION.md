@@ -46,7 +46,7 @@ Leave general proof search, library redesign and final grammar to the
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
-| 5 | Current | [What executes on each path?](#application-and-evaluation) Test single evaluation, multiple failing predicates, error payloads, body failures, effects, moves and borrowed results. |
+| 5 | Current | [Eight evaluation invariants](#application-and-evaluation) agreed for review. Resolve [ownership on rejection](#ownership-on-rejection), borrowed results and composition with body errors. |
 | 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
@@ -109,7 +109,7 @@ evidence cannot be handled by returning E.
 
 ### Application and evaluation
 
-**Question 5 — proposal for immediate calls.** The following pseudocode
+**Question 5 — eight invariants agreed for immediate calls.** The following pseudocode
 assumes that `readA()` and `readB()` each log a read and return an integer.
 Treat each line as a separate program.
 
@@ -126,32 +126,26 @@ the body, accounting for effects of argument evaluation. Failure to prove
 admission rejects the program before any effects. Proof success cannot
 select another overload.
 
-**At execution.**
+1. Evaluate the callee or receiver first, then supplied arguments in
+   [left-to-right source order](../../../../what/SEMANTIC_MODEL.md#evaluation),
+   including named arguments.
+2. Evaluate each reached argument exactly once. An early exit through
+   `?` skips the remaining arguments and the call.
+3. Check admission after binding the arguments, immediately before body
+   entry. Ordinary application already has proof.
+4. Check recoverable conditions in declaration order. Stop at the first
+   failure and construct only its error.
+5. On rejection return `Error(e)` without executing the body.
+6. On admission execute the body exactly once using the same bound inputs.
+7. Preserve completed argument effects even when rejection is known statically.
+8. Optimization must preserve observable behavior, including evaluation
+   order, effects and the selected result type.
 
-1. Evaluate the callee or receiver once, then each supplied argument once
-   in source order, including named arguments. Preserve the
-   [eager left-to-right order](../../../../what/SEMANTIC_MODEL.md#evaluation).
-   Use [call-time defaults](../../../decision_records/architecture/EDR-065-named-and-optional-parameters.md)
-   only for omitted arguments. For v0.1, propose evaluating those defaults
-   after explicit arguments in parameter declaration order. If evaluation
-   exits early, for example through `?`, skip all remaining steps.
-2. Test recoverable conditions against the bound inputs immediately before
-   body entry. Ordinary application already has proof. For checked application
-   test in declaration order, stop at the first failure, construct only its
-   error from those inputs and return `Error(e)`. The body never runs on
-   rejection. A later condition may depend on an earlier successful test.
-3. On admission, run the same body once with the bound inputs. Preserve
-   the relevant state between the decision and entry. For a normal result
-   `r`, return `r` for ordinary application and `Ok(r)` for checked
-   application. A body returning its own `Error(f)` produces `Ok(Error(f))`
-   in the checked case. Admission does not catch system errors.
-
-**Effects and access.** Rejection preserves completed argument effects.
-An explicit [move](../../../../what/SEMANTIC_MODEL.md#ownership) into a
-bound argument consumes the source even on rejection. Apply ordinary
-cleanup to owned inputs that do not escape. Release call-only borrows
-when the call ends. An escaping borrow in either result variant must
-satisfy the original access and lifetime rules.
+**Still under review.** For omitted parameters, evaluate
+[call-time defaults](../../../decision_records/architecture/EDR-065-named-and-optional-parameters.md)
+after supplied arguments in parameter declaration order. For a body
+returning its own `Error(f)`, test `Ok(Error(f))` in the checked case.
+Admission does not catch system errors.
 
 | Review case | Proposed observable outcome |
 |---|---|
@@ -160,17 +154,58 @@ satisfy the original access and lifetime rules.
 | A resource moves into a call that rejects a later size argument. | The source stays moved. If the error carries no resource, ordinary cleanup releases it once. |
 | Checked lookup returns a borrowed element. | A live successful borrow restricts conflicting access. An error containing only the index and length carries no borrow. |
 
-An optimizer may elide a redundant test or fold a known rejection only
-while preserving observable effects, evaluation order, ownership and
-the selected result type. Checking early to skip an expensive argument
-would change the behavior of `divide(readA(), 0)`.
-
 Start with immediate [call](../../../../what/PRIMITIVE_BLOCKS.md#323-call).
 The checked form can bind arguments, branch on admission and use the
 existing call primitive on the successful branch only. This would add
 a typing rule without requiring a second invocation primitive. Compare
 the named form, a method and its operator spelling after desugaring.
 Contextual invocation and the point at which it checks inputs remain open.
+
+### Ownership on rejection
+
+**Question 5 — proposal.** A completed move into an argument transfers
+responsibility at argument evaluation. The source stays moved on both
+paths. On rejection, an operation that promises recovery transfers the
+resource into its declared [error payload](../../../../what/concepts/ERROR_HANDLING.md#core-result-type).
+Otherwise the argument's owner performs ordinary
+[cleanup](../../../../what/SEMANTIC_MODEL.md#lifetime) exactly once.
+
+Pseudocode uses `$` to show transfers of a unique buffer. The
+[transfer spelling](EXCLUSIVE_DECLARATIONS.md#amendment-boundary-and-checks)
+remains under review.
+
+```text
+fn seal($buffer: Buffer, used: Int) -> Packet
+    requires 0 <= used && used <= buffer.capacity
+        else InvalidSize(used, $buffer)
+    return Packet($buffer, used)
+
+match seal($buffer, used) {
+    Ok(packet)                         => send($packet)
+    Error(InvalidSize(_, recovered))    => returnToPool($recovered)
+}
+// Reading the original buffer here is a static error on either path.
+```
+
+The predicate only observes the bound inputs. After it decides, exactly
+one path can move the buffer onward. If recovery is promised for every
+rejection, each reachable rejecting clause must return the resource.
+The caller obtains a new owning binding by consuming the error. The
+original binding never becomes valid again automatically.
+
+| Boundary case | Proposed result |
+|---|---|
+| The contract declares only `InvalidSize(used)`. | The error owns no buffer. The moved argument is cleaned up on rejection. |
+| `seal($buffer, readSize()?)` exits while reading the size. | Admission never ran. Clean up the already moved input. Evaluate the fallible size first in a separate statement to avoid moving before that decision. |
+| The operation borrows a resource. | The caller remains the owner. A call-only borrow ends after its last required use. An escaping view in either variant needs a valid lifetime. |
+| The body fails after admission. | Only the body's own contract can promise recovery at that point. |
+
+An implicit rollback would make the source binding depend on the outcome,
+including after storing or propagating a result. Automatically attaching
+all inputs to every error would change E and retain unwanted resources.
+Explicit recovery uses ordinary [ownership transfer](OWNERSHIP_TRANSFER.md)
+and preserves `Result<R, E>`. Its cost is a payload-bearing error when a
+caller needs to retry.
 
 ### One call form under review
 
@@ -342,7 +377,7 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at [question 5](#application-and-evaluation) in the
+Resume at [question 5 — ownership on rejection](#ownership-on-rejection) in the
 [review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
