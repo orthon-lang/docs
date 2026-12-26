@@ -1,5 +1,105 @@
 # Terminology Analysis and Transition to Exclusive Declarations
 
+## Method Kinds review
+
+**Status (2026-12-26).** The author agreed on M1–M3 for research. The
+[pipeline assessment](../../../gates/DECISION_LOG.md#entry-method-kinds-decision-pipeline)
+pauses adoption at Q4. [EDR-013](../../../decision_records/architecture/EDR-013-semantic-model.md)
+and [EDR-016](../../../decision_records/architecture/EDR-016-primitive-blocks.md)
+still govern the language. Sections 1–9 below preserve the earlier alternative.
+
+**Goal.** Let a caller determine required access and what remains usable
+after a call from the visible signature, including a contract in a different
+module. Use one parameter rule for receivers and other arguments.
+
+Illustrative signatures for the review follow.
+
+```orthon
+type Buffer {
+    fn create() -> Buffer
+    fn size(self) -> Int
+    fn sorted(self) -> Buffer
+    fn append(~self, value: Byte)
+    fn freeze($self) -> Bytes
+}
+```
+
+An instance method declares the receiver first. The enclosing type supplies
+its type. A function declared inside a type without a receiver is associated
+with that type. A free function has no receiver. Read-only access covers
+both observation and transformation. Exclusive access permits mutation
+without requiring a write. Taking ownership permits mutation within the
+type's rules, even if the former binding was immutable.
+
+The new owner may forward the value, change and return it, decompose it,
+release it or enqueue it for another owner. A move invalidates the former
+binding. It need not destroy the entity. A by-value result uses `-> T`.
+Partial moves and the lifetimes of borrowed results remain with
+[Ownership Transfer](OWNERSHIP_TRANSFER.md) and [Borrow Scopes](OWNERSHIP_BORROW_SCOPES.md).
+
+### Review decisions
+
+| Question | Alternatives | Author selection and cost |
+|---|---|---|
+| M1. Where are access modes visible? | Mark arguments at calls, exempt receivers only, or use the signature for all parameters. | **A1.** Write `x`, `~x` or `$x` in the signature. Both `b.freeze()` and `freeze(b)` use unmarked operands. A reader needs the signature to spot a move. |
+| M2. What replaces `new`? | Keep a transforming kind, require a fresh result type, or use value semantics and postconditions. | **B.** A sorted value may equal the original and share storage under [copy-on-write](../../../../what/concepts/COPY_ON_WRITE.md). For reference types, `ensures not (result is self)` rules out the same entity. It guarantees neither recent creation nor disjoint nested state. |
+| M3. Which implementations satisfy a contract? | Require exact modes, permit weaker borrowing, or adapt ownership to borrowing. | **B.** Compare modes per parameter, including the receiver. The public signature governs a call through the contract even when the compiler knows the concrete implementation. |
+
+| Contract parameter | Permitted implementation modes |
+|---|---|
+| `x` | `x` |
+| `~x` | `~x`, `x` |
+| `$x` | `$x` |
+
+The table is a necessary access check. The result, lifetime, bounds and
+behavioral obligations still apply. For example, a read-only implementation
+cannot promise an exclusive view of its receiver merely by matching the
+`~self` row. Reconsider C in a later version only with an account of who
+owns and releases the value on every exit and which returned views remain valid.
+
+### Amendment boundary and checks
+
+**Current dependency.** [Semantic Invariant 6](../../../../what/SEMANTIC_MODEL.md#semantic-invariants)
+requires a marker at the transfer site for a named source. A1 changes the
+location of that evidence. A separate semantic amendment must precede
+acceptance of the dependent rules. The proposed exception covers ordinary
+argument and receiver binding at calls with a statically known signature.
+It grants no exception for assignment, returning a named value, capture,
+destructuring or iteration. An implementation cannot infer a move from the
+last use of a binding.
+
+| Discriminating case | Expected outcome under the proposal |
+|---|---|
+| Read `b.size()` twice. Change the first call to `b.freeze()` on an owned buffer. | Accept the first program. Reject the second read after transfer. A call to a free function with `$b` has the same consequence. |
+| Pass an exclusively accessible mutable buffer to `append`. Retain a shared view used after the call. | Accept the first call. Reject the conflicting borrow in the second program. |
+| Pass an immutable owned buffer to `freeze`, then try the same with a shared borrow. | Allow transfer from the owner. Reject transfer through the borrow. |
+| Change an imported parameter from read to take. | Recheck clients. A later use fails, but a final use can still compile with different ownership behavior. |
+| Implement a contract's `~self` with `self`. Reverse the modes. | Allow the first direction if all other obligations hold. Reject the reverse. Check the public exclusive requirement through both generic and dynamic dispatch. |
+| Implement `$self` with `self` or `~self`, or the reverse. | Reject all four mismatches. No implicit ownership adapter exists. |
+
+These are specification tests. Before convergence, repeat Q4 after the
+amendment, complete the [interaction checks](../../../gates/_language-design.md#type-system-compatibility)
+and validation gates, and obtain author sign-off. Coordinate the replacement
+of the receiver tags in EDR-013 and EDR-016 with the proposed member matching
+rule in [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
+
+### Related reviews
+
+- [Effect Footprint](EFFECT_FOOTPRINT.md) tracks `fn` without hidden effects
+  and `proc` permitting external effects. A write through `~self` alone does
+  not require `proc`. Review `call` as an alternative spelling separately.
+- [Mutability](MUTABILITY.md) covers immutable bindings by default, `var`
+  for mutation, removal of `val` and possible `let` shadowing.
+  [Closure Capture](CLOSURE_CAPTURE.md) owns the `deps` replacement for
+  `require` with `using` retained.
+- [Contract unification](TRAIT_CONTRACT_UNIFICATION.md) covers inline and
+  named contracts, conformance spelling and any stronger freshness predicate.
+  [Checked Application](CHECKED_APPLICATION.md) owns typed rejection for
+  `requires` and whether a rejected call consumes an argument.
+- The [syntax queue](../../../syntax/README.md#decision-queue) tracks parameter
+  notation. Named arguments, defaults and unpacking need the same mode check
+  after argument binding.
+
 ## 1. How Well Does `mut` Fit Its Meaning?
 
 `mut` (from *mutable*, *mutation*) is a short and widely accepted marker for mutability. In Rust it marks mutable bindings and references; in our project it marks the effect of a method.

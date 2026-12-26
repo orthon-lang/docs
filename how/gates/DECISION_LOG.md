@@ -6594,3 +6594,34 @@ publication. Several related edits can be checked and published together.
 
 **Pass.** Pull, isolate changes, commit, push and verify. The configured
 branch supplies the destination without a project-specific Git service.
+
+---
+
+## Entry: Method Kinds Decision Pipeline
+
+**Date:** 2026-12-26
+
+**Proposal:** [Explicit receiver and parameter access modes](../concepts/research/essential/EXCLUSIVE_DECLARATIONS.md#method-kinds-review)
+
+**Verdict:** Pause A1 at Q4 for a Tier 1 semantic amendment. The remaining
+rows assess independent design choices and the impact of a possible
+amendment. They confer no approval on the blocked rule.
+
+| Step | Assessment |
+|---|---|
+| Q1. Problem | The same receiver access suffices for observation and transformation. The three existing declaration kinds omit consumption and give ordinary parameters a different model. |
+| Q2. Layer | A library cannot determine which bindings remain usable after a call. The language needs a public access contract and static checking. |
+| Q3. Existing primitives | A method uses a function with a first parameter. A call binds the receiver once before the other arguments. Use shared or exclusive borrowing, or ownership transfer. No additional invocation primitive is needed. |
+| Q4. Principles, accepted typing, exclusions | **Blocked for A1.** [EDR-013 decisions 2–3](../decision_records/architecture/EDR-013-semantic-model.md) and [Invariant 6](../../what/SEMANTIC_MODEL.md#semantic-invariants) require visible transfer at a named source. A consuming declaration alone cannot meet that rule. Review [explicitness](../DESIGN_PRINCIPLES.md#explicitness) at the signature boundary. Replacing the receiver tags also requires amending [EDR-016](../decision_records/architecture/EDR-016-primitive-blocks.md). Preserve [static access and lifetime checks](../../what/TYPE_SYSTEM.md#checking-a-program). The [exclusions](../../why/EXCLUDED_DIRECTIONS.md#conflicts-with-current-semantics) on downstream signature inference, accidental trait satisfaction and storage-based access remain in force for v0.1. |
+| Q5. Semantics | A1 changes which calls are legal. B changes how member modes match. A read-only transformation already follows from independent values and a return type. |
+| Q6. Composition | Receiver binding composes with ordinary parameter checking. Require equality of modes except that an exclusive contract parameter can admit a shared implementation. Verify result and lifetime obligations separately. |
+| Q7. Sugar | Method notation can lower to receiver-first binding preserving evaluation order. A new compatibility rule and a change to transfer visibility require semantic decisions. |
+| Q8. Optimization | Last-use analysis, storage sharing and devirtualization cannot change admission or the caller's remaining rights. |
+| Q9. Compatibility | Audit existing declarations, trait members, closures and calls across modules. Recheck clients on a mode change even if their text still compiles. Preserve the separate iteration rules of [EDR-094](../decision_records/architecture/EDR-094-for-expression-and-iteration-ownership.md). |
+| Q10. Version | The v0.1 candidate needs no direction barred by the [version limits](../../why/EXCLUDED_DIRECTIONS.md#version-limits-and-open-research). Keep exact ownership matching. Revisit ownership adapters only with lifecycle and escaping-borrow evidence. The Q4 stop still applies. |
+
+Under [EDR-107](../decision_records/process/EDR-107-type-system-reference.md)
+and [EDR-108](../decision_records/process/EDR-108-type-compatibility-review.md),
+review the amendment separately, repeat Q4 after acceptance and verify the
+[paired cases](../concepts/research/essential/EXCLUSIVE_DECLARATIONS.md#amendment-boundary-and-checks)
+at Stage 7. The existing records remain effective.
