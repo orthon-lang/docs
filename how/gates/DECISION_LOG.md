@@ -6434,3 +6434,40 @@ supports exact conversion back and reuses ordinary integer arithmetic.
 tracks type-call and qualified operator-call forms. The
 [Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md)
 review determines the underlying overflow and division-by-zero rules.
+
+## Entry: Integer Semantics Decision Pipeline
+
+**Proposal:** [Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md)
+
+**Verdict:** Continue v0.1 concept review. The language needs an integer
+value model and checked use rules. The proposed `Indexing` and `Range`
+changes require compatibility review before acceptance.
+
+### Pipeline Q&A
+
+| Step | Assessment |
+|---|---|
+| Q1. Problem | Programmers need exact ordinary arithmetic without choosing a width for each intermediate value, plus bounded integers when a destination or word operation requires a width. Static allocation additionally needs a provable memory budget. |
+| Q2. Layer | Exact `Int` and the bounded value domains are Level 0. Literal typing, proof at use, and operation contracts belong to the language's static and semantic rules. Named numeric utilities, fallible access, and codecs use library contracts where they compose with these rules. |
+| Q3. Existing primitives | `literal`, `assignment`, `function`, and `call` express creation, binding, and invocation. They do not determine integer domains, arithmetic results, or which entries the checker may admit. Introduce no new Level 1 primitive in this pass. |
+| Q4. Principles, accepted typing, exclusions | Depends on design. Exact results and explicit `Result` paths support [Explicit Semantics](../DESIGN_PRINCIPLES.md#explicit-semantics). Preserve singleton literal types, nominal construction, invariant mutable generics, and path-fact invalidation in [Accepted Rules](../../what/TYPE_SYSTEM.md#accepted-rules). A bounded integer transition grants neither arbitrary nominal conversion nor container widening. Literal preference for `Int` must be an explicit local rule, with ambiguity reported when it leaves multiple candidates. Check the unresolved FFI constructor separately against EDR-077 and C-010. Local interval analysis fits the [v0.1 refinement deferral](../../why/EXCLUDED_DIRECTIONS.md#version-limits-and-open-research) under EDR-080. Full static refinements remain outside baseline. |
+| Q5. New semantics | Yes. Exact arithmetic, different bounded type identities, fit and nonzero proof obligations, defined shift and division results, and explicit fallible outcomes affect program meaning or admissibility. |
+| Q6. Composition | Reuse integer evidence across assignment, argument and return boundaries. Compose fallible APIs from functions, comparisons, branching and `Result`. Range composes as a descriptor and an iterator. A wrapper can validate a value at runtime but cannot by itself supply contextual literal typing or proof-based acceptance. |
+| Q7. Syntactic sugar | Apply the same signature, proof obligations and result contract to an operator and its named equivalent. Preserve `a[i]` as the Level 2 pattern for `a@get(i)` and `a..b` for `range(a, b)`. Concrete spellings and the named operator inventory remain under syntax review. |
+| Q8. Optimization | Machine-word storage, widening intermediates, optional constant folding and eliminating a redundant check are implementation choices. Exact results, typed failures, rejection under `Static` without a proven budget, and the no-allocation traversal contract are observable guarantees. |
+| Q9. Compatibility | Preserve one-based indexing, inclusive range bounds, lazy traversal and singleton literal semantics. Proof-only scalar access changes which calls type check and requires reconciling the existing `PROGRAM_ERROR` example. Range preparation changes an accepted allocation guarantee. Review overload changes when a broad `Int` overload is added. |
+| Q10. v0.1 value and scope | Continue with exact `Int`, distinct signed and unsigned widths 8, 16, 32 and 64, local proofs, and explicit fallible operations. Keep the unsigned family in this hypothesis, `Nat` in its separate library review, and native width at the ABI boundary. Defer public general refinements, extra widths and fixed-workspace arithmetic. The remaining scope is subject to Q4 compatibility and the language design gate. |
+
+**Primitive decomposition.** Use `literal` for integer values, `assignment`
+for typed bindings, and `function` plus `call` for named operations.
+Compose an explicit fallible conversion from a range test and a `Result`
+value. Use the existing metadata access and call for `@get`, and `pack`
+plus `IntoIterator` for a range descriptor and traversal.
+
+**Review dependencies.** See the proposal's
+[Indexing compatibility](../concepts/research/essential/INTEGER_SEMANTICS.md#indexing-compatibility)
+and [Range compatibility](../concepts/research/essential/INTEGER_SEMANTICS.md#range-compatibility)
+sections for the required changes and design probes. Apply the
+[type system compatibility checklist](_language-design.md#type-system-compatibility)
+and [prior exclusions checklist](_language-design.md#prior-exclusions)
+before convergence. The pipeline verdict leaves formal acceptance pending.
