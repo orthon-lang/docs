@@ -133,6 +133,10 @@ bit width (if any), operation rules, and physical storage size.
    returns the exact `Int` quotient and a zero remainder. Lowering must
    preserve these results even when a machine-width quotient would overflow.
    Destination fit is checked separately on entry to a bounded type.
+   The [Checked Application review](CHECKED_APPLICATION.md#one-call-form-under-review)
+   investigates sharing one declaration across both paths. Recheck this
+   rule if the named and operator forms infer different types or a known
+   zero changes from a diagnostic to a returned error.
 5. Specify value semantics before lowering. Fixed-width arithmetic can lower
    to native operations with overflow flags, wider temporaries with bounds
    checks, or software routines. Checks can be removed where proven redundant.

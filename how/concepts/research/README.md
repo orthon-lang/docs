@@ -151,7 +151,7 @@ portable fixed-width and arbitrary-precision models for `Int`, with review
 questions for overflow, division, conversions, and inclusive range cardinality.
 The [Checked Application](essential/CHECKED_APPLICATION.md) hypothesis asks
 whether a single operation contract can support both proof at the call site
-and explicit admission returning a typed result across the standard library.
+and checked admission returning a typed result across the standard library.
 The [Non-Integer Numeric Semantics](essential/NON_INTEGER_NUMBERS.md) hypothesis
 compares Float, Decimal, and Rational contracts for rounding, exactness, and conversion.
 The [Bytes](essential/BYTES.md) hypothesis examines octets, integer representation, and binary slices.

@@ -111,6 +111,7 @@ agents/GSD flows must not self-certify it.
 
 | Question | Hypothesis doc | Deferral source | Coupled with | Status | Human review |
 |----------|----------------|-----------------|--------------|--------|--------------|
+| Can ordinary and checked application share one spelling? | [Checked Application syntax](CHECKED_APPLICATION_SYNTAX.md) | [Call model review](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review) | Postfix propagation, direct match and local inference | Compound operator withdrawn. Single `?` role contested. | Pending |
 | Named equality forms for all operands | [Type system review](../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01) | [EDR-017 mapping](../../what/concepts/EQUALITY.md#named-function-equivalents) | `===` with `equal`, `==` with `eq` via `Eq` | Review direction agreed, amendment pending | Pending |
 | Width-constrained integers and unsigned range notation | [Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md#width-signedness-and-type-identity) | Integer semantics research | Generic argument syntax, constrained types | Open | Pending |
 | Public integer interval notation such as `Int<min..max>` | [Integer Semantics](../concepts/research/essential/INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges) | Index proof research | Range syntax, refinement types, generic argument syntax | Open if a public interval type is selected | Pending |

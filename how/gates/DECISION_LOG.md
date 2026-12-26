@@ -6471,3 +6471,34 @@ sections for the required changes and design probes. Apply the
 [type system compatibility checklist](_language-design.md#type-system-compatibility)
 and [prior exclusions checklist](_language-design.md#prior-exclusions)
 before convergence. The pipeline verdict leaves formal acceptance pending.
+
+---
+
+## Entry: Checked Application Decision Pipeline
+
+**Date:** 2026-12-26
+
+**Proposal:** [Checked Application](../concepts/research/essential/CHECKED_APPLICATION.md)
+
+**Verdict:** Continue research on immediate calls. Selection without an
+expected type remains open. No call spelling or language amendment follows
+from this screening.
+
+### Pipeline Q&A
+
+| Step | Assessment |
+|---|---|
+| Q1. Problem | Division, bounded conversion and indexing can duplicate a predicate and error contract across ordinary and checked APIs. |
+| Q2. Layer | A library can provide paired functions. Deriving both applications from one signature and rejecting unproved ordinary calls needs a static language rule. |
+| Q3. Existing primitives | Bind arguments once, branch on the condition, invoke the body on success and construct a result. Reuse the [call primitive](../../what/PRIMITIVE_BLOCKS.md#323-call). |
+| Q4. Principles, accepted typing, exclusions | Depends on design. Preserve [visible signatures and static checks](../../what/TYPE_SYSTEM.md#accepted-rules), [local inference](../../what/concepts/TYPE_INFERENCE.md#inference-boundaries) and [explicit fallibility](../decision_records/architecture/EDR-020-error-handling.md). Determine whether a separately declared admission error requires an amendment. Reject implicit unwrapping of stored results, hidden exceptions and erased checks. Keep [ordinary assertions](../../what/concepts/CONTRACTS.md#contract-enforcement-policy) separate. |
+| Q5. New semantics | Yes. For one declaration, the selected application rule determines the type of an immediate call and the evidence required. |
+| Q6. Composition | A branch and a result can express the checked path. Compare separate entry points and validated input types against the single declaration. |
+| Q7. Sugar | A marker could select an existing application rule once specified. Expansion alone cannot prove admissibility or settle the inferred type. |
+| Q8. Optimization | The language must decide legality and type before optimization. Folding a known test may only preserve that decision. |
+| Q9. Compatibility | Check existing callers under additional guards, direct matches, propagation, named and operator forms, trait contracts and function values across modules. |
+| Q10. Version | Test the smallest immediate-call rule for v0.1. Respect the [EDR-080 limit on full static refinements](../../why/EXCLUDED_DIRECTIONS.md#version-limits-and-open-research). Reconsider the mechanism if the library alternative meets the same requirements. |
+
+Carry the Q4 questions into the [language design gate](_language-design.md#type-system-compatibility)
+and [prior exclusions check](_language-design.md#prior-exclusions).
+An incompatible variant requires rejection or separate amendment review.

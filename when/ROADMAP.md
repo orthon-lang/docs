@@ -425,10 +425,13 @@ identify prior decisions.
         a custom `Eq` example where switching the names changes the result.
   - [ ] Settle nominal and structural identity, aliases, function signatures,
         generic arguments, empty products and sums, and admissible recursion.
-  - [ ] Review [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md)
-        as a type system hypothesis. Compare a shared call rule with separate
-        library functions. Test trait conformance, function values and stable
-        result types across proof contexts and optimization levels.
+  - [x] Agree on the [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md)
+        review baseline. One declaration with success type R and one
+        implementation support ordinary and checked application.
+  - [ ] Resume the separate [call review](../how/concepts/research/essential/CHECKED_APPLICATION.md#review-scope-and-progress)
+        at question 3. Compare the inferred types of a literal and a guarded
+        call without an expected type. Recheck direct matching, propagation
+        and operator equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight

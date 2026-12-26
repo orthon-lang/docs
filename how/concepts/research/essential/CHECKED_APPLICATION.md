@@ -6,8 +6,14 @@
 
 ## Problem
 
-**Does checked application belong to a particular function, or can one
-application rule serve every operation that exposes a suitable contract?**
+**Agreed review baseline.** One declaration and one implementation support
+two application rules. The operation exposes a recoverable input condition
+and a typed rejection. Ordinary application requires static evidence and
+returns R. Checked application returns `Result<R, E>`. The declaration
+keeps `-> R` and specifies the recoverable condition and rejection
+separately. Neither a second trait member nor a public wrapper is required.
+Selection of the rule and the [call spelling](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
+remain open.
 
 Consider division with a nonzero divisor. A caller inside a guarded branch
 already has evidence. A caller processing external input needs a value
@@ -19,6 +25,43 @@ predicates, documentation and trait requirements can still drift.
 access operation. Use it as a comparison case. The same question
 arises for slices, conversions and user-defined
 operations with conditions relating multiple arguments.
+
+## Review scope and progress
+
+**Subject and goal.** Determine whether immediate calls in v0.1 can use
+one operation contract for both applications with a predictable static
+result and a visible, typed rejection. Compare the cost with separate
+library entry points. The [Decision Pipeline](../../../gates/DECISION_LOG.md#entry-checked-application-decision-pipeline)
+supports continued research. The language rule remains open.
+
+**Scope.** Cover admission, local inference, evaluation and preservation
+of the contract at call boundaries. Use division and indexing as tests.
+Leave general proof search, library redesign and final grammar to the
+[related reviews](#related-reviews).
+
+| # | State | Question and evidence |
+|---|---|---|
+| 1 | Agreed for review | How many declarations and bodies? One of each, with ordinary and checked application rules. |
+| 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
+| 3 | Current | [Which rule applies without an expected type?](#one-call-form-under-review) Compare a literal, a guarded variable, an unknown divisor and zero. Test explicit expected types, direct matching and propagation. |
+| 4 | Pending | Which evidence is mandatory and decidable? Test an unchanged guard and a write that invalidates it. Check ambiguity, overloads and generic arguments. |
+| 5 | Pending | What executes on each path? Test single evaluation, multiple failing predicates, error payloads, body failures, effects, moves and borrowed results. |
+| 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
+| 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
+
+**Exit criteria for this research review**
+
+- [ ] Specify a result type or diagnostic for every selection case in
+      question 3, including what changes when a guard is added or removed.
+      Optimization must leave each outcome unchanged.
+- [ ] Demonstrate an admitted call, a required static rejection and a
+      checked failure. Account for state changes, ownership and body errors.
+- [ ] Show that a caller cannot bypass a condition through a function value
+      or change trait membership by supplying different values.
+- [ ] Recommend retaining, revising, deferring or rejecting the mechanism
+      against the library alternative. Identify affected decisions, blockers
+      and conditions for reopening. Resolve blockers for this stage before
+      the decision summary. Adoption requires a separate language review.
 
 ## Examples from other languages
 
@@ -34,15 +77,14 @@ operations with conditions relating multiple arguments.
 ## Hypothesis for Orthon
 
 The operation declares its input domain and how to construct an expected
-error outside it. The caller explicitly selects how to establish admission.
-The following is a semantic sketch in pseudocode. The labels describe
-the two judgments and propose no source spelling.
+error outside it. In this pseudocode, `requires ... else` illustrates the
+recoverable condition. Its spelling remains open. The labels below the
+declaration distinguish the two application rules.
 
 ```text
-operation divide(a: Int, b: Int) -> Int
-    admission: b != 0
-    rejection: DivisionByZero
-    body: integer quotient of a and b
+fn divide(a: Int, b: Int) -> Int
+    requires b != 0 else DivisionByZero
+    return a / b
 
 ordinary application of divide(a, b)   : Int
 checked application of divide(a, b)    : Result<Int, DivisionByZero>
@@ -54,7 +96,7 @@ Success establishes the predicate P for the body. Failure supplies a
 value of E. An error type alone cannot supply a payload such as the
 index and observed collection length.
 
-| Evidence at the call site | Ordinary application | Explicit checked application |
+| Evidence at the call site | Ordinary application | Checked application |
 |---|---|---|
 | P established by the language rules | R | `Result<R, E>`, successful admission |
 | P refuted | Reject the call | `Error(e)` of type `Result<R, E>` |
@@ -88,6 +130,72 @@ existing call primitive on the successful branch only. This would add
 a typing rule without requiring a second invocation primitive. Compare
 the named form, a method and its operator spelling after desugaring.
 Contextual invocation and the point at which it checks inputs remain open.
+
+### One call form under review
+
+**Resume here.** Given the same declaration, should proof alone change
+the inferred type of an unannotated call? Compare both candidates with
+explicit selection. Each candidate assigns one static type to a call.
+Neither requires a union in the signature.
+
+| Immediate call in pseudocode | A. Infer ordinary application when proven | B. Default to checked application |
+|---|---|---|
+| `let x = divide(12, 3)` | `Int` | `Result<Int, DivisionByZero>` |
+| `if b != 0 { let x = divide(a, b) }` | `Int` while the fact holds | `Result<Int, DivisionByZero>` |
+| `let x = divide(a, b)` with unknown b | `Result<Int, DivisionByZero>` | `Result<Int, DivisionByZero>` |
+| `let x = divide(12, 0)` | `Error(DivisionByZero)` | `Error(DivisionByZero)` |
+| `let x: Int = divide(12, 0)` | Static rejection | Static rejection |
+| `let x: Int = divide(a, b)` | Proof required | Proof required |
+| `let x: Result<Int, DivisionByZero> = divide(12, 3)` | `Ok(4)` | `Ok(4)` |
+
+**Counterexample to test.** Assume the match operand has no expected
+type. Moving this match under the guard supplies evidence. Under A the
+operand becomes `Int`, so the result patterns no longer apply. Under B
+the match remains valid, but the unannotated quotient stays wrapped.
+Repeat with postfix propagation in a compatible caller. Decide whether a
+caller must be able to request checked application explicitly in both cases.
+
+The following pseudocode illustrates B.
+
+```text
+let r = divide(12, 3)                  // Result<Int, DivisionByZero>
+let q: Int = divide(12, 3)             // proof succeeds
+let bad: Int = divide(12, 0)           // proof fails
+let rejected = divide(12, 0)           // Error(DivisionByZero)
+
+if b != 0 {
+    let n: Int = divide(a, b)          // stable branch fact
+    match divide(a, b) {
+        case Ok(value) => print(value)
+        case Error(DivisionByZero) => print("Invalid divisor")
+    }
+}
+```
+
+1. Resolve a unique operation and its contract independently of the
+   admission proof. For an operation declaring recoverable admission,
+   infer `Result<R, E>` in the absence of an expected type. This includes
+   the operand of a [direct match](../../../../what/concepts/PATTERN_MATCHING.md#match-expression).
+   Type the operand before inspecting the arms. Preserve its type when
+   moving the match into or out of the guarded branch.
+2. If the context independently requires exactly R, select ordinary
+   application and require a static proof. Start with constants and
+   stable branch facts. Reject missing proof without retrying another
+   overload. This rule applies only to the immediate application. It
+   cannot unwrap a stored `Result` or suppress failures of the body.
+3. With an expected `Result<R, E>`, keep checked application even when
+   the compiler proves success. Postfix `?` propagates an existing
+   failure from its operand in a compatible caller. No new operator
+   is required. Plain assertion contracts retain their existing meaning.
+
+Both candidates treat unannotated division by a known zero as a checked
+failure. The integer hypothesis rejects a known zero in ordinary `/`.
+Reconcile the named and operator forms before extending either candidate.
+
+Test [local inference](../../../../what/concepts/TYPE_INFERENCE.md#inference-boundaries)
+with unknown generic arguments and overloads. An unresolved choice
+requires clarification. Also test an operation whose R is itself a
+result, where the caller must be able to distinguish the two failures.
 
 ### Boundaries with accepted rules
 
@@ -140,11 +248,39 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-1. Should checked application be a shared call rule for declarations with
-   recoverable admission, or should libraries provide independent functions?
-2. What minimal evidence and executable predicates ensure termination and
-   preserve the [static checking guarantees](../../../../what/TYPE_SYSTEM.md#checking-a-program)?
-3. How should a signature expose admission through traits and function
-   values? Can existing implementations retain their conformance?
-4. How should multiple failed conditions, body errors, moves and borrowed
-   outputs compose without duplicating the operation?
+Resume at question 3 in the [review queue](#review-scope-and-progress).
+Two issues block a recommendation to adopt the rule. Selection must work
+for both an unannotated quotient and a direct match. The review must also
+determine whether a separate rejection clause satisfies the explicit
+fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
+If a change to an accepted rule is required, pause that variant for amendment.
+
+## Related reviews
+
+Use these as compatibility checks or points of return. The owning reviews
+retain their own scope.
+
+- [Integer Semantics](INTEGER_SEMANTICS.md) — recheck `/`, `%`, bounded
+  conversion and shifts if proof changes an ordinary result or diagnostic.
+- [Indexing](../../../../what/concepts/INDEXING.md) and [slicing](../../../../what/concepts/SLICE.md)
+  — compare checked access, bounds errors and preservation of borrowed access.
+- [Range](INTEGER_SEMANTICS.md#range-compatibility) — revisit `step(0)`
+  and duplicate `try_*` APIs. Separate a failed input condition from an
+  iterator preparation failure that valid arguments cannot rule out.
+- [Type inference](../../../../what/concepts/TYPE_INFERENCE.md#inference-boundaries)
+  and [static checking](../../../../what/TYPE_SYSTEM.md#checking-a-program)
+  — verify local context, ambiguity and termination. Leave general
+  [refinement types](../deferrable/REFINEMENT_TYPES.md) outside this review.
+- [Contracts](../../../../what/concepts/CONTRACTS.md) and
+  [error handling](../../../../what/concepts/ERROR_HANDLING.md) — distinguish
+  admission, assertions, body errors, matching and propagation.
+- [Functions](FUNCTIONS.md) and [traits](../../../../what/concepts/TRAITS.md)
+  — check contract visibility without assuming the proposed
+  [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
+- [Ownership](OWNERSHIP.md) — revisit evidence after mutation, moves on
+  rejection and borrowed outputs when access rules change.
+- [Contextual invocation](EXECUTION_CONTEXT_INVOCATION.md) — defer the timing
+  of admission for delayed execution until immediate calls are settled.
+- [Syntax](../../../syntax/CHECKED_APPLICATION_SYNTAX.md) — resume spelling
+  after selection semantics. The compound `?(` operator was withdrawn.
+  The single `?` proposal conflicts with propagation followed by invocation.

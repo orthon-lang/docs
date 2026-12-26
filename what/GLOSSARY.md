@@ -174,9 +174,11 @@ One of the equivalent syntactic ways to express a language construct. All canoni
 
 ### Checked Application
 
-An open hypothesis for a call that explicitly tests a declared input
-condition and returns a typed `Result`. Rejection occurs before the body
-runs. The same declaration could support ordinary calls with static evidence.
+In the proposed call model, an application that tests a declared
+input condition and returns a typed `Result`. Rejection occurs before the
+body runs. Ordinary application uses the same declaration and body with
+static evidence that the condition holds. Selection between the two
+rules remains open.
 
 - **Source:** [Checked Application research](../how/concepts/research/essential/CHECKED_APPLICATION.md)
 - **See also:** [call](#call), [Result Type](#result-type)
