@@ -28,6 +28,23 @@ All candidates must respect EDR-013's visible semantic transfer; whether candida
 | Transfer a resource while a view into its storage remains active | Reject if transfer invalidates the view or validity cannot be proved | Covered; stable-storage exceptions open |
 | Move a resource into a container then exit scope | Exactly one responsible owner follows the selected lifecycle rules | Cleanup order and partial moves open |
 
+## Indexed element transfer
+
+**Open Ownership question from [Method Kinds M4](EXCLUSIVE_DECLARATIONS.md#review-decisions).**
+Given a collection of uniquely owned buffers, can a caller transfer just
+the element at `items[i]` into a consuming operation? Compare direct
+extraction with an explicit removal operation returning an owned value.
+[Indexing](../../../../what/concepts/INDEXING.md) alone grants no move right.
+
+Under [A2](OWNERSHIP_TRANSFER_OPERATOR.md#prefix-on-the-selected-name),
+`$items[i]` marks the collection and `items[$i]` marks the index.
+Neither selects the element for transfer. Before choosing any spelling,
+specify what remains at the position, which accesses survive, and who
+owns cleanup on success and failure. Test a live view into the collection
+and a second access to the same position. A borrowed element cannot
+supply an owned receiver merely because it appears in an expression.
+Revisit Method Kinds only if this changes how a named receiver is selected.
+
 ## v0.1 Decisions and Dependencies
 
 Specify transfer at assignment, arguments, return, fresh values, branches, partially moved values, and reinitialisation. Determine treatment of copyable values and diagnostics. Depends on type categories; coordinates with borrowing and resource lifecycle.

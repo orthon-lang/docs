@@ -2,9 +2,10 @@
 
 ## Method Kinds review
 
-**Status (2026-12-26).** The author replaced M1 A1 with C. M2 and M3
-remain unchanged. The [Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck)
-clears the transfer visibility objection. Receiver spelling is open.
+**Status (2026-12-26).** M1 C, M2 B, M3 B and M4 A2 are locked for the
+research review. The [Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck)
+clears the transfer visibility objection. Next comes the author summary
+check, then teach-back. Formal acceptance and syntax review remain pending.
 [EDR-013](../../../decision_records/architecture/EDR-013-semantic-model.md)
 and [EDR-016](../../../decision_records/architecture/EDR-016-primitive-blocks.md)
 still govern the language. Sections 1–9 below preserve the earlier alternative.
@@ -45,6 +46,7 @@ Partial moves and the lifetimes of borrowed results remain with
 | M1. Where are access modes visible? | Use the signature alone (A1), repeat both markers or mark only transfers at calls. | **C.** The signature declares the mode. Calls leave both borrows unmarked and explicitly mark transfer from a named owner, including a receiver. A1 was withdrawn because it hid loss of ownership at the last use. |
 | M2. What replaces `new`? | Keep a transforming kind, require a fresh result type, or use value semantics and postconditions. | **B.** A sorted value may equal the original and share storage under [copy-on-write](../../../../what/concepts/COPY_ON_WRITE.md). For reference types, `ensures not (result is self)` rules out the same entity. It guarantees neither recent creation nor disjoint nested state. |
 | M3. Which implementations satisfy a contract? | Require exact modes, permit weaker borrowing, or adapt ownership to borrowing. | **B.** Compare modes per parameter, including the receiver. The public signature governs a call through the contract even when the compiler knows the concrete implementation. |
+| M4. Where is the consuming receiver marked? | Group a prefix expression, use a postfix, mark the method or prefix the selected source name. | **A2.** Write `$b.freeze()` for a binding and `packet.$buffer.freeze()` for a field when moving it is legal. The name determines the source before signature checking. [Indexed elements](OWNERSHIP_TRANSFER.md#indexed-element-transfer) remain with Ownership. |
 
 | Contract parameter | Permitted implementation modes |
 |---|---|
@@ -65,8 +67,24 @@ Given a free function `fn freeze($buffer: Buffer) -> Bytes`, write
 `freeze($b)` for a named owner and `freeze(Buffer.create())` for a fresh
 owned value. Both `b.size()` and `b.append(42)` leave the borrow implicit
 at the call. The signature still determines which access the caller needs.
-The [receiver spelling](OWNERSHIP_TRANSFER_OPERATOR.md#precedence) must identify
-the owner relinquishing access. Last use alone never authorizes a move.
+The selected [receiver spelling](OWNERSHIP_TRANSFER_OPERATOR.md#prefix-on-the-selected-name)
+identifies the owner relinquishing access. Last use alone never authorizes a move.
+
+Illustrative calls in the selected notation follow. Each line starts from
+an independent state with the required access.
+
+```orthon
+b.size()
+b.append(42)
+bytes = $b.freeze()
+bytes = freeze($b)
+bytes = Buffer.create().freeze()
+bytes = packet.$buffer.freeze()
+```
+
+In the final example the source is `packet.buffer`. Moving the whole
+packet would mark `packet` instead. This example is conditional on the
+field being movable. It does not establish a partial move rule.
 
 | Discriminating case | Expected outcome under the proposal |
 |---|---|
@@ -78,11 +96,24 @@ the owner relinquishing access. Last use alone never authorizes a move.
 | Implement a contract's `~self` with `self`. Reverse the modes. | Allow the first direction if all other obligations hold. Reject the reverse. Check the public exclusive requirement through both generic and dynamic dispatch. |
 | Implement `$self` with `self` or `~self`, or the reverse. | Reject all four mismatches. No implicit ownership adapter exists. |
 
-These are specification tests. Before convergence, complete the
-[interaction checks](../../../gates/_language-design.md#type-system-compatibility)
-and validation gates, and obtain author sign-off. Coordinate the replacement
-of the receiver tags in EDR-013 and EDR-016 with the proposed member matching
-rule in [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
+These are specification tests. See the [review evidence](../../../gates/DECISION_LOG.md#method-kinds-review-evidence)
+for the interaction checks and limits of validation.
+
+### Decision scope and return point
+
+The semantic amendment would replace the receiver classification in
+EDR-013 decision 3 and the function tags in EDR-016 with parameter modes.
+Invariant 6 remains in force. Coordinate the matching rule with decision 19
+of the proposed [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
+The [syntax queue](../../../syntax/README.md#decision-queue) retains A2 as
+the preferred spelling. Neither a new effect system nor a general right
+to move out of a collection follows from this review.
+
+Resume with the decision summary. Reopen M4 if a named receiver cannot be
+identified before type checking. Reopen M3 if mode weakening would relax
+a caller obligation or grant an unsupported result lifetime. Otherwise
+keep the remaining Ownership and syntax work in the linked reviews.
+Complete validation and explicit human sign-off before filing an EDR.
 
 ### Related reviews
 

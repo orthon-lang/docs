@@ -89,7 +89,7 @@ remains open.
 
 ### Precedence
 
-**Open receiver question.** [Method Kinds M1 C](EXCLUSIVE_DECLARATIONS.md#review-decisions)
+**Receiver alternatives.** [Method Kinds M1 C](EXCLUSIVE_DECLARATIONS.md#review-decisions)
 requires a visible transfer when a named owner supplies `$self`. Compare
 the following alternatives for `fn freeze($self) -> Bytes`. Each row must
 transfer the same value as `freeze($buffer)` would in function notation.
@@ -116,7 +116,9 @@ an owned temporary. These tests do not settle partial moves.
 
 #### Prefix on the selected name
 
-**Author proposal, open.** Read each line independently. Assume `send`
+**M4 A2 selected for review, syntax acceptance pending.** The marker
+selects a name before any following member access or call. Read each
+line independently. Assume `send`
 consumes its argument or receiver and `b` is an owned field of `a`.
 
 ```orthon
@@ -149,10 +151,9 @@ Two checks distinguish this proposal from nearby alternatives.
   not an owned field. If a callable field can move, the marker would
   select that field. Check this case when reviewing callable fields.
 - An indexed element in `items[i]` has no final name. `$items[i]` marks
-  the collection and `items[$i]` marks the index. If an element can be
-  moved directly, compare a grouped form such as `$(items[i])` with
-  `items[i]$`. [Indexing](../../../../what/concepts/INDEXING.md) alone
-  does not grant ownership.
+  the collection and `items[$i]` marks the index. The
+  [Ownership review](OWNERSHIP_TRANSFER.md#indexed-element-transfer)
+  will determine whether a direct element move is legal.
 
 Moving a field requires an independent [partial move rule](OWNERSHIP_TRANSFER.md).
 For example, check whether `a` may be used as a whole after `send(a.$b)`.
@@ -284,8 +285,8 @@ let d3 = delegate($items)         // $ required — items is a named binding
   for ownership transfer.
 - **No direct English mnemonic** — the meaning must be memorized rather than
   inferred from the word.
-- **Precedence must be learned** — the choice between `$(a.b)` and
-  `($a).b` determines which value moves.
+- **Source selection must be learned** — `a.$b` selects the field,
+  while `$a.b` selects the whole receiver.
 - **Requires the fresh-value exemption rule** — otherwise `delegate(List())`
   would need `$`, defeating the conciseness goal.
 
@@ -295,8 +296,8 @@ let d3 = delegate($items)         // $ required — items is a named binding
 
 - **`move` keyword** — the baseline alternative from which this hypothesis
   departs. May remain as a secondary/documentation form.
-- **Postfix `a$`** — reopened for [receiver access](#precedence). Compare
-  operand boundaries in a chain with consistency across free and method calls.
+- **Postfix `a$`** — considered for [receiver access](#precedence).
+  A2 keeps the prefix position in signatures, arguments and receivers.
 - **`@ownership` metaproperty** — a separate, competing hypothesis (see
   [`OWNERSHIP_METAPROPERTY.md`](OWNERSHIP_METAPROPERTY.md)). More verbose but
   more self-documenting. Uses the `@` operator as a universal metaproperty
@@ -331,3 +332,4 @@ let d3 = delegate($items)         // $ required — items is a named binding
 | 2026-07-26 | Hypothesis created. `$` proposed as candidate syntax for the ownership transfer concept. `move` remains the concept name; `$` is one possible concrete syntax. `DELEGATE.md`, `OWNERSHIP.md`, and other files continue to use `move` as the concept term. |
 | 2026-11-29 | The author selected `$source` as the working transfer form for further review and flagged the conflict with dollar-prefixed interpolation. |
 | 2026-12-26 | M1 C retains explicit moves at calls. Receiver spelling remains open. The earlier tight-prefix claim contradicted its `$(a.b)` example. Both parses are now distinguished. |
+| 2026-12-26 | M4 A2 selected for named sources, including fields. Indexed element transfer moved to the Ownership review. Final spelling remains subject to the syntax pipeline. |
