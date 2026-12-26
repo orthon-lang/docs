@@ -46,7 +46,7 @@ Leave general proof search, library redesign and final grammar to the
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
-| 5 | Current | [Eight evaluation invariants](#application-and-evaluation) agreed for review. Resolve [ownership on rejection](#ownership-on-rejection), borrowed results and composition with body errors. |
+| 5 | Current | [Evaluation order](#application-and-evaluation) and [ownership on rejection](#ownership-on-rejection) agreed for review. Resolve [borrowed results](#borrowed-results) and composition with body errors. |
 | 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
@@ -163,7 +163,7 @@ Contextual invocation and the point at which it checks inputs remain open.
 
 ### Ownership on rejection
 
-**Question 5 — proposal.** A completed move into an argument transfers
+**Question 5 — agreed for review.** A completed move into an argument transfers
 responsibility at argument evaluation. The source stays moved on both
 paths. On rejection, an operation that promises recovery transfers the
 resource into its declared [error payload](../../../../what/concepts/ERROR_HANDLING.md#core-result-type).
@@ -197,7 +197,7 @@ original binding never becomes valid again automatically.
 |---|---|
 | The contract declares only `InvalidSize(used)`. | The error owns no buffer. The moved argument is cleaned up on rejection. |
 | `seal($buffer, readSize()?)` exits while reading the size. | Admission never ran. Clean up the already moved input. Evaluate the fallible size first in a separate statement to avoid moving before that decision. |
-| The operation borrows a resource. | The caller remains the owner. A call-only borrow ends after its last required use. An escaping view in either variant needs a valid lifetime. |
+| The operation borrows a resource. | The caller remains the owner. See the [borrowed results proposal](#borrowed-results) for restrictions that can survive the call. |
 | The body fails after admission. | Only the body's own contract can promise recovery at that point. |
 
 An implicit rollback would make the source binding depend on the outcome,
@@ -206,6 +206,67 @@ all inputs to every error would change E and retain unwanted resources.
 Explicit recovery uses ordinary [ownership transfer](OWNERSHIP_TRANSFER.md)
 and preserves `Result<R, E>`. Its cost is a payload-bearing error when a
 caller needs to retry.
+
+### Borrowed results
+
+**Question 5 — proposal for v0.1.** Suppose `header` borrows a buffer
+and returns a shared [Span](../../../../what/concepts/SPAN.md) on success.
+The rejection contains only a size. In this pseudocode, `inspect` retains
+no view, `clear` needs exclusive access and no other borrows are active.
+
+```text
+match header(buffer, n) {
+    Ok(view) => {
+        inspect(view)
+        // buffer.clear() would conflict with the named view here
+    }
+    Error(TooShort(size)) => {
+        buffer.clear()                // allowed, size is independent
+    }
+}
+buffer.clear()                        // allowed after either arm completes
+```
+
+Use the [ordinary borrow rules](OWNERSHIP_BORROW_SCOPES.md) for each
+payload of `Result<R, E>`. Wrapping a view preserves its source, access
+mode and lifetime limit. Checking admission cannot extend a borrow.
+The compiler must prove the source relationship for every possible
+borrow and reject an unprovable escape. In particular, neither variant
+may return a view into a local buffer destroyed on exit.
+
+1. **At the call.** A temporary input borrow covers argument evaluation,
+   admission and any body or error construction that uses it. Release it
+   after the operation and required cleanup if no dependency survives.
+2. **Before distinguishing variants.** A stored result must respect all
+   possible source restrictions while it can contain the corresponding
+   views. For example, reject `buffer.clear()` between
+   `let r = header(buffer, n)` and a later use of `r`. The last read alone
+   does not end a named borrow in the proposed lexical model.
+3. **After a consuming match.** Check each arm against the dependencies
+   its payload retains, including cleanup and any value passed onward.
+   A named view restricts conflicting access through its lexical scope.
+   An independent error leaves no restriction from the successful variant.
+   A [borrowed match](../../../../what/concepts/PATTERN_MATCHING.md#binding-and-ownership)
+   leaves the original result live and cannot discharge its restrictions.
+4. **On propagation.** With `let view = header(buffer, n)?`, success carries
+   the borrow into `view`. An error returned to the caller must satisfy
+   the enclosing function's lifetime contract. Apply the same rule if
+   E itself contains a view. An owned error carrying a moved buffer is
+   a transfer, distinct from an error borrowing that buffer.
+
+| Change one condition | Expected outcome |
+|---|---|
+| Replace the independent size with a shared view in the error arm. | Reject clearing the buffer while that view is bound. |
+| Return the matched view from the arm into an outer binding. | Preserve its dependency there if the owner and borrow scope permit the escape. Otherwise reject. |
+| Replace the shared view with an exclusive view. | Also reject a competing read through the owner. |
+| Read a named view for the last time before the end of its block. | Keep the restriction through block cleanup. Use a narrower block for earlier release. |
+
+**Review dependency.** [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility)
+uses last use for `Span`. The [Ownership review](OWNERSHIP_BORROW_SCOPES.md)
+uses lexical boundaries for named views. Reconcile this difference before
+convergence. Keep the same lifetime rule for a direct view and its checked
+counterpart. [EDR-064](../../../decision_records/architecture/EDR-064-span.md)
+requires a valid backing store under either choice.
 
 ### One call form under review
 
@@ -377,7 +438,7 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at [question 5 — ownership on rejection](#ownership-on-rejection) in the
+Resume at [question 5 — borrowed results](#borrowed-results) in the
 [review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
