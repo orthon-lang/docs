@@ -46,7 +46,7 @@ Leave general proof search, library redesign and final grammar to the
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
-| 5 | Current | [Evaluation order](#application-and-evaluation) and [ownership on rejection](#ownership-on-rejection) agreed for review. Resolve [borrowed results](#borrowed-results) and composition with body errors. |
+| 5 | Current | [Evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection) and [borrowed results](#borrowed-results) agreed for review. Resolve [composition with body errors](#nested-results). |
 | 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
@@ -143,8 +143,8 @@ select another overload.
 
 **Still under review.** For omitted parameters, evaluate
 [call-time defaults](../../../decision_records/architecture/EDR-065-named-and-optional-parameters.md)
-after supplied arguments in parameter declaration order. For a body
-returning its own `Error(f)`, test `Ok(Error(f))` in the checked case.
+after supplied arguments in parameter declaration order. See
+[nested results](#nested-results) for recoverable failures after admission.
 Admission does not catch system errors.
 
 | Review case | Proposed observable outcome |
@@ -209,7 +209,7 @@ caller needs to retry.
 
 ### Borrowed results
 
-**Question 5 — proposal for v0.1.** Suppose `header` borrows a buffer
+**Question 5 — agreed for review.** Suppose `header` borrows a buffer
 and returns a shared [Span](../../../../what/concepts/SPAN.md) on success.
 The rejection contains only a size. In this pseudocode, `inspect` retains
 no view, `clear` needs exclusive access and no other borrows are active.
@@ -227,32 +227,33 @@ match header(buffer, n) {
 buffer.clear()                        // allowed after either arm completes
 ```
 
-Use the [ordinary borrow rules](OWNERSHIP_BORROW_SCOPES.md) for each
-payload of `Result<R, E>`. Wrapping a view preserves its source, access
-mode and lifetime limit. Checking admission cannot extend a borrow.
-The compiler must prove the source relationship for every possible
-borrow and reject an unprovable escape. In particular, neither variant
-may return a view into a local buffer destroyed on exit.
+Apply the [ordinary borrow rules](OWNERSHIP_BORROW_SCOPES.md) through
+seven invariants.
 
-1. **At the call.** A temporary input borrow covers argument evaluation,
-   admission and any body or error construction that uses it. Release it
-   after the operation and required cleanup if no dependency survives.
-2. **Before distinguishing variants.** A stored result must respect all
+1. **Lifetime.** A returned view cannot outlive its owner or permitted
+   borrow scope. A temporary borrow covers every use during argument
+   evaluation, admission, execution and cleanup.
+2. **Wrapping.** Wrapping a view in `Result` preserves its source, access
+   mode and lifetime limit.
+3. **Before distinguishing variants.** A stored result must respect all
    possible source restrictions while it can contain the corresponding
    views. For example, reject `buffer.clear()` between
    `let r = header(buffer, n)` and a later use of `r`. The last read alone
    does not end a named borrow in the proposed lexical model.
-3. **After a consuming match.** Check each arm against the dependencies
+4. **After a consuming match.** Check each arm against the dependencies
    its payload retains, including cleanup and any value passed onward.
    A named view restricts conflicting access through its lexical scope.
    An independent error leaves no restriction from the successful variant.
    A [borrowed match](../../../../what/concepts/PATTERN_MATCHING.md#binding-and-ownership)
    leaves the original result live and cannot discharge its restrictions.
-4. **On propagation.** With `let view = header(buffer, n)?`, success carries
+5. **On propagation.** With `let view = header(buffer, n)?`, success carries
    the borrow into `view`. An error returned to the caller must satisfy
-   the enclosing function's lifetime contract. Apply the same rule if
-   E itself contains a view. An owned error carrying a moved buffer is
-   a transfer, distinct from an error borrowing that buffer.
+   the enclosing function's lifetime contract.
+6. **Symmetry.** Both `Ok` and `Error` can carry borrowed views under
+   the same rules. A moved buffer in an error is an owned payload.
+7. **Static proof.** Reject any escape whose source, access or lifetime
+   cannot be proved safe. Neither variant can return a view into a local
+   buffer destroyed on exit.
 
 | Change one condition | Expected outcome |
 |---|---|
@@ -267,6 +268,63 @@ uses lexical boundaries for named views. Reconcile this difference before
 convergence. Keep the same lifetime rule for a direct view and its checked
 counterpart. [EDR-064](../../../decision_records/architecture/EDR-064-span.md)
 requires a valid backing store under either choice.
+
+### Nested results
+
+**Question 5 — proposal for v0.1.** Apply the same rule for every R.
+When the body declares `R = Result<T, F>`, ordinary application yields
+`Result<T, F>` with proof of admission. Checked application yields
+`Result<Result<T, F>, E>`. The outer tag records whether the call was
+admitted. Only the inner tag reports the outcome of an admitted body.
+
+In this pseudocode a rejected destination returns the unsent packet.
+A transport failure after admission can mean a lost acknowledgement.
+Blindly retrying that case could duplicate a delivery.
+
+```text
+fn send($packet: Packet, address: String) -> Result<Receipt, TransportError>
+    requires address != "" else Rejected($packet)
+    return transmit($packet, address)
+
+match send($packet, address) {
+    Error(Rejected(unsent)) => keepForRetry($unsent)
+    Ok(Error(failure))     => inspectDelivery(failure)
+    Ok(Ok(receipt))        => record(receipt)
+}
+```
+
+Check each case independently. Even a proven nonempty address cannot
+guarantee delivery. With no expected type the outer layer remains present.
+An expected `Result<Receipt, TransportError>` requires proof of admission.
+An expected `Receipt` alone cannot remove either error obligation.
+
+**Explicit composition.** At an API boundary a caller may expose a single
+[named sum](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) for the
+two errors. The following pseudocode consumes the stored result once.
+
+```text
+type SendError = Refused(Rejected) | Delivery(TransportError)
+
+let outcome = send($packet, address)
+let flat: Result<Receipt, SendError> = match outcome {
+    Error(rejection) => Error(Refused($rejection))
+    Ok(Error(f))     => Error(Delivery(f))
+    Ok(Ok(receipt))  => Ok(receipt)
+}
+```
+
+The conversion must preserve ownership and borrowing. A caller may also
+choose a common error type that discards origin if its contract permits it.
+When E and F coincide, the existing [result combinator](../../../../what/concepts/ERROR_HANDLING.md#result-combinators)
+`outcome.and_then(identity)` suffices with a suitable identity function.
+Implicit flattening would lose provenance in that case or require an
+extra generated sum. It would also change the generic call rule when R
+happens to specialize to a result.
+
+One [propagation](../../../../what/concepts/ERROR_HANDLING.md#named-function-equivalents)
+step on a stored checked outcome returns the inner result on admission
+and propagates only the outer error to a compatible caller. It never
+unwraps both layers. No new operator or implicit error conversion is proposed.
 
 ### One call form under review
 
@@ -399,8 +457,8 @@ ambiguities by the existing local inference rules before proving admission.
   failures of the body in its result. Review whether EDR-020 needs an
   amendment to expose an admission error separately in the signature.
   A valid file path cannot prove that
-  a read will succeed. If R is already `Result<T, F>`, direct composition
-  yields `Result<Result<T, F>, E>`. Test whether that cost is acceptable.
+  a read will succeed. Compare [nested results](#nested-results) with
+  explicit composition at the caller's boundary.
   Never catch [system errors](../../../../what/concepts/SYSTEM_ERROR.md).
 - [Traits](../../../../what/concepts/TRAITS.md) describe capabilities of
   types. A zero divisor cannot revoke an implementation for `Int`. Test
@@ -438,7 +496,7 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at [question 5 — borrowed results](#borrowed-results) in the
+Resume at [question 5 — nested results](#nested-results) in the
 [review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).

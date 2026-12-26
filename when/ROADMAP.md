@@ -438,9 +438,11 @@ identify prior decisions.
         Rejection skips the body and preserves completed argument effects.
   - [x] Agree on [ownership on rejection](../how/concepts/research/essential/CHECKED_APPLICATION.md#ownership-on-rejection).
         A completed move stands. An operation can return the resource in its typed error.
-  - [ ] Resume question 5 at [borrowed results](../how/concepts/research/essential/CHECKED_APPLICATION.md#borrowed-results).
-        Reconcile named view lifetimes with the Span example in Integer Semantics.
-        Check body failures and operator
+  - [x] Agree on [seven borrow invariants](../how/concepts/research/essential/CHECKED_APPLICATION.md#borrowed-results).
+        Both result variants preserve the ordinary lifetime and access rules.
+  - [ ] Resume question 5 at [nested results](../how/concepts/research/essential/CHECKED_APPLICATION.md#nested-results).
+        Decide how admission and body errors compose. Reconcile named view
+        lifetimes with the Span example in Integer Semantics. Check operator
         equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
