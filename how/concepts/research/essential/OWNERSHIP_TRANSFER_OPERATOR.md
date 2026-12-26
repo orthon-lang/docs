@@ -94,8 +94,9 @@ requires a visible transfer when a named owner supplies `$self`. Compare
 the following alternatives for `fn freeze($self) -> Bytes`. Each row must
 transfer the same value as `freeze($buffer)` would in function notation.
 
-| Candidate | Receiver | Field as receiver, if moving the field is legal | Cost |
+| Candidate | Receiver | Field as receiver, if moving the field is legal | Trade-off |
 |---|---|---|---|
+| [Prefix on the selected name](#prefix-on-the-selected-name) | `$buffer.freeze()` | `packet.$buffer.freeze()` | The same marker precedes a local name or a field. The member grammar must admit a marked field after a dot. |
 | Tight prefix | `$buffer.freeze()` | `$(packet.buffer).freeze()` | A prefix binds more tightly than the dot. `$packet.buffer` would mark the whole packet. |
 | Grouped prefix with tighter member access | `($buffer).freeze()` | `($packet.buffer).freeze()` | Explicit grouping preserves the operand boundary at the cost of parentheses. |
 | Postfix | `buffer$.freeze()` | `packet.buffer$.freeze()` | The boundary is visible immediately before the call. Compare the different position in `freeze($buffer)`. |
@@ -112,6 +113,50 @@ Test `Buffer.create().freeze()` (fresh receiver), `buffer.sorted().freeze()`
 (fresh owned result with the original still usable), and a marked transfer
 followed by another call on the result. A borrowed view never qualifies as
 an owned temporary. These tests do not settle partial moves.
+
+#### Prefix on the selected name
+
+**Author proposal, open.** Read each line independently. Assume `send`
+consumes its argument or receiver and `b` is an owned field of `a`.
+
+```orthon
+other = $a
+send($a)
+return $a
+$a.send()
+other = a.$b
+send(a.$b)
+a.$b.send()
+for x in $a { inspect(x) }
+```
+
+The marker precedes the name that selects the source. In `a.$b` the
+source is the field at path `a.b`, even though only its last name is
+marked. In `$a.b` the source is `a` itself. Whether subsequent access to
+`b` is legal is a separate check. The rule must never choose between the
+two sources by looking up the signature of `send`.
+
+| Test | Prefix on the selected name | Postfix on the source |
+|---|---|---|
+| Consume the receiver | `$a.send()` | `a$.send()` |
+| Consume the field | `a.$b.send()` | `a.b$.send()` |
+| Pass the field to a function | `send(a.$b)` | `send(a.b$)` |
+| Select a field below an index | `items[i].$b.send()` | `items[i].b$.send()` |
+
+Two checks distinguish this proposal from nearby alternatives.
+
+- `a.$send()` cannot transfer `a`. If `send` is a method, its name is
+  not an owned field. If a callable field can move, the marker would
+  select that field. Check this case when reviewing callable fields.
+- An indexed element in `items[i]` has no final name. `$items[i]` marks
+  the collection and `items[$i]` marks the index. If an element can be
+  moved directly, compare a grouped form such as `$(items[i])` with
+  `items[i]$`. [Indexing](../../../../what/concepts/INDEXING.md) alone
+  does not grant ownership.
+
+Moving a field requires an independent [partial move rule](OWNERSHIP_TRANSFER.md).
+For example, check whether `a` may be used as a whole after `send(a.$b)`.
+The choice of spelling grants no additional access.
 
 ### Fresh-Value Exemption
 
