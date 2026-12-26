@@ -31,6 +31,7 @@ specific failure mode each one prevents.
 | Concept Design Review (8-step) | Procedure | EDR-007, EDR-088 | Unstructured, inconsistent concept design | Variable quality across language concepts |
 | [Follow Main Topic](process/FOLLOW_MAIN_TOPIC.md) | Procedure | [EDR-110](decision_records/process/EDR-110-follow-main-topic.md) | Scope drift during agent-assisted review | Discoveries displace the original decision and its exit criteria |
 | [One Question at a Time](process/ONE_QUESTION_AT_A_TIME.md) | Procedure | [EDR-111](decision_records/process/EDR-111-one-question-at-a-time.md) | Ambiguous approval of several choices | Corrections leave dependent decisions in force |
+| [Iteration Sync](process/ITERATION_SYNC.md) | Procedure | [EDR-112](decision_records/process/EDR-112-iteration-sync.md) | Unpublished work after an iteration | Other sessions resume from stale revisions |
 | Syntax Pipeline | Procedure | EDR-087 | Deferred syntax decisions lost or decided ad hoc | Syntax chosen without the existing gates; overloaded symbols recur |
 | [Syntax Exceptions Registry](SYNTAX_EXCEPTIONS.md) | Process control | EDR-100 | Unrecorded context-dependent syntax and forgotten collision history | Invisible design debt silently weakens the one-syntactic-element/one-responsibility rule |
 | [Type System](../what/TYPE_SYSTEM.md) | Normative specification | [EDR-107](decision_records/process/EDR-107-type-system-reference.md) | Conflicting static rules across concepts | Checker behavior can silently determine language semantics |
@@ -73,6 +74,7 @@ flowchart TD
     EDR-107 -.-> EDR-011
     EDR-110["EDR-110: Follow Main Topic"] -.-> EDR-011
     EDR-111["EDR-111: One Question at a Time"] -.-> EDR-011
+    EDR-112["EDR-112: Iteration Sync"] -.-> EDR-011
     EDR-100 -.-> EDR-011
     TLR -.-> EDR-011
 ```
@@ -84,8 +86,10 @@ Dotted arrows: inventory reference (Process Inventory catalogues the tool).
 
 ## Coverage Map
 
-[Follow Main Topic](process/FOLLOW_MAIN_TOPIC.md) applies to
-agent-assisted reviews at every milestone. Other tools vary by milestone.
+[Follow Main Topic](process/FOLLOW_MAIN_TOPIC.md) and
+[One Question at a Time](process/ONE_QUESTION_AT_A_TIME.md) apply to
+agent-assisted reviews at every milestone. [Iteration Sync](process/ITERATION_SYNC.md)
+applies whenever an iteration changes repository files.
 
 | Milestone | Tools Active |
 |-----------|-------------|

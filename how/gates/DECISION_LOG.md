@@ -6565,3 +6565,32 @@ current and pending items. The procedure adds no second queue.
 
 **Pass.** The scope procedure selects the question. The dialogue procedure
 defines how to settle it. Each rule has a single home.
+
+---
+
+## Entry: Iteration Sync (EDR-112)
+
+**Date:** 2026-12-26
+
+**Process:** [Iteration synchronization](../process/ITERATION_SYNC.md)
+under [EDR-112](../decision_records/process/EDR-112-iteration-sync.md).
+
+### User value — Working Backwards
+
+**Pass.** An author resuming work elsewhere needs a remote commit that
+contains the reviewed documents. Comparing branch tips verifies delivery.
+
+### Logical consistency — Socratic Method
+
+**Pass.** A task branch can be pushed while its merge remains undecided.
+A research hypothesis stays open after publication.
+
+### Conceptual simplicity — Scientific Method
+
+**Pass.** A read-only reply has no repository change and triggers no
+publication. Several related edits can be checked and published together.
+
+### Long-term maintainability — Einstein's Method
+
+**Pass.** Pull, isolate changes, commit, push and verify. The configured
+branch supplies the destination without a project-specific Git service.

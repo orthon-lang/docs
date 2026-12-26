@@ -77,6 +77,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/process/DECISION_PROCESS.md` | How | One-page decision authority — who decides what, using which criteria |
 | `how/process/FOLLOW_MAIN_TOPIC.md` | How | Review scope, question routing, dependencies and resumption (EDR-110) |
 | `how/process/ONE_QUESTION_AT_A_TIME.md` | How | Individual decisions, corrections, syntax routing and the Decision Summary Check (EDR-111) |
+| `how/process/ITERATION_SYNC.md` | How | Pull, commit, push and verify after each iteration that changes repository files (EDR-112) |
 | `how/process/DECISION_PIPELINE.md` | How | 10-question pipeline — pre-filter before detailed concept design |
 | `how/process/DIALECTICAL_METHOD.md` | How | Dialectical method — reconstruct axes, overlay Orthon, name trade-off and new contradiction |
 | `how/EXPLORING_THE_DOCS.md` | How | Using `graphify` to build a queryable knowledge graph of this repository for orientation and research |
@@ -199,6 +200,7 @@ Before finalizing any new or modified design document:
 4. Use fenced code blocks with `orthon` as the language tag for Orthon code.
 5. Use `text` for non-Orthon structural diagrams.
 6. Keep table of contents in sync if the document uses one.
+7. Complete [Iteration Sync](how/process/ITERATION_SYNC.md) before the final reply when repository files changed.
 
 ---
 
@@ -500,6 +502,15 @@ branch into `main` and push it, and then, once the merge has landed on `main`, o
 to delete the task branch both locally and on `origin`. The reminder is the agent's
 responsibility, but merging into `main` and deleting a branch remain the author's
 decisions — never do either without an explicit go-ahead.
+
+### 11.7 Iteration Sync
+
+Under [EDR-112](how/decision_records/process/EDR-112-iteration-sync.md),
+follow [Iteration Sync](how/process/ITERATION_SYNC.md) whenever an iteration
+changes repository files. Pull, commit by intention, push the current branch
+and verify publication before the final reply. No separate request is
+needed. Preserve unrelated edits and report any incomplete step. Branch
+merges and deletion remain subject to §11.6.
 
 ---
 
