@@ -45,8 +45,8 @@ Leave general proof search, library redesign and final grammar to the
 | 1 | Agreed for review | How many declarations and bodies? One of each, with ordinary and checked application rules. |
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
-| 4 | Current | [Which evidence is mandatory and decidable?](#minimum-static-evidence) Test an unchanged guard and a write that invalidates it. Check ambiguity, overloads and generic arguments. |
-| 5 | Pending | What executes on each path? Test single evaluation, multiple failing predicates, error payloads, body failures, effects, moves and borrowed results. |
+| 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
+| 5 | Current | [What executes on each path?](#application-and-evaluation) Test single evaluation, multiple failing predicates, error payloads, body failures, effects, moves and borrowed results. |
 | 6 | Pending | What contract survives abstraction? Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
 | 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
 
@@ -109,21 +109,61 @@ evidence cannot be handled by returning E.
 
 ### Application and evaluation
 
-1. Resolve the same declaration using ordinary argument and receiver
-   rules. Neither the expected result wrapper nor proof success selects
-   a different implementation.
-2. Evaluate arguments once in the ordinary order. Bind the receiver and
-   arguments so the decision and body observe the same relevant state.
-   Evidence expires across a mutation that can invalidate it.
-3. For ordinary application, require evidence from a specified, decidable
-   set of rules before accepting the program. Evaluate the body once.
-4. For checked application, reject before entering the body on failed
-   admission. Otherwise execute the same body once and wrap its result
-   in `Ok`. Argument effects already performed are not rolled back.
+**Question 5 — proposal for immediate calls.** The following pseudocode
+assumes that `readA()` and `readB()` each log a read and return an integer.
+Treat each line as a separate program.
 
-An optimizer may remove a redundant test or fold a known rejection.
-It cannot make an ordinary call legal, change its selected declaration
-or change the checked expression's type.
+```text
+let r = divide(readA(), readB())       // read A, read B, test b, run body only if admitted
+let s = divide(readA(), 0)             // read A, then Error(DivisionByZero)
+let t: Int = divide(readA(), 0)        // static rejection, no execution
+```
+
+**Before execution.** Resolve the declaration, bind argument positions
+and select the application rule. Check types, access, effects and bounds.
+For ordinary application, require proof for the inputs as they will reach
+the body, accounting for effects of argument evaluation. Failure to prove
+admission rejects the program before any effects. Proof success cannot
+select another overload.
+
+**At execution.**
+
+1. Evaluate the callee or receiver once, then each supplied argument once
+   in source order, including named arguments. Preserve the
+   [eager left-to-right order](../../../../what/SEMANTIC_MODEL.md#evaluation).
+   Use [call-time defaults](../../../decision_records/architecture/EDR-065-named-and-optional-parameters.md)
+   only for omitted arguments. For v0.1, propose evaluating those defaults
+   after explicit arguments in parameter declaration order. If evaluation
+   exits early, for example through `?`, skip all remaining steps.
+2. Test recoverable conditions against the bound inputs immediately before
+   body entry. Ordinary application already has proof. For checked application
+   test in declaration order, stop at the first failure, construct only its
+   error from those inputs and return `Error(e)`. The body never runs on
+   rejection. A later condition may depend on an earlier successful test.
+3. On admission, run the same body once with the bound inputs. Preserve
+   the relevant state between the decision and entry. For a normal result
+   `r`, return `r` for ordinary application and `Ok(r)` for checked
+   application. A body returning its own `Error(f)` produces `Ok(Error(f))`
+   in the checked case. Admission does not catch system errors.
+
+**Effects and access.** Rejection preserves completed argument effects.
+An explicit [move](../../../../what/SEMANTIC_MODEL.md#ownership) into a
+bound argument consumes the source even on rejection. Apply ordinary
+cleanup to owned inputs that do not escape. Release call-only borrows
+when the call ends. An escaping borrow in either result variant must
+satisfy the original access and lifetime rules.
+
+| Review case | Proposed observable outcome |
+|---|---|
+| The first argument propagates an error with `?`. | The caller exits before the second argument, admission or the body. |
+| Both recoverable conditions would fail. | Only the first condition and its error constructor run. |
+| A resource moves into a call that rejects a later size argument. | The source stays moved. If the error carries no resource, ordinary cleanup releases it once. |
+| Checked lookup returns a borrowed element. | A live successful borrow restricts conflicting access. An error containing only the index and length carries no borrow. |
+
+An optimizer may elide a redundant test or fold a known rejection only
+while preserving observable effects, evaluation order, ownership and
+the selected result type. Checking early to skip an expensive argument
+would change the behavior of `divide(readA(), 0)`.
 
 Start with immediate [call](../../../../what/PRIMITIVE_BLOCKS.md#323-call).
 The checked form can bind arguments, branch on admission and use the
@@ -202,12 +242,12 @@ result, where the caller must be able to distinguish the two failures.
 
 ### Minimum static evidence
 
-**Question 4 — proposal for v0.1.** For an immediate call expecting R,
+**Question 4 — agreed minimum for the v0.1 review.** For an immediate call expecting R,
 substitute the bound arguments into the declared condition. Require a
 local proof from the following sources. An operation without a recoverable
 condition keeps its existing call rules.
 
-| Source | Proposed minimum | Example |
+| Source | Minimum for review | Example |
 |---|---|---|
 | Known values | Literals and mandatory constant results, including unchanged local bindings to those values. Optional folding supplies no evidence. | `3 != 0` holds and `0 != 0` fails. |
 | Enforced guarantees | Visible type bounds and conditions established on every entry to the current body, through proof or a mandatory successful check. | A bounded unsigned integer is nonnegative but may be zero. Inside `divide`, admission establishes `b != 0`. |
@@ -302,7 +342,7 @@ Test each candidate against the same cases.
 
 ## Open questions
 
-Resume at [question 4](#minimum-static-evidence) in the
+Resume at [question 5](#application-and-evaluation) in the
 [review queue](#review-scope-and-progress). The review must also
 determine whether a separate rejection clause satisfies the explicit
 fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
@@ -334,6 +374,9 @@ retain their own scope.
   rejection and borrowed outputs when access rules change.
 - [Contextual invocation](EXECUTION_CONTEXT_INVOCATION.md) — defer the timing
   of admission for delayed execution until immediate calls are settled.
+- [Conditional return](../../../syntax/CONDITIONAL_RETURN_SYNTAX.md) —
+  `return 0 if b == 0` should preserve the continuing path of the expanded
+  guard. Its spelling is independent of the accepted review direction on evidence.
 - [Syntax](../../../syntax/CHECKED_APPLICATION_SYNTAX.md) — resume spelling
   after selection semantics. The compound `?(` operator was withdrawn.
   The single `?` proposal conflicts with propagation followed by invocation.

@@ -431,8 +431,11 @@ identify prior decisions.
   - [x] Agree on [default call inference](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review).
         An immediate call with recoverable admission and no expected type
         yields `Result<R, E>` even under a guard. An expected R requires proof.
-  - [ ] Resume the separate call review at [question 4](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence).
-        Settle mandatory evidence and invalidation. Recheck operator
+  - [x] Agree on [minimum evidence](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence)
+        for the review. Use known values, enforced guarantees and stable
+        control-flow facts with limited interval reasoning.
+  - [ ] Resume the separate call review at [question 5](../how/concepts/research/essential/CHECKED_APPLICATION.md#application-and-evaluation).
+        Settle evaluation order, rejection and ownership. Recheck operator
         equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
