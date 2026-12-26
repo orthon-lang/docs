@@ -76,6 +76,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/gates/DECISION_VALIDATION.md` | How | Six independent validation gates for language design decisions |
 | `how/process/DECISION_PROCESS.md` | How | One-page decision authority — who decides what, using which criteria |
 | `how/process/FOLLOW_MAIN_TOPIC.md` | How | Review scope, question routing, dependencies and resumption (EDR-110) |
+| `how/process/ONE_QUESTION_AT_A_TIME.md` | How | Individual decisions, corrections, syntax routing and the Decision Summary Check (EDR-111) |
 | `how/process/DECISION_PIPELINE.md` | How | 10-question pipeline — pre-filter before detailed concept design |
 | `how/process/DIALECTICAL_METHOD.md` | How | Dialectical method — reconstruct axes, overlay Orthon, name trade-off and new contradiction |
 | `how/EXPLORING_THE_DOCS.md` | How | Using `graphify` to build a queryable knowledge graph of this repository for orientation and research |
@@ -451,45 +452,12 @@ blockers across switches, sessions and context compaction.
 
 ### 11.3 One Question at a Time
 
-When reviewing a concept or design document with the author:
-
-1. Restate the author's questions and list them first (numbered).
-2. Answer them **one at a time**, never all at once; wait for the author's follow-up
-   on the current question.
-3. Iterate on that single question until the outcome is **LOCKED** — a document
-   clarification, a partial or full concept revision plus EDR, or an explicit
-   "not a problem — skip".
-4. State the lock explicitly, identify the next question in the primary
-   queue and ask whether to proceed. When the queue is exhausted, check
-   the exit criteria under §11.2. Report blockers or restore missing work
-   to the queue. Proceed to step 7 only when the criteria are met.
-5. Compact the context between questions when the session grows long.
-6. Route questions introduced mid-review under §11.2 before pursuing them.
-7. **Decision Summary Check.** When the review meets its exit criteria,
-   give a concise, plain-language summary of every resolved question,
-   invite the author to correct anything that does not match their intent,
-   and ask whether any assumption behind the summary feels wrong — not just
-   factual slips. The agent formulates this summary; the author does not need
-   to formulate it first. For hypothesis and concept reviews, the separate
-   teach-back gate in §11.5 follows this check.
-
-   Treat a silent or approving reply as confirmation. A correction scoped to
-   one question reopens that question's LOCK. A correction that invalidates
-   an assumption shared by other LOCKed questions in the same session is
-   systemic: reopen every LOCK built on that assumption, not only the one the
-   author corrected, and hold any pending EDR from this session until the
-   affected questions are re-locked.
-8. **Syntax questions.** Before presenting the decision summary, check whether
-   the review exposed a new form, an open choice between forms, or a collision.
-   If so, link an existing syntax hypothesis or register the question in the
-   [`how/syntax/` Decision Queue](how/syntax/README.md#decision-queue) under
-   the existing [Syntax Pipeline](how/SYNTAX_PIPELINE.md#stage-1--syntax-hypothesis-inbox).
-   Include the link in the summary. If no syntax question remains, create no
-   syntax artifact. A question that may change semantics stays in concept
-   review; an actual collision is also tracked in the
-   [Syntax Exceptions Registry](how/SYNTAX_EXCEPTIONS.md).
-
-A review may span sessions; review leftover questions in a separate session.
+Apply [One Question at a Time](how/process/ONE_QUESTION_AT_A_TIME.md)
+([EDR-111](how/decision_records/process/EDR-111-one-question-at-a-time.md)).
+List the questions, address one and wait for the author. State each LOCK
+and identify the next question in the primary queue. Follow the procedure
+for corrections, syntax discoveries and the Decision Summary Check before
+the applicable teach-back in §11.5.
 
 ### 11.4 Uncertainty Before Solution
 
@@ -507,7 +475,8 @@ clarify. During a review, follow the one-question-at-a-time process in §11.3.
 
 ### 11.5 Teach-back Gate for Hypothesis and Concept Reviews
 
-At the end of a hypothesis or concept review, after the Decision Summary Check,
+At the end of a hypothesis or concept review, after the
+[Decision Summary Check](how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check),
 ask the author to explain in their own words what will be done as a result of
 the review. Compare their explanation with the original goal and the outcomes
 of the discussion; check for ambiguities, hidden assumptions, and missed cases.

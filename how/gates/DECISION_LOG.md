@@ -6536,3 +6536,32 @@ criteria and related topics. A single roadmap link locates the next question.
 **Pass.** The author chooses the subject. The agent keeps the return point.
 The same rule handles an interruption, a new discovery and a resumed session
 without changing the acceptance pipeline.
+
+---
+
+## Entry: One Question at a Time (EDR-111)
+
+**Date:** 2026-12-26
+
+**Process:** [Review dialogue](../process/ONE_QUESTION_AT_A_TIME.md)
+under [EDR-111](../decision_records/process/EDR-111-one-question-at-a-time.md).
+
+### User value — Working Backwards
+
+**Pass.** The author can accept a function's success type while deciding
+how an unannotated call should be typed in a later exchange.
+
+### Logical consistency — Socratic Method
+
+**Pass.** Changing a premise must reopen every dependent answer. Silence
+on a summary cannot replace explicit sign-off or teach-back.
+
+### Conceptual simplicity — Scientific Method
+
+**Pass.** The Checked Application queue already distinguishes agreed,
+current and pending items. The procedure adds no second queue.
+
+### Long-term maintainability — Einstein's Method
+
+**Pass.** The scope procedure selects the question. The dialogue procedure
+defines how to settle it. Each rule has a single home.

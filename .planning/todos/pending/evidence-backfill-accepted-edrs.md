@@ -43,7 +43,7 @@ Quality EDRs (methodological evidence); 4 Rejected Architecture EDRs
 3. **Decision impact (author only).** Agent pre-drafts a change pack per EDR
    (EDR claim, evidence, divergence, proposed edit) and applies nothing. The
    author reviews flagged EDRs and spot-checks unflagged ones. Outcomes under
-   [One Question at a Time](../../../AGENTS.md#113-one-question-at-a-time)
+   [One Question at a Time](../../../how/process/ONE_QUESTION_AT_A_TIME.md#resolve-one-question)
    include clarification, a concept revision with an EDR or an explicit skip.
 
 ## Suggested action

@@ -3,7 +3,7 @@
 Under [EDR-110](../decision_records/process/EDR-110-follow-main-topic.md),
 the author chooses the subject and alone initiates a switch. The agent
 maintains focus, captures discoveries and keeps the review resumable.
-Apply this procedure alongside [One Question at a Time](../../AGENTS.md#113-one-question-at-a-time).
+Apply this procedure alongside [One Question at a Time](ONE_QUESTION_AT_A_TIME.md).
 
 ## Start or resume
 
@@ -68,7 +68,7 @@ return. No separate review file or registry is required.
 When the queue runs out, check each exit criterion. Restore missing work
 to the queue or identify the blocking dependency. Once the criteria hold,
 summarize decisions, extracted hypotheses, deferred details, dependencies
-and conditions for reopening. Follow the [Decision Summary Check](../../AGENTS.md#113-one-question-at-a-time)
+and conditions for reopening. Follow the [Decision Summary Check](ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
 and applicable [teach-back](../../AGENTS.md#115-teach-back-gate-for-hypothesis-and-concept-reviews).
 Research completion leaves the [Concept Pipeline](../CONCEPT_PIPELINE.md)
 gates and human sign-off requirements intact.
