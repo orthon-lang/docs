@@ -5,7 +5,7 @@
 **Status (2026-12-26).** M1 C, M2 B, M3 B and M4 A2 are locked for the
 research review. The [Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck)
 clears the transfer visibility objection. The author confirmed summary
-decisions D1–D7. Teach-back is next. D8 remains open in
+decisions D1–D7 and completed teach-back. D8 remains open in
 [Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects).
 Formal acceptance and syntax review remain pending.
 [EDR-013](../../../decision_records/architecture/EDR-013-semantic-model.md)
@@ -120,7 +120,16 @@ owners at calls and leaves both borrows unmarked. D6 places the marker
 before the selected source name. D7 permits weaker borrowing in an
 implementation while requiring exact ownership matching.
 
-Resume with teach-back on D1–D7. Reopen M4 if a named receiver cannot be
+**Teach-back completed (2026-12-26).** The author distinguished the three
+parameter modes and the explicit transfer of a named source. For a contract
+declaring `lookup(~self, key: String)`, the author identified `self` and
+`~self` as compatible receiver modes. The caller grants exclusive access
+and retains ownership. An implementation taking `$self` would consume the
+receiver and requires a contract that explicitly grants ownership.
+
+**Next step.** Obtain human sign-off on the semantic amendment. Keep A2
+as the working notation pending [syntax review](../../../SYNTAX_EXCEPTIONS.md#active-entries)
+of the dollar sign and interpolation. Reopen M4 if a named receiver cannot be
 identified before type checking. Reopen M3 if mode weakening would relax
 a caller obligation or grant an unsupported result lifetime. Otherwise
 keep the remaining Ownership and syntax work in the linked reviews.
