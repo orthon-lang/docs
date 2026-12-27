@@ -336,6 +336,13 @@ step when applicable. It does not materialize the elements. A constant
 number of integer values does not imply a constant byte count for exact
 `Int`.
 
+**Range trait conformance — LOCKED in this hypothesis.** `Range<Int>`
+unconditionally implements `IntoIterator<Int>`. Bounds, integer representation
+and available memory proofs do not affect trait selection. Check resource
+requirements separately at each use, including through a generic consumer.
+Under `Static`, a missing budget proof rejects the traversal while the
+range type still satisfies the trait bound.
+
 Calling `.step(k)` requires proof of `k != 0`, including through flow
 typing. A known zero is a compile-time error for this form. Without
 proof, use an explicit operation returning `Result<Range<Int>, ZeroStep>`.
@@ -466,6 +473,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 | Convert `-1` to unsigned, combine differently typed signed and unsigned variables, convert `2^53 + 1` to binary64 | Distinct expectations for failure, truncation and rounding, including generic and mixed-type code. |
 | Shift with counts `-1`, `0`, `width - 1`, `width`, and `width + 1` | Count validation, sign extension, and handling of discarded bits. |
 | Iterate `MAX..MAX` and a descending range ending at `MIN`, then ask for full-width range cardinality | Stop before performing an invalid successor or predecessor and define how an unrepresentable length is surfaced. |
+| Pass `1..5` and a range with multiword bounds to the same generic consumer requiring `IntoIterator<Int>` | Both satisfy the trait bound. If a `Static` traversal lacks a proven budget, diagnose the missing resource proof separately from trait resolution. |
 | Decode a fixed-width field and round-trip `2^53 + 1` through a JSON boundary | Width, sign, byte order, and a documented exactness policy at external boundaries. |
 
 Compare these cases on 32-bit and 64-bit targets and under every supported
