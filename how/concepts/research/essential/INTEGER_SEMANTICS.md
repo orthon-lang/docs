@@ -85,6 +85,11 @@ bit width (if any), operation rules, and physical storage size.
 1. The contract of ordinary `Int` arithmetic is arbitrary precision.
    The implementation may store a value in one machine word while it fits
    and expand its representation as the value grows.
+   **LOCKED in this hypothesis.** Orthon v0.1 introduces no separate
+   public `BigInt` type. Multiword arithmetic implements the same `Int`
+   contract. Crossing a machine-word boundary preserves the static type
+   and requires no explicit conversion. A second type would need a
+   distinct guarantee beyond arbitrary precision.
 2. In the candidate notation `Int<n>`, the compile-time width parameter
    constrains the admissible range. For two operands of that type, `a + b`
    returns their exact sum as `Int`. Apply the destination range at entry
@@ -424,7 +429,7 @@ On an explicit word, one-bit count counts only its `n` bits.
 | Widen the intermediate and check the result | The backend has a wider type or can synthesize it at reasonable cost. | Prove the intermediate covers the operation. Preserve failure at each typed operation boundary. |
 | Software operations over multiple machine words | A target has smaller native words than the portable integer width. | Compare latency and code size with native lowering. Verify identical boundaries and diagnostics. |
 | Range analysis followed by check elimination | The compiler can prove all reached intermediates fit. | A missing proof leaves the check in place. Verify that rearrangement preserves failures and earlier effects. |
-| Inline small values with expandable storage | Model B supplies an arbitrary-precision `Int`, or the library supplies an explicit big integer type. | Measure the transition out of the inline representation. Specify storage growth, exhaustion, and use under a static Allocation Policy. |
+| Inline small values with expandable storage | Small values fit in a machine word and larger values use multiple words under the same `Int` contract. | Measure the transition out of the inline representation. Specify storage growth, exhaustion, and use under a static Allocation Policy. |
 
 ## Decision questions and alternatives
 
@@ -434,7 +439,7 @@ contracts and do not establish surface syntax.
 
 | Order | Question to close | Alternatives and evidence to collect |
 |---|---|---|
-| 1 | What range and identity does default `Int` have? | Portable signed 32 or 64, arbitrary precision, native width, or no default. Compare literal acceptance, collection length, 32-bit target cost, static allocation, and type inference. If fixed, compare alias versus nominal type. |
+| 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
 | 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. An out-of-range required constant is a compile-time error; a fallible conversion reports failure as `Result`. Decide the error payload and the scope of explicit wrapping, saturation, and any asserting conversion. |
 | 4 | How does integer division establish a nonzero divisor? | Both ordinary operators require static proof, including flow-sensitive evidence. Use an explicit `Result` operation when no proof is available. The public `NonZero` type and fallible operation API remain open. |
@@ -453,6 +458,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 
 | Probe | What the review must establish |
 |---|---|
+| `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
 | Typed `(MAX + 1) - 1` versus typed `MAX + (1 - 1)` | Whether reassociation removes a failure. Optional folding preserves the observable failure and its position relative to earlier effects. |
 | `(-7, 3)`, `(7, -3)`, `(MIN, -1)`, `(1, 0)` as division operands | Quotient and remainder signs, exact reconstruction in mathematical integers when both exist, and the failure contract for each operation. |
