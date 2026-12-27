@@ -68,6 +68,11 @@ verification remains outside v0.1 under [Goals](../../why/GOALS.md).
 3. Preserve the evidence for [generic bounds and variance](../../what/concepts/GENERICS.md)
    through call resolution. A dynamically selected implementation must
    satisfy the statically checked trait contract.
+4. Apply [parameter access compatibility](../../what/TYPE_SYSTEM.md#parameter-access-compatibility)
+   to each parameter, including the first receiver. Keep the source path
+   selected by the caller. Check the visible signature before dispatch.
+   Diagnose missing transfer markers, conflicting borrows and later uses
+   of an invalid binding at the corresponding source locations.
 
 ## Relationships
 

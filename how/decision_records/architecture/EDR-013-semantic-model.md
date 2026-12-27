@@ -2,6 +2,10 @@
 
 **Status:** Accepted
 
+> **Amendment (2026-12-26).** [EDR-113](EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces
+> decision 3 on function-level mutation with parameter access modes.
+> The original text below records the earlier decision.
+
 **Date:** 2026-07-27
 
 **Category:** Architecture

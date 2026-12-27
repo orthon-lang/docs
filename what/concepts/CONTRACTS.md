@@ -43,7 +43,7 @@ fun sqrt(x: Float) -> result: Float
 - **`requires`** — precondition. Satisfied by the caller before every call.
 - **`ensures`** — postcondition. Guaranteed by the function after every successful exit.
 - **Named result** — the return value is named in the signature (`-> result: Float`). The name is chosen by the function's author; `result` is a convention, not a reserved word. It is visible only in `ensures` clauses ([EDR-097](../../how/decision_records/architecture/EDR-097-contracts-result-named-old-deferred.md)).
-- **`old`** — **deferred out of v0.1** (author's decision, 2026-10-19). It would capture state at function entry for use in `ensures`, and matters only for state a callable mutates. Postconditions in v0.1 speak about the state after the call and about the result. Writing `old` in a postcondition is a compile error with a dedicated message stating that `old` is deferred out of v0.1; the message offers two workarounds: an absolute condition, or a `new` method that returns the changed value ([EDR-097](../../how/decision_records/architecture/EDR-097-contracts-result-named-old-deferred.md)). Analysis and reintroduction triggers: [`CONTRACT_OLD_STATE.md`](../../how/concepts/research/deferrable/CONTRACT_OLD_STATE.md).
+- **`old`** — **deferred out of v0.1** (author's decision, 2026-10-19). It would capture state at function entry for use in `ensures`, and matters only for state a callable mutates. Postconditions in v0.1 speak about the state after the call and about the result. Writing `old` in a postcondition is a compile error with a dedicated message stating that `old` is deferred out of v0.1; the message offers two workarounds: an absolute condition, or a method that reads its receiver and returns the changed value ([EDR-097](../../how/decision_records/architecture/EDR-097-contracts-result-named-old-deferred.md)). Analysis and reintroduction triggers: [`CONTRACT_OLD_STATE.md`](../../how/concepts/research/deferrable/CONTRACT_OLD_STATE.md).
 
 The `ensures result >= 0.0` clause pins the sign of the result: the relational clause alone would also admit the negated root `-sqrt(x)`.
 
@@ -179,6 +179,11 @@ User obeys Printable, Logged                      // ok: a type, and the contrac
 
 #### Generators and Async Functions
 
+> **Notation scope.** The suspension examples below retain the historical
+> async notation. [EDR-085](../../how/decision_records/architecture/EDR-085-execution-context-invocation.md)
+> superseded the async modifier. Read references to mutating methods
+> here as requiring exclusive receiver access under EDR-113.
+
 > **Decision (Tier 4, inline; author, 2026-10-23).** In v0.1 a generator function and an async function may carry only `requires`. `ensures` and `invariant` are forbidden, with a hint. The reasons: the survival criterion (the language can live without them) and the fact that their meaning is not yet defined: what "exit" means for a lazy stream and for a function that suspends. They are staged for v0.2 and v0.3.
 
 The two kinds of function:
@@ -239,7 +244,7 @@ type Queue<T>
     invariant self.size >= 0
     invariant self.size <= self.capacity
 
-    proc enqueue(item: T)
+    fn enqueue(~self, item: T)
         requires self.size < self.capacity
         ensures self.back() == item
 ```
@@ -266,13 +271,25 @@ A condition may contain:
 1. Operators, literals, and reads of parameters, fields and the named result (in `ensures`).
 2. Calls to functions of the standard library that are not on the list below.
 3. Calls to functions and methods whose body is known (a concrete declaration) and **passes the check**.
-4. Calls to `fun` members of the contract that carries the condition (the contract being declared).
+4. Calls to read-only members of the contract that carries the condition, subject to the implementation check below.
 
-The **check**: a function passes if it is of the non-mutating kind (`fun`, not `proc`), mutates no captured or global state, and, transitively through the functions it calls, calls nothing on the list and no function that fails the check.
+**Purity check.** Under [EDR-113](../../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md),
+the declaration word alone cannot establish purity. The receiver of a
+method used in a condition must be read-only. A condition must not
+mutate or consume caller state, including the receiver. A function used
+by a condition must preserve that rule, leave captured and global state
+unchanged, and transitively pass the same check for its callees.
 
-The **closed list of effectful operations (v0.1):** input and output (console, files, network), clocks and timers, random numbers, foreign function calls (FFI), reading or writing global mutable state, and any `proc`. The list is part of the standard library boundary ([`LIBRARY_BOUNDARY.md`](../LIBRARY_BOUNDARY.md)) and grows by the usual process. The check is conservative: it may reject a function that is in fact pure but that it cannot prove pure.
+**Closed list of effectful operations (v0.1).** Exclude input and output
+(console, files, network), clocks and timers, random numbers, foreign
+function calls (FFI), reading or writing global mutable state, and calls
+that mutate caller state. The list belongs to the [library boundary](../LIBRARY_BOUNDARY.md).
+The check remains conservative. External effect declarations are a separate
+design question.
 
-**Members of a contract.** If any condition of a contract `C` calls a `fun` member `m` of `C`, then every implementation of `m` must pass the check. The check is made where the implementation is declared; a failing implementation is a compile error naming the contract and the condition that needs it.
+**Members of a contract.** If a condition calls a read-only member of its
+contract, every implementation must pass the purity check. A failure is a
+compile error at the implementation naming the contract and condition.
 
 **Through a generic bound or `dyn`.** The body is not known, so a condition may call only the members of the contract that carries the condition. Calling a member of another contract through a bound is a compile error with a hint (call a function with a known body, or use a member of this contract). This is a limitation of v0.1; it is lifted by the effect model.
 
@@ -291,7 +308,7 @@ fun withdraw(balance: Int, amount: Int) -> result: Int
 
 contract Stack<T>
     fun is_empty(self) -> Bool
-    proc push(item: T)
+    fn push(~self, item: T)
         ensures not self.is_empty()        // ok: a member of this contract; every implementation of is_empty must pass the check
 
 fun show<Printable as T>(item: T) -> result: String

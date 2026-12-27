@@ -61,6 +61,22 @@ fun print_all<Printable as T>([T] items)
         print(item.format())
 ```
 
+### Receiver and parameter access
+
+Illustrative member signatures use the working access notation.
+
+```orthon
+trait Cache {
+    fn lookup(~self, key: String) -> Value
+}
+```
+
+An implementation may declare `self` or `~self` here. Declaring `$self`
+would take ownership from a caller that granted a borrow. Calls through
+`Cache` require exclusive access in either valid case. Check the key and
+all other parameters under the same [compatibility rule](../TYPE_SYSTEM.md#parameter-access-compatibility).
+All other signature and contract requirements remain in force.
+
 ### Static vs. Dynamic Dispatch
 
 Orthon chooses **static dispatch by default** because it eliminates indirect call overhead, enables inlining across trait boundaries, and produces smaller binaries (no vtables).
@@ -184,7 +200,7 @@ Traits with explicit `impl` blocks. Static dispatch by default — generic funct
 2. Should `dyn Trait` be object-safe by default, or should object safety require explicit opt-in?
 3. How do traits interact with Orthon's Metadata Protocol (`@`)?
 4. Should trait bounds be expressible in the Schema Provider for LLM querying?
-5. What is the precise interaction between traits and Orthon's Declaration Kinds (`fun`/`proc`/`new`)? Can a trait declare a `proc` method that requires mutable access?
+5. **Resolved by EDR-113.** See [receiver and parameter access](#receiver-and-parameter-access).
 6. **Keyword for the trait-object marker.** `dyn` is provisional abstract syntax for the erased, dynamically-dispatched handle. Concrete naming remains a Phase 5 syntax decision.
 
 ## Decision History

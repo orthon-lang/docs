@@ -2,6 +2,10 @@
 
 **Status:** Accepted
 
+> **Amendment (2026-12-26).** [EDR-113](EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces
+> the receiver tags on the function primitive in D-04 with parameter access modes.
+> The original text below records the earlier decision.
+
 **Date:** 2026-07-27
 
 **Category:** Architecture

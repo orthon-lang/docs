@@ -1,6 +1,7 @@
 # Primitive Blocks
 
 > **✅ ACCEPTED — EDR-016 (Primitive Blocks).**
+> [EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces receiver tags with parameter access modes.
 > This document defines the minimal orthogonal set of primitive building
 > blocks from which all language constructs are composed. It is the
 > Level 1 (Primitive Operations) layer of the Semantic Dependency
@@ -152,17 +153,18 @@ count = count + 1 # reassignment (update)
 | **Definition** | Parameterized computation declaration. Defines a reusable computation with explicit parameters, an optional return type, and a body enclosed in a `scope`. |
 | **Semantic dimensions** | **Evaluation** — declares a computation boundary; the function's body is evaluated only when the function is called, not when it is defined. |
 | **Orthogonal to** | `call` (declaration vs. invocation is the fundamental split — function defines *what*; call triggers *how*). |
-| **Composition rules** | The three declaration kinds (`fun`, `proc`, `new`) are **tags on the function primitive**, not separate primitives — they modify how the function interacts with its context (pure, mutating, transforming). Per D-04, the function-call split is clean: function addresses *what* (construct definition), call addresses *how* (evaluation trigger). Function bodies are `scope` + `assignment` + other primitives. Closures decompose to `function` + `identifier` + `scope` (captured environment). |
+| **Composition rules** | [Parameter access modes](SEMANTIC_MODEL.md#parameter-access-modes) govern each input. A method declares its receiver first. Borrowing uses the existing reference primitive. Taking ownership applies the transfer rule. The result contract is independent. Closures decompose to `function` + `identifier` + `scope` for the captured environment. |
+
+Illustrative declarations with the working notation follow.
 
 ```orthon
-fun add(a, b) -> Int        # pure function
-    return a + b
+fn add(a: Int, b: Int) -> Int
 
-proc append(item: Int)      # mutating procedure
-    self.items.push(item)
-
-new sorted() -> List        # transforming constructor
-    List(self.items.sorted())
+type Buffer {
+    fn sorted(self) -> Buffer
+    fn append(~self, item: Byte)
+    fn freeze($self) -> Bytes
+}
 ```
 
 #### 3.2.3 `call`
@@ -173,7 +175,7 @@ new sorted() -> List        # transforming constructor
 | **Definition** | **Immediate** invocation of a declared function. `fn(args)` triggers evaluation of a function body with supplied arguments now, in the current execution environment, with **no execution context and no operator**. `call` is the base case of [Invocation](GLOSSARY.md#invocation) (EDR-085); it answers only *what* to invoke, never *how* to execute it. Unified syntax regardless of declaration form (named, anonymous, closure). |
 | **Semantic dimensions** | **Evaluation** — triggers computation; the function's body is evaluated with the given arguments. **Lifetime** — function scope begins at call and ends at return; the call frame's lifetime is bounded by the call. |
 | **Orthogonal to** | `function` (declaration vs. invocation). `execution_context` (call answers *what* to invoke; execution_context answers *how* to execute — together they form Invocation's two axes). `assignment` (call triggers computation that may produce a value; assignment binds that value — the two compose sequentially). |
-| **Composition** | Every immediate function execution is a call. Recursion is call composed with itself. `()` is the call syntax per Semantic Purity. Call composes with `execution_context` for invocation in context (`ctx <- fn(args)`, distribution operator) — see § 3.2.7. Call consumes literals, identifiers, and composite values as arguments. |
+| **Composition** | Every immediate function execution is a call. Recursion is call composed with itself. `()` is the call syntax per Semantic Purity. Call composes with `execution_context` for invocation in context (`ctx <- fn(args)`, distribution operator) — see § 3.2.7. Bind the receiver once before the other arguments. Check each argument against its parameter mode. |
 
 ```orthon
 add(1, 2)               # named function call
@@ -524,7 +526,7 @@ disposition.
 | File | Role | Disposition |
 |------|------|-------------|
 | `FOUNDATIONAL_ABSTRACTIONS.md` | Organizing taxonomy (Data/Data Modifiers) | Modified |
-| `EXCLUSIVE_DECLARATIONS.md` | fun/proc/new as function tags | Modified |
+| `EXCLUSIVE_DECLARATIONS.md` | Parameter access modes replace receiver tags (EDR-113) | Modified |
 | `STRUCT_AS_VALUE_TYPE.md` | struct exclusion rationale | Superseded |
 | `CLASS_WITH_ACT.md` | class exclusion rationale; act decomposition | Superseded |
 | `ACT_AS_FUNCTION.md` | Historical; superseded by DELEGATE.md | Superseded |

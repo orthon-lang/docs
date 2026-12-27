@@ -2,6 +2,9 @@
 created: 2026-10-21T16:55:28.218Z
 title: Resolve the naming of method declaration kinds: new vs trans and into
 area: general
+status: done
+completed: 2026-12-26
+completed_via: EDR-113
 severity: minor
 files:
   - what/SEMANTIC_MODEL.md (§ Mutation)
@@ -13,6 +16,14 @@ files:
   - what/concepts/CONSTRAINED_TYPES.md
   - what/concepts/DELEGATION.md
 ---
+
+## Resolution
+
+[EDR-113](../../../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces
+the proposed method kinds with parameter access modes. EDR-085 had
+already superseded the async modifier in EDR-047. Final spelling remains
+in the [syntax queue](../../../how/syntax/README.md#decision-queue).
+The original task follows for context.
 
 ## Problem
 

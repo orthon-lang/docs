@@ -386,17 +386,10 @@ long-term maintainability, and LLM generability.
 
 ### Declaration Kind (`fun` / `proc` / `new`)
 
-The three mutually exclusive function-declaration kinds that carry
-Orthon's Mutation contract at the declaration site rather than the call
-site: **`fun`** (read-only, never mutates `self`, always returns a
-value), **`proc`** (mutates `self`, identity preserved, may return a
-value or nothing), and **`new`** (never mutates `self`, always produces
-a distinct value). There is no `mut` modifier and no caller-side
-annotation — the contract lives entirely in which of the three keywords
-a declaration uses.
-
-- **Source:** `../what/SEMANTIC_MODEL.md` § Mutation
-- **See also:** [Explicit Semantics](#explicit-semantics), [Semantic Dimension](#semantic-dimension)
+**Historical.** [EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md)
+retired these receiver tags. A [parameter access mode](#parameter-access-mode)
+now describes the access required by each input. A result guarantee is
+independent of that mode.
 
 ### Declaration Model (Unified)
 
@@ -569,13 +562,12 @@ The requirement that mutation may only proceed when no other live
 reference can observe the value mid-mutation: many shared (read)
 borrows may coexist, but at most one exclusive (write) borrow may
 exist, and never both at once ("shared XOR mutable"). This is
-Semantic Invariant 2, viewed as the single access-control rule that
-both Ownership (borrowing) and Mutation (`proc` calls) enforce from
-their own angle — a `proc` call is only legal when the compiler can
-establish exclusive access to its receiver.
+Semantic Invariant 2. A caller must supply exclusive access for each
+exclusive parameter, including a receiver, even when the implementation
+does not write.
 
 - **Source:** `../what/SEMANTIC_MODEL.md` § Semantic Invariants, § Ownership, § Mutation
-- **See also:** [Semantic Invariant](#semantic-invariant), [Declaration Kind (`fun` / `proc` / `new`)](#declaration-kind-fun--proc--new), [Binding Identity](#binding-identity)
+- **See also:** [Semantic Invariant](#semantic-invariant), [Parameter Access Mode](#parameter-access-mode), [Binding Identity](#binding-identity)
 
 ### Error Propagation
 
@@ -1529,6 +1521,16 @@ primitive; its distinct type or primitive status and syntax remain open.
 
 ## P
 
+### Parameter Access Mode
+
+The access a parameter requires from the caller. A shared borrow permits
+reading, an exclusive borrow permits writing, and ownership transfers
+responsibility for the value. An instance method declares the receiver
+as its first parameter with the same choices.
+
+- **Source:** [Semantic Model](SEMANTIC_MODEL.md#parameter-access-modes)
+- **See also:** [Parameter access compatibility](TYPE_SYSTEM.md#parameter-access-compatibility)
+
 ### Platform Error
 
 A member of the [System Error](#system-error) taxonomy whose fault owner
@@ -2102,7 +2104,7 @@ fun print_all<Printable as T>([T] items)
 Orthon's trait system is nominal (explicit `impl`), enforces coherence via the [Orphan Rule](#orphan-rule), supports [associated types](#associated-type) and default method implementations, and explicitly rejects [inheritance](#inheritance) in favour of composition via `where` clauses.
 
 - **Source:** `../what/concepts/TRAITS.md`
-- **See also:** [Trait Bound](#trait-bound), [Orphan Rule](#orphan-rule), [Declaration Kind (`fun` / `proc` / `new`)](#declaration-kind-fun--proc--new)
+- **See also:** [Trait Bound](#trait-bound), [Orphan Rule](#orphan-rule), [Parameter Access Mode](#parameter-access-mode)
 
 ### Trait Bound
 

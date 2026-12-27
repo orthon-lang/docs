@@ -2,15 +2,11 @@
 
 ## Method Kinds review
 
-**Status (2026-12-26).** M1 C, M2 B, M3 B and M4 A2 are locked for the
-research review. The [Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck)
-clears the transfer visibility objection. The author confirmed summary
-decisions D1–D7 and completed teach-back. D8 remains open in
-[Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects).
-Formal acceptance and syntax review remain pending.
-[EDR-013](../../../decision_records/architecture/EDR-013-semantic-model.md)
-and [EDR-016](../../../decision_records/architecture/EDR-016-primitive-blocks.md)
-still govern the language. Sections 1–9 below preserve the earlier alternative.
+**Accepted semantics (2026-12-26).** [EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) records D1–D7 after the
+[Q4 recheck](../../../gates/DECISION_LOG.md#method-kinds-q4-recheck),
+author summary check and teach-back. M4 A2 is the working notation.
+[D8](EFFECT_FOOTPRINT.md#declaring-external-effects) and final syntax
+remain separate. Sections 1–9 preserve the original alternative.
 
 **Goal.** Let a caller determine required access and what remains usable
 after a call from the visible signature, including a contract in a different
@@ -103,9 +99,9 @@ for the interaction checks and limits of validation.
 
 ### Decision scope and return point
 
-The semantic amendment would replace the receiver classification in
+The semantic amendment replaces the receiver classification in
 EDR-013 decision 3 and the function tags in EDR-016 with parameter modes.
-Invariant 6 remains in force. Coordinate the matching rule with decision 19
+Invariant 6 remains in force. The matching rule is reflected in decision 19
 of the proposed [EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md).
 The [syntax queue](../../../syntax/README.md#decision-queue) retains A2 as
 the preferred spelling. Neither a new effect system nor a general right
@@ -127,13 +123,12 @@ declaring `lookup(~self, key: String)`, the author identified `self` and
 and retains ownership. An implementation taking `$self` would consume the
 receiver and requires a contract that explicitly grants ownership.
 
-**Next step.** Obtain human sign-off on the semantic amendment. Keep A2
-as the working notation pending [syntax review](../../../SYNTAX_EXCEPTIONS.md#active-entries)
-of the dollar sign and interpolation. Reopen M4 if a named receiver cannot be
-identified before type checking. Reopen M3 if mode weakening would relax
-a caller obligation or grant an unsupported result lifetime. Otherwise
-keep the remaining Ownership and syntax work in the linked reviews.
-Complete validation and explicit human sign-off before filing an EDR.
+**Human Sign-off:** Reviewed-by: mniedre · Date: 2026-12-26 · Verdict: LOCKED
+
+The [syntax review](../../../SYNTAX_EXCEPTIONS.md#active-entries) retains
+the dollar sign and interpolation question. Revisit M4 if the source
+cannot be identified before type checking. Revisit M3 if weaker access
+can invalidate a result lifetime or change the caller's rights.
 
 ### Related reviews
 

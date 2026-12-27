@@ -86,7 +86,6 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 - [2026-10-18] [general] Normalize lambda syntax: replace pipe-style examples with fn — [todo file](.planning/todos/pending/2026-10-18-normalize-lambda-syntax-replace-pipe-style-examples-with-fn.md)
-- [2026-10-21] [general] Resolve the naming of method declaration kinds: new vs trans and into — [todo file](.planning/todos/pending/2026-10-21-resolve-the-naming-of-method-declaration-kinds-new-vs-trans.md)
 - [unknown] [general] Reserve caret for exclusive borrow and replace provisional &mut spelling — [todo file](.planning/todos/pending/2026-11-02-reserve-caret-for-exclusive-borrow.md)
 - [unknown] [general] Arbitrate consistency vs evolvability (library evolution) — [todo file](.planning/todos/pending/2026-11-06-arbitrate-consistency-vs-evolvability.md)
 - [unknown] [general] Arbitrate explicitness vs Python-level expressiveness — [todo file](.planning/todos/pending/2026-11-06-arbitrate-explicitness-vs-expressiveness.md)

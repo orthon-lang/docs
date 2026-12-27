@@ -26,7 +26,7 @@ a delegate) must be **explicit** in Orthon. Implicit transfer would cause
 unexpected loss of access and undermine the memory-safety guarantees of a
 GC-free language.
 
-The current baseline syntax is the `move` keyword:
+The original comparison used the `move` keyword as its baseline.
 
 ```
 let b = move a
@@ -49,8 +49,8 @@ unified marker of ownership transfer throughout the language.
 
 ## Hypothesis
 
-Introduce a **prefix unary operator `$`** that extracts ownership from a
-variable:
+The working notation prefixes the selected source name. Earlier examples
+below illustrate the marker independently of binding syntax.
 
 ```
 let a = List()
@@ -116,7 +116,7 @@ an owned temporary. These tests do not settle partial moves.
 
 #### Prefix on the selected name
 
-**M4 A2 selected for review, syntax acceptance pending.** The marker
+**M4 A2 selected under [EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md), syntax acceptance pending.** The marker
 selects a name before any following member access or call. Read each
 line independently. Assume `send`
 consumes its argument or receiver and `b` is an owned field of `a`.
@@ -235,13 +235,12 @@ lst.add(3)                  // direct call via . restored
 
 ### Function argument
 
-```
-proc consume(data: List)
-    // takes ownership of data
+```orthon
+fn consume($data: Buffer)
 
-let source = List()
+source = Buffer.create()
 consume($source)
-// source is invalid here
+# source is invalid here
 ```
 
 ### Fresh temporaries (no `$`)

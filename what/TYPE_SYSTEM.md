@@ -9,7 +9,8 @@
 > no independent authority.
 
 Orthon checks user operations before execution. Local context can supply a
-type. A public API declares its parameter and result types. When the available
+type. A public API declares its parameter and result types. The enclosing
+type supplies the declared receiver type. When the available
 information is insufficient, checking stops before the submission has effects.
 This applies equally to modules, scripts, prototypes and the REPL
 ([EDR-027](../how/decision_records/architecture/EDR-027-type-inference.md),
@@ -291,6 +292,34 @@ is separate from narrowing after a successful test. Its relationship to
 [EDR-077](../how/decision_records/architecture/EDR-077-reject-dynamic-typing.md)
 is unresolved (C-010). Any soundness argument must account for a false
 assertion or explicitly exclude it from the fragment under review.
+
+### Parameter access compatibility
+
+[EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md)
+applies the same access relation to the receiver and all other parameters.
+For each corresponding pair check the following table, independently of
+type compatibility, bounds, result guarantees and lifetime requirements.
+
+| Contract requires | Implementation may require |
+|---|---|
+| Shared borrow | Shared borrow |
+| Exclusive borrow | Exclusive borrow or shared borrow |
+| Ownership | Ownership |
+
+A call must satisfy the **visible signature**. An implementation that only
+reads a parameter can accept an exclusive borrow. A caller through that
+contract must still supply exclusive access. A direct call through a
+visible shared signature requires only shared access. Neither generic
+specialization nor dynamic dispatch can relax the contract at a call site.
+Weaker borrowing cannot supply a promised exclusive view or extend a
+borrow's lifetime. Ownership never adapts implicitly to borrowing.
+
+Check the [selected source](SEMANTIC_MODEL.md#parameter-access-modes)
+against the corresponding parameter. Reject an unmarked transfer from
+a named owner even at last use, a transfer through a borrow, or a
+conflicting live borrow. Reject a later read of a moved binding unless
+a valid binding is established on every path reaching that read.
+A fresh owned temporary needs no existing binding to relinquish access.
 
 ### Checking a program
 

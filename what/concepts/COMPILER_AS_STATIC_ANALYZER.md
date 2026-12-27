@@ -75,7 +75,7 @@ Layer 4: Ownership & Borrowing
   └── Destructors run at correct scope
 
 Layer 5: Effect Verification
-  ├── Mutation only in `proc` functions
+  ├── Mutation requires exclusive access under the parameter modes (EDR-113)
   ├── Allocation only where policy permits
   ├── I/O only where declared
   ├── Async operations only in `async` contexts

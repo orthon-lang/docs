@@ -2,6 +2,10 @@
 
 **Status:** Proposed
 
+> **Dependency update (2026-12-26).** [EDR-113](EDR-113-explicit-receiver-and-parameter-access-modes.md) now governs
+> member access compatibility in item 5. The historical validation
+> below predates that change. This proposal still requires separate approval.
+
 **Date:** 2026-10-22
 
 **Category:** Architecture
@@ -119,8 +123,9 @@ the **Review decisions** of the source hypothesis.
    (EDR-097); `old` stays deferred (EDR-097). A violation report names the failed
    predicate; the description of a rule comes from the predicate name or its
    comment, and no `as` label is introduced. `invariant` stays in v0.1 with a
-   narrower check: after creation and after each `proc` exits; not for `fun` or
-   `new`; nested calls on the same object do not check on entry; for an immutable
+   narrower proposed check after creation and on exit from an exclusive
+   receiver method. Revisit consuming exits before accepting this proposal.
+   Nested calls on the same object do not check on entry. For an immutable
    value the rule is a constrained type (EDR-080). `CONTRACTS.md`, which says
    "entry and exit of each public method", is amended together with the
    unification. Only types declare invariants in v0.1: module invariants were
@@ -132,14 +137,15 @@ the **Review decisions** of the source hypothesis.
    `requires` in v0.1, checked at the call (Tier 4 in `CONTRACTS.md`,
    2026-10-23); this applies to short-form and named contracts alike.
 5. **Member kind, result types, violation, generics, forms (decisions 19–24).**
-   - **Kind (19).** The declaration kind of an implementing method equals the kind
-     of the contract member. The callable member of the short form is always the
-     reading kind (`fun`). `@modifies` is not part of conformance in v0.1. The
-     names of the kinds (`new` or `trans`, `into`) are a separate open question.
+   - **Access (19).** Apply [parameter access compatibility](../../../what/TYPE_SYSTEM.md#parameter-access-compatibility)
+     to every parameter, including the first receiver. A shared implementation
+     may satisfy an exclusive requirement. Ownership must match exactly.
+     The short form has no receiver. Its ordinary parameters retain their
+     modes. `@modifies` remains outside conformance in v0.1.
    - **Types (20).** The result of an implementation converts to the result of the
      contract member under the existing conversion rules (a narrower error set
      converts to a wider one; an implementation that cannot fail is allowed).
-     Parameters match exactly in v0.1. An error-union result in a contract without
+     Parameter types match exactly in v0.1. Modes follow item 19. An error-union result in a contract without
      an explicit set means any set.
    - **Structural (21).** `structural` applies only to types and carries member
      signatures only, without conditions; conditions are applied independently by
@@ -166,7 +172,7 @@ the **Review decisions** of the source hypothesis.
    - **Forms (24).** The general form is a list of members, matched by name and
      signature. The short form `contract Name(params) -> result` is sugar for a
      contract with one callable member: parentheses are mandatory, no receiver,
-     kind `fun`, matched by call signature under any function name. Marker
+     matched by call signature under any function name. Marker
      contracts (no members) are allowed. A conditions-only header without
      parentheses is an error in v0.1; a contract that attaches conditions to a
      position is deferred to v0.2 with its own spelling.
@@ -261,10 +267,10 @@ fun sqrt_newton(x: Float) -> Float obeys Sqrt   // a named function obeys a cont
     ...
 
 contract Stack<T>                               // list of members: type-level
-    proc push(item: T)
+    fn push(~self, item: T)
         requires self.size < self.capacity
         ensures self.top() == item
-    proc pop() -> item: T
+    fn pop(~self) -> item: T
         requires not self.is_empty()
 
 contract Positive -> result: Int                // ERROR in v0.1: conditions-only header
@@ -278,8 +284,11 @@ error cases, is in the hypothesis:
 [Examples for Review decisions 19–24](../../concepts/research/essential/TRAIT_CONTRACT_UNIFICATION.md#examples-for-review-decisions-1924).
 
 ```orthon
+contract Counter
+    fn increment(~self)
+
 Frozen obeys Counter
-    fun increment() ...                         // ERROR (19): the member is proc, the implementation is fun
+    fn increment($self) ...                    // ERROR (19): the contract grants only a borrow
 
 FileConfig obeys Config
     fun load(path: String) -> !Config           // ERROR (20): the contract does not allow failure
@@ -310,8 +319,7 @@ fun calc(self, x: Float) -> Float obeys Positive   // ERROR (24): Positive descr
       a specification with ten implementations costs ten wrappers. The sugar
       removes the wrapper and leaves the semantics identical.
     - **Separately reviewable rule (R6).** The `invariant` check rule of item 4
-      (after creation and after each `proc` exit; not for `fun` or `new`;
-      re-entry rule) amends CONTRACTS only and no other item of this record depends
+      (creation, exclusive receiver exit and re-entry) amends CONTRACTS only and no other item of this record depends
       on it. It is recorded as its own entry in the Decision History of the merged
       concept so that it can be reviewed apart. This EDR does not split it; the
       author may move it into a separate EDR at sign-off.
@@ -450,8 +458,7 @@ Checks and follow-up work, none of which is done by this record:
 8. [`FUNCTIONS.md`](../../concepts/research/essential/FUNCTIONS.md) review points
    to F2 as the v0.1 answer to its open question 4 (function-type notation stays
    undecided).
-9. **Open follow-ups, not decided here:** the naming of method declaration kinds
-   (todo of 2026-10-21), the receiver spelling in type contracts, the notation of
+9. **Open follow-ups:** final receiver notation in type contracts, the notation of
    error results if
    [`ERROR_REPRESENTATION_UNIFICATION.md`](../../concepts/research/essential/ERROR_REPRESENTATION_UNIFICATION.md)
    is accepted, generation of values for contract-derived tests (Open Question 15

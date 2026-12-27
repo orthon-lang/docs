@@ -31,9 +31,9 @@ A type implements a trait by composing with a contained instance. The standard l
 
 ```orthon
 trait List<T>:
-    fun size(self) -> Int
-    fun get(self, index: Int) -> T
-    fun append(mut self, item: T)
+    fn size(self) -> Int
+    fn get(self, index: Int) -> T
+    fn append(~self, item: T)
 
 struct LoggingList<T>:
     inner: List<T>
@@ -41,7 +41,7 @@ struct LoggingList<T>:
     @delegate(List<T>) to inner
     # Compiler generates forwarding for size(), get(), append()
     # Selective override:
-    fun append(mut self, item: T):
+    fn append(~self, item: T):
         log("appending {item}")
         self.inner.append(item)
 ```

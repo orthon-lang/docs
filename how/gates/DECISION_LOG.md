@@ -6644,6 +6644,10 @@ tags still require validation and human sign-off.
 
 ### Method Kinds review evidence
 
+**Disposition (2026-12-26).** [EDR-113](../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md)
+accepts D1–D7 after author sign-off. The syntax flag remains with Phase 5.
+The Q4 stop above applied to the withdrawn A1 proposal only.
+
 **2026-12-26.** The author selected [M4 A2](../concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md#prefix-on-the-selected-name)
 after the Q4 recheck. The source in `$b.freeze()` is `b`, and in
 `packet.$buffer.freeze()` it is `packet.buffer`. A2 preserves M1 C

@@ -1,6 +1,7 @@
 # Semantic Model
 
 > **✅ ACCEPTED — [EDR-013](../how/decision_records/architecture/EDR-013-semantic-model.md).**
+> [EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) amends function-level mutation and receiver access.
 > This document defines *what a program means* at the foundational level,
 > synthesizing 10 essential/important-tier research documents into six
 > semantic dimensions: Identity, Ownership, Mutation, Evaluation,
@@ -246,22 +247,16 @@ transfers it implicitly:
 ```
 consume(create_resource())   # fresh value — no transfer marker needed
 existing = create_resource()
-consume(existing)             # ERROR in strict mode — existing is a named
-                               # binding and requires an explicit transfer
+consume(existing)             # Error: missing transfer marker
+consume($existing)            # Explicit transfer in working notation
 ```
 
 **Transfer is semantically explicit (concrete syntax deferred).**
-Semantic Invariant 6 requires that the *fact* of an ownership transfer
-be visible at the transfer site whenever the source is a named binding.
-Two concrete syntaxes are under research — the `@ownership` metaproperty
-and the `$` prefix operator (see
-[`OWNERSHIP_METAPROPERTY.md`](../how/concepts/research/essential/OWNERSHIP_METAPROPERTY.md),
-[`OWNERSHIP_TRANSFER_OPERATOR.md`](../how/concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md)),
-alongside the plain `move` keyword baseline both documents compare
-against. **This document commits only to the semantic requirement — a
-transfer must be syntactically visible — and explicitly defers the
-choice of concrete syntax to Phase 5 (Syntax Design).** All three
-candidate syntaxes express identical semantics; none is favored here.
+[Invariant 6](#semantic-invariants) requires the transfer to be visible
+at a named source. [EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md)
+retains this rule. The preferred [A2 notation](../how/concepts/research/essential/OWNERSHIP_TRANSFER_OPERATOR.md#prefix-on-the-selected-name)
+marks the source name with a prefix. [Phase 5](../how/syntax/README.md#decision-queue)
+will settle the spelling.
 
 **The enforcement algorithm is not prescribed; the guarantee is.** This
 section defines *what ownership means* without selecting one compiler
@@ -331,75 +326,67 @@ const PI = 3.14   # compile-time constant — a distinct concept from
                    # an immutable runtime binding
 ```
 
-**Function-level mutability: three exclusive declaration kinds.**
-Rather than a `mut` modifier layered onto a single function keyword,
-Orthon distinguishes mutation at the declaration level with three
-mutually exclusive kinds:
+#### Parameter access modes
 
-| Kind | Effect on `self` | Return |
+The following examples use the working notation from
+[EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md).
+Every parameter has an access mode. An instance method declares `self`
+first. Its type follows from the enclosing type. A function inside a type
+without a receiver is associated with that type. A free function has no receiver.
+
+```orthon
+type Buffer {
+    fn create() -> Buffer
+    fn size(self) -> Int
+    fn sorted(self) -> Buffer
+    fn append(~self, value: Byte)
+    fn freeze($self) -> Bytes
+}
+
+fn freeze_buffer($buffer: Buffer) -> Bytes
+```
+
+| Parameter | Access | Consequence |
 |---|---|---|
-| **`fun`** | Read-only — never mutates `self` | Always returns a value |
-| **`proc`** | Mutates `self`; identity preserved | May return a value or nothing |
-| **`new`** | Never mutates `self`; produces a distinct value | Always returns a new value |
+| `x` | Shared borrow | Reading is allowed. A conflicting write is forbidden while borrowed. |
+| `~x` | Exclusive borrow | The caller must provide exclusive write access and retains ownership. |
+| `$x` | Ownership transfer | The recipient takes responsibility. A completed move invalidates the former binding. |
 
+A method may read its receiver and produce an independent result of the
+same type. `sorted` and `size` therefore require the same access. A
+by-value result needs no ownership modifier. [Copy-on-write](concepts/COPY_ON_WRITE.md)
+permits equal values to share storage while preserving their independence.
+For references, `ensures not (result is self)` excludes receiver identity
+without guaranteeing fresh allocation.
+
+**Mutation requires exclusive access (Invariant 2).** An exclusive
+parameter permits a write without requiring one. No conflicting borrow
+may overlap that access. The owner of a transferred value may mutate it
+within the type's rules even if its previous binding was immutable.
+Transferring responsibility does not destroy identity.
+
+**Calls and ownership (Invariant 6).** Each line assumes an independent
+initial state with a mutable owner `b` and, for the last example, a movable field.
+
+```orthon
+b.size()
+b.append(42)
+bytes = $b.freeze()
+bytes = freeze_buffer($b)
+bytes = Buffer.create().freeze()
+bytes = packet.$buffer.freeze()
 ```
-type List:
-    items: Array<Int>
 
-    fun len() -> Int              # read-only
-        self.items.len()
+Both borrows are unmarked at the call. A named owner must explicitly
+transfer the selected source, including at last use. The preferred A2
+notation places the marker before the selected name. In `packet.$buffer`
+the source is the field. In `$packet.buffer` the source is the packet.
+An unbound owned temporary needs no marker. A borrowed view remains
+subject to its lifetime and access restrictions.
 
-    proc append(item: Int)        # mutating, identity preserved
-        self.items.push(item)
-
-    new sorted() -> List           # transforming, identity changed
-        List(self.items.sorted())
-```
-
-The contract lives in the declaration kind, not in a caller-side
-annotation: **there is no `mut` at the call site.** A caller of
-`nums.append(4)` knows `nums` is mutated because `append` is declared
-`proc` — the call site itself carries no extra marker. This directly
-implements Semantic Invariant 2 (mutation requires exclusive access) at
-the granularity of individual operations: only `proc` operations require
-the compiler to establish exclusive access to `self`; `fun` and `new`
-never do, because they never mutate.
-
-**Four governing principles** (mirrored from `MUTABILITY.md`, now
-expressed in terms of `val`/`var` and `fun`/`proc`/`new` rather than a
-`mut` modifier):
-
-1. **Immutable by default** — every binding is `val`-like unless
-   declared `var`; every method is `fun`-like unless declared `proc` or
-   `new`.
-2. **Explicit mutation** — mutation is visible in the declaration kind
-   (`var`, `proc`) — never inferred from usage.
-3. **Aliasing control** — the compiler tracks whether a value can be
-   mutated through multiple references, per Ownership's shared-XOR-
-   mutable rule (see [Ownership](#ownership)).
-4. **No hidden mutation** — no implicit mutation through property
-   setters, operator overloading, or method calls whose declaration kind
-   does not say `proc`.
-
-**Mutation requires exclusive access (Semantic Invariant 2).** A `proc`
-call is only legal when the compiler can establish that its receiver is
-not simultaneously observable through another live reference — the same
-requirement Ownership's borrowing rules impose on any exclusive (`&mut`-
-style) access. Mutation and Ownership share one invariant, viewed from
-two angles: Ownership asks "who may access this," Mutation asks "what
-may that access do." See [Cross-Dimension Consistency](#cross-dimension-consistency).
-
-**Deferred to Phase 3:** interior mutability (`Cell`/`RefCell`-style
-patterns) and mutation captured by closures are explicitly out of scope
-for this semantic model — they are Primitive Block-level questions, not
-foundational semantic commitments. Similarly, whether `mut` (a binding
-modifier) and `&mut` (a reference modifier) collapse to one keyword or
-remain two is left open; the *semantic* distinction between "this
-binding may change" (`var`) and "this operation changes its receiver"
-(`proc`) is settled here regardless of eventual keyword choice.
-
-**Source:** `how/concepts/research/essential/MUTABILITY.md`,
-`EXCLUSIVE_DECLARATIONS.md`
+The [type system](TYPE_SYSTEM.md#parameter-access-compatibility) checks
+callers and implementations. Receiver access alone does not establish
+purity or grant an external effect.
 
 ### Evaluation
 
@@ -520,9 +507,9 @@ single, unambiguous meaning:
 ```
 type Counter:
     priv count: Int = 0      # visible only inside Counter
-    fun peek() -> Int         # module-scoped by default
+    fn peek(self) -> Int         # module-scoped by default
         self.count
-    pub proc increment()      # exported — part of the public API
+    pub fn increment(~self)      # exported — part of the public API
         self.count += 1
 ```
 
@@ -649,17 +636,17 @@ is settled once, not rediscovered per-feature in later phases.
 | # | Pair | Relationship | Resolution |
 |---|------|--------------|------------|
 | 1 | Identity ↔ Ownership | Orthogonal | Binding identity (does a name alias a storage location) is distinct from value identity (does a shared/reference type persist across mutation). A value's identity model (plain vs. shared type) never constrains its ownership model — see detail below. |
-| 2 | Identity ↔ Mutation | Orthogonal | Structural equality (`==`) is defined in terms of a value's *current* structure — a `proc` mutation changes that structure and therefore can change `==` results, but this is a consequence of Mutation acting on data, not an interaction requiring special-casing. Identity's "is this the same entity" question (for shared types) survives mutation by construction (identity ≠ structure), so mutating a shared-identity value never breaks its identity. |
+| 2 | Identity ↔ Mutation | Orthogonal | Writing through exclusive access can change structural equality. The identity of a shared entity survives changes to its state. |
 | 3 | Identity ↔ Evaluation | Orthogonal | Whether an expression's result is a fresh (identity-exempt) value or a named binding does not affect *when* it is evaluated (eager by default) or *what value* the expression produces. |
 | 4 | Identity ↔ Visibility | Orthogonal | A type's visibility level says nothing about whether it has identity (plain value vs. shared/reference type), and vice versa — a `priv` shared-state type and a `pub` plain-value type are both fully legal, independent choices. |
 | 5 | Identity ↔ Lifetime | Orthogonal | A value copy (per value semantics) has both independent identity-relevant structure and an independent lifetime — the two properties travel together for plain values by construction, and for shared/reference types, lifetime tracks the referent while identity tracks the reference's persistence across the program; neither constrains the other's rules. |
-| 6 | Ownership ↔ Mutation | Bridges via shared invariant | Both dimensions instantiate Semantic Invariant 2 (mutation requires exclusive access) from different angles: Ownership defines *who may hold access* (single owner, shared XOR mutable borrows); Mutation defines *what that access permits* (`fun`/`proc`/`new`). A `proc` call is only legal exactly when Ownership's exclusivity rule is satisfied for its receiver — this is the sharpest cross-dimension coupling in the model, and it is coupling by design, not accident: it is the same invariant, not two independent rules that happen to agree. |
+| 6 | Ownership ↔ Mutation | Bridges via shared invariant | Invariant 2 governs every parameter. A shared borrow permits reading, an exclusive borrow permits writing, and ownership can be transferred only when access permits it. |
 | 7 | Ownership ↔ Evaluation | Orthogonal | Eager evaluation determines *when* an expression's value is computed; that timing is independent of whether the resulting value is then owned, moved, or borrowed. A moved value and a copied value are evaluated identically before the transfer/copy decision applies. |
 | 8 | Ownership ↔ Visibility | Edge case documented | A `priv` type may appear in a `pub` function's signature (e.g., a public constructor returning an internal handle type used to prevent external construction). Visibility governs *who may name/reference* a declaration; Ownership governs *what happens to the value's accountability* once referenced. The two never need to agree, because they answer unrelated questions — see the [Visibility](#visibility) section for the full example. |
 | 9 | Ownership ↔ Lifetime | Bridges via scope | A move ends the source binding's meaningful lifetime early (before its enclosing scope exits) without triggering destruction — destruction happens once, at the new owner's scope exit. Ownership decides *whether* a given binding is still the value's owner at a point in the program; Lifetime decides *when* the value still owned is destroyed. These compose without conflict because Lifetime only ever asks its question of the *current* owner. |
-| 10 | Mutation ↔ Evaluation | Interacts at evaluation order | Because Orthon is expression-oriented, a `proc` call can appear in expression position (e.g., inside an `if` condition or as a sub-expression of a larger expression). The defined left-to-right evaluation order (see [Evaluation](#evaluation)) is what makes the *order* of such mutating sub-expressions' side effects predictable — without a defined order, mutating expressions nested in larger expressions would have implementation-dependent side-effect visibility, violating Deterministic Behavior. |
-| 11 | Mutation ↔ Visibility | Orthogonal | A `priv` method may be `proc` (mutating) or `fun` (pure) independent of its visibility; visibility restricts *who may call* an operation, mutation defines *what the operation does* once called. No composition rule is needed beyond "both apply independently." |
-| 12 | Mutation ↔ Lifetime | Orthogonal | Mutating a value in place does not change its lifetime — the same binding continues to denote the same scope-bound storage before and after a `proc` call. A `new` operation, by contrast, produces a value with its own independent lifetime, but this follows directly from `new` producing a *distinct* value (Identity), not from any Lifetime-specific rule about transformation. |
+| 10 | Mutation ↔ Evaluation | Interacts at evaluation order | A call can change an argument and return a value. Evaluate the receiver once, then arguments in source order. |
+| 11 | Mutation ↔ Visibility | Orthogonal | Visibility controls access to the declaration. The same parameter modes apply at every visibility level. |
+| 12 | Mutation ↔ Lifetime | Orthogonal | An exclusive borrow retains the caller’s ownership. A move ends the old binding’s access. Returned borrows remain subject to lifetime limits. |
 | 13 | Evaluation ↔ Visibility | Orthogonal | Expression evaluation order and exhaustiveness checking apply uniformly regardless of the visibility of the functions or values involved — a `priv` function's body is exhaustiveness-checked exactly like a `pub` one. |
 | 14 | Evaluation ↔ Lifetime | Orthogonal | A block expression's value (its last sub-expression) may reference bindings scoped to that block only if the value itself does not depend on those bindings outliving the block — this is Lifetime's ordinary scope-exit rule applied to the last expression like any other, not a special evaluation-order carve-out. |
 | 15 | Visibility ↔ Lifetime | Orthogonal | A value's visibility level (`priv`/default/`pub`) says nothing about how long it lives, and a value's scope-bound lifetime says nothing about who may reach it; a `priv` value and a `pub` value are destroyed by the same scope-exit rule — Visibility governs *who can name* a declaration, Lifetime governs *how long* the value it names persists, and neither rule depends on a term defined by the other. |
@@ -679,26 +666,14 @@ reference itself at any point. The two dimensions are validated as
 orthogonal because no rule in either section depends on a term defined
 by the other.
 
-**Detail: Ownership ↔ Mutation (pair 6).** Restated for emphasis because
-it is the tightest coupling in the model: `proc` (Mutation) is legal
-exactly when the compiler can prove exclusive access to `self`
-(Ownership). This is not two rules that must be kept in sync by
-convention — it is one invariant (Semantic Invariant 2) with two
-dimension-level names for its two halves. Any future Implementation
-Strategy that enforces Ownership (borrow checker, escape analysis, or
-otherwise) automatically enforces this half of Mutation's contract as a
-side effect; a Strategy cannot legally implement one without the other.
+**Detail: Ownership ↔ Mutation (pair 6).** A receiver is subject to
+the same exclusivity check as any other argument. A caller through
+a contract must supply the declared access, even when a concrete
+implementation only reads the value.
 
-**Detail: Mutation ↔ Evaluation (pair 10).** Expression-orientation
-means a `proc` call is not confined to a statement position — it can sit
-inside any sub-expression. This makes the defined left-to-right
-evaluation order (see [Evaluation](#evaluation)) load-bearing for
-Mutation in a way it would not be in a purely eager, purely
-statement-oriented language: without a fixed sub-expression order, two
-semantically identical-looking expressions containing `proc` calls could
-observe different intermediate states under different Implementation
-Strategies, which `DESIGN_PRINCIPLES.md` § Deterministic Behavior
-forbids.
+**Detail: Mutation ↔ Evaluation (pair 10).** An earlier argument can
+change the state observed by a later argument. The order in
+[Evaluation](#evaluation) applies equally to method and free function calls.
 
 **Detail: Ownership ↔ Visibility (pair 8).** The `priv`-type-in-`pub`-
 signature edge case is not a defect requiring reconciliation between the
@@ -738,20 +713,17 @@ explicit trade-off or verification step.
 | Dimension | Explicitness | Orthogonality | Semantic Purity | Minimal Core | LLM Generability |
 |---|---|---|---|---|---|
 | **Identity** | Pass — reference semantics is opt-in, never implicit; value semantics is the silent default but is a *documented*, uniform default rather than a hidden rule. | Pass — orthogonal to Ownership by construction (see pair 1); no shared vocabulary between the two sections. | Pass — `==` has exactly one meaning (structural); no context-dependent overload. | Pass — one default (value semantics) plus one opt-in mechanism (explicit shared types); no third mode. | Pass — an LLM never has to infer whether a type has reference semantics from context; it is declared. |
-| **Ownership** | Pass for the semantic contract (transfer must be visible); **Flag** for concrete syntax — `@ownership`/`$`/`move` are all still open, so today an LLM/human cannot yet write one canonical form. Resolved by explicit Phase 5 deferral, not by the semantic model itself. | Pass — deliberately non-prescriptive about enforcement mechanism, so it does not entangle with an Implementation Strategy choice (`IMPLEMENTATION_INDEPENDENCE_GATE`). | Pass — "ownership" names exactly one concept (accountability for a value's lifecycle), not conflated with Identity or Lifetime despite close interaction. | Pass — single-owner + move + borrow is the minimal rule set that satisfies memory-safety-without-GC; no additional ownership modes introduced. | Flag (same root cause as Explicitness) — schema-serializability of ownership transfer cannot be finalized until Phase 5 chooses a concrete syntax; the *semantic* contract is fully schema-serializable today. |
-| **Mutation** | Pass — the three-way `fun`/`proc`/`new` split makes an operation's effect on `self` visible at the declaration, and no `mut` inference is required. | Pass — one clean coupling to Ownership (pair 6), explicitly identified as shared-invariant rather than incidental; no other cross-dimension entanglement. | Pass — three keywords, three non-overlapping meanings; no combination forms (no `mut fun`) that would blur the boundary. | Pass — three declaration kinds is the minimum needed to distinguish the three observably different effects (read-only, mutate-in-place, transform); collapsing to two would lose information the type checker needs. | Pass — the effect of a call is fully determined by which of three keywords its declaration uses; no ambiguity for a generator to resolve. |
+| **Ownership** | Pass for the semantic contract (transfer must be visible); **Flag** for concrete syntax — A2 is provisional pending Phase 5 review. | Pass — deliberately non-prescriptive about enforcement mechanism, so it does not entangle with an Implementation Strategy choice (`IMPLEMENTATION_INDEPENDENCE_GATE`). | Pass — "ownership" names exactly one concept (accountability for a value's lifecycle), not conflated with Identity or Lifetime despite close interaction. | Pass — single-owner + move + borrow is the minimal rule set that satisfies memory-safety-without-GC; no additional ownership modes introduced. | Flag (same root cause as Explicitness) — schema-serializability of ownership transfer cannot be finalized until Phase 5 chooses a concrete syntax; the *semantic* contract is fully schema-serializable today. |
+| **Mutation** | Pass — access is visible in the signature and a named move is marked at its source. | Pass — the receiver follows the same rule as other parameters. | Pass — access and result guarantees are independent. | Pass — no new primitive. | Pass for access modes. Final marker spelling remains with Phase 5. |
 | **Evaluation** | Pass — laziness requires an explicit marker; eagerness (the invisible default) is nonetheless a single, uniformly-applied rule, not a per-construct special case. | Pass — no dimension depends on evaluation timing except Mutation (pair 10), and that dependency is on evaluation *order*, not evaluation *strategy* (eager vs. lazy). | Pass — `emit` has exactly one responsibility (produce the next Sequence value); rejecting `yield` was explicitly justified by a Semantic Purity violation in the rejected alternative. | Pass — no separate statement grammar; unifying statements and expressions is a *reduction* of the core grammar, not an addition. | Pass — every construct being an expression removes an entire class of generation ambiguity (should this be a statement or produce a value?) that a statement/expression-split language forces an LLM to resolve per-construct. |
 | **Visibility** | Pass — three explicit levels, no naming-convention fallback; `priv`/`pub` are always visible at the declaration site. | Pass — one identified edge case (pair 8, Ownership) is documented as expected orthogonality, not a violation. | Pass — each of the three levels (`priv`, default, `pub`) has exactly one meaning; no level is contextually reinterpreted. | Pass — three levels is the minimum needed to distinguish type-local, module-local, and exported scope; a `protected` fourth level was explicitly rejected as unnecessary given sealed types/open modules as the future alternative mechanism. | Pass — no runtime bypass means an LLM-generated program's visibility guarantees cannot be silently violated by generated code that happens to compile; violations are caught at compile time. |
 | **Lifetime** | Pass — scope-bound lifetime is visible from the block/function structure itself; no lifetime is ever open-ended without a visible scope. | Pass — universality (pair 16) is itself the orthogonality argument: Lifetime constrains no other dimension's rules, it only requires that all of them respect scope-boundedness. | Pass — "lifetime" means exactly one thing (the span between creation/binding and scope-exit destruction); it is never conflated with Ownership's "who is accountable" question. | Pass — scope-based lifetime with deterministic destruction is the minimal rule; no GC, no reference counting, and no additional lifetime annotations are part of the Core (regions/arenas are Strategy-level, not Core). | Pass — deterministic, scope-derived destruction means an LLM never needs to reason about when a value is freed beyond reading the enclosing block structure it already had to generate. |
 
-**Net Flags:** Two flags, both on the same root cause — **Ownership's
-concrete transfer syntax is not yet chosen** (Phase 5 work). Both are
-tracked as an explicit, intentional Phase 5 dependency rather than a
-Phase 2 defect: the semantic requirement (transfer must be visible) is
-fully specified; only its notation is open. This satisfies
-`DECISION_VALIDATION.md`'s rule that a Flag "may proceed but the flagged
-issue must be resolved before the final gate" — the final gate for
-syntax choice is Phase 5's own validation cycle, not Phase 2's.
+**Net Flags.** Both ownership flags concern the final spelling of
+explicit transfer. A2 is the working notation. The
+[syntax registry](../how/SYNTAX_EXCEPTIONS.md#active-entries) tracks the
+dollar sign in interpolation examples. Phase 5 must address this before
+accepting the token. EDR-113 leaves Invariant 6 intact.
 
 **Minimal Core check across all six dimensions.** Per
 `DESIGN_PRINCIPLES.md` § Minimal Core, the Core changes "only when new
@@ -768,6 +740,10 @@ characterize what an Orthon program means.
 ---
 
 ## Validation
+
+The following table records the original EDR-013 assessment. See the
+[EDR-113 review](../how/gates/DECISION_LOG.md#method-kinds-review-evidence)
+for the replacement of declaration kinds by parameter modes.
 
 The completed Semantic Model — six dimensions, six cross-cutting
 invariants, and the Cross-Dimension Consistency and Design Principles
@@ -809,6 +785,9 @@ proceeds.
 ---
 
 ## EDR
+
+- **[EDR-113](../how/decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md):**
+  Explicit receiver and parameter access modes replace the receiver tags in decision 3.
 
 - **[EDR-013](../how/decision_records/architecture/EDR-013-semantic-model.md):**
   Acceptance of the Orthon Semantic Model — Identity, Ownership,

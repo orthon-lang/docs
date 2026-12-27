@@ -202,14 +202,13 @@ fun sqrt_newton(x: Float) -> Float obeys Sqrt
 fun sqrt_table(x: Float) -> Float obeys Sqrt
     ...
 
-// Methods of a contract carry conditions; implementations inherit them
-//    (mutating methods are `proc`; relations to the state before the call
-//    need `old`, which is deferred: see CONTRACT_OLD_STATE.md)
+// Implementations inherit conditions. Referring to the earlier state
+// requires old, which is deferred. See CONTRACT_OLD_STATE.md.
 contract Stack<T>
-    proc push(item: T)
+    fn push(~self, item: T)
         requires self.size < self.capacity
         ensures self.top() == item
-    proc pop() -> item: T
+    fn pop(~self) -> item: T
         requires not self.is_empty()
 
 // Generic bound on types (unchanged form)
@@ -314,24 +313,25 @@ Added 2026-10-22 from the Step 7 discussion. Spellings are provisional. Members 
 
 #### Decision 19 — kind of a member
 
+[EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces exact
+declaration-kind matching with per-parameter access compatibility.
+
 ```orthon
-contract Counter
-    fun value(self) -> Int
-    proc increment()                          // the mutating kind is written out
+contract Cache {
+    fn lookup(~self, key: String) -> Value
+}
 
-Ticks obeys Counter
-    fun value(self) -> Int ...
-    proc increment() ...                      // ok: kinds match
+ReadOnlyCache obeys Cache {
+    fn lookup(self, key: String) -> Value ...    // compatible access
+}
 
-Frozen obeys Counter
-    fun value(self) -> Int ...
-    fun increment() ...                       // ERROR: the member is proc, the implementation is fun
-
-contract Now() -> result: Int                 // short form: always the reading kind (fun)
-fun clock() -> Int obeys Now                  // ok
-contract Push(item: Int)                      // short form is fun: it cannot describe a mutating operation;
-                                              // write a list of members with proc instead
+ConsumingCache obeys Cache {
+    fn lookup($self, key: String) -> Value ...   // error: ownership required
+}
 ```
+
+The public member still requires exclusive access. A short-form function
+contract has no receiver. Its ordinary parameters use the same rule.
 
 #### Decision 20 — result and parameter types
 
@@ -801,7 +801,7 @@ Prepared 2026-10-22 by the drafting agent; the decisions below are the author's.
 
 | Area | Case | Outcome |
 |------|------|---------|
-| Mutation | `proc` member in a contract, implementation declared `fun` | Rejected: kinds must match (decision 19) |
+| Mutation | Member requires an exclusive receiver, implementation only reads it | Permitted by EDR-113 if all other obligations hold. An owning implementation is rejected. |
 | Errors | Contract promises `Float`, implementation returns an error union | Rejected: result must convert to the contract result (decision 20) |
 | Errors | Condition violated, or the condition itself fails | `PROGRAM_ERROR`, two codes, different guilty side (decision 22) |
 | Composition | `structural` satisfaction for a function | Not allowed; functions obey explicitly (decision 21) |
@@ -850,7 +850,7 @@ Prepared 2026-10-22 by the drafting agent; the decisions below are the author's.
 17. **Multi-instance contracts are deferred to v0.2** (decided 2026-10-21). Open Question 4 is closed; the naming questions (Open Questions 3 and 14) are not needed for v0.1.
 18. **`invariant` stays in v0.1 with a narrower check** (decided 2026-10-21; closes Open Question 10). An invariant of a type or module is checked after the value is created and after each `proc` exits. It is not checked for `fun` or `new` methods, which never mutate `self` ([`SEMANTIC_MODEL.md`](../../../../what/SEMANTIC_MODEL.md) § Mutation) and so cannot break it. Re-entry: while a `proc` runs, nested calls on the same object do not check the invariant on entry; it is checked when the outer `proc` exits. For an immutable value the rule is a constrained type (EDR-080), checked once at creation. The accepted `CONTRACTS.md` still says that invariants are checked on entry and exit of each public method; it is amended together with the unification (EDR-098).
 
-19. **Kind of a member (Step 7, D1; decided 2026-10-22).** The declaration kind of an implementing method must equal the kind of the contract member it implements. The callable member of the short form is always the reading kind (`fun`); a contract that must describe a mutating operation uses the member-list form with the kind written out. For a named function without captures the kind follows from the definition in decision 15. Effects declared with `@modifies` are not part of conformance in v0.1. The names of the kinds (`new` or `trans`, and `into`) stay open; see the todo `2026-10-21-resolve-the-naming-of-method-declaration-kinds-new-vs-trans`.
+19. **Member access (updated 2026-12-26).** [EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) replaces the 2026-10-22 exact-kind comparison with [parameter access compatibility](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility). Effects remain separate.
 20. **Result and parameter types (D2; decided 2026-10-22).** The result of an implementation must convert to the result of the contract member under the existing conversion rules: a narrower error set converts to a wider one, and an implementation that cannot fail is allowed. Parameters must match exactly in v0.1. An error-union result in a contract without an explicit set means any set. Variance of parameters and explicit error sets return with Open Question 1 of `ERROR_UNION.md` and with v0.2; the notation may change if [`ERROR_REPRESENTATION_UNIFICATION.md`](ERROR_REPRESENTATION_UNIFICATION.md) is accepted.
 21. **`structural` contracts (D3; decided 2026-10-22; closes Open Question 9).** A `structural` contract applies only to types and carries member signatures only, without conditions. Conditions are applied independently, as a separate contract named with `obeys`. Conformance of a function is always explicit. Consequence: the wording of EDR-044 on structural satisfaction needs a clarification that conditions are never matched structurally.
 22. **Violation and failing condition (D4; decided 2026-10-22).** (1) A violated condition is a `PROGRAM_ERROR` with a structural diagnostic: contract, clause, values of the names in it, and the guilty side (`requires`: the caller; `ensures`: the implementation). Termination is defined; there is no recovery in code. (2) A condition that cannot be evaluated (for example an out-of-range index inside `requires`) is a `PROGRAM_ERROR` with a separate code, and the fault lies with the contract author. (3) Conditions are evaluated in the order written and the first violated one is reported. (4) The class and the termination are fixed by the unifying EDR (Step 8). Tests derived from a contract count a violation as a failed case instead of terminating (`ORTHON-TEST.md`).

@@ -16,7 +16,7 @@
 ## Declaring external effects
 
 **Open D8 from [Method Kinds](EXCLUSIVE_DECLARATIONS.md#decision-scope-and-return-point).**
-The author confirmed D1–D7 and proposed a single declaration word with
+[EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) records D1–D7. The author proposed a single declaration word with
 an explicit effect clause. The earlier model below uses declaration kinds
 for receiver access. Use the confirmed parameter modes for this comparison.
 
@@ -43,6 +43,8 @@ Keep this separate from permission to mutate an explicit parameter.
 Revisit Method Kinds only if the effect rule changes parameter access.
 
 ## Problem
+
+> **Historical model below.** EDR-113 replaces the receiver kinds used in this draft. The effect question above remains open.
 
 A callable contract (`requires`/`ensures`/`invariant`) states *what* a
 callable guarantees, but not *what it does not touch* — and not *what it
