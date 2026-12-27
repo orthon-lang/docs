@@ -482,6 +482,12 @@ for the check. Both lower- and upper-bound failures use this error.
 The declared `Result` type is preserved when the check can be elided.
 The operation's spelling remains open.
 
+**Open alternative.** [Checked Application](CHECKED_APPLICATION.md#one-indexing-contract)
+tests whether the same `@get` declaration can supply both modes without
+a public `try_get`. Recheck unannotated access, a known invalid index,
+direct matching and the corresponding division cases before replacing
+the separate operation in this draft.
+
 For the same index and collection, an operation guaranteed to preserve
 or increase the length preserves the bounds proof. If the collection
 may shrink, including through an alias, the upper bound must be proved

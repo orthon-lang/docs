@@ -445,7 +445,9 @@ identify prior decisions.
   - [x] Agree on [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
         Plain callbacks retain only the checked result. Trait members preserve
         the full contract through generic and dynamic dispatch across modules.
-  - [ ] Resume at [question 7 — core inclusion for v0.1](../how/concepts/research/essential/CHECKED_APPLICATION.md#core-inclusion-for-v01).
+  - [ ] Resume at [question 7 — one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract).
+        Test both modes on one `@get` without a public `try_get`. Decide
+        whether question 3 needs revision before grading core inclusion.
         Compare division, indexing and a bounded buffer without the rule.
         Check explicit fallibility under EDR-020 and record the recommendation
         for Phase 04.5. Reconcile named view lifetimes with the Span example

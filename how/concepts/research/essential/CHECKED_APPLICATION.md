@@ -48,7 +48,7 @@ Leave general proof search, library redesign and final grammar to the
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
 | 5 | Agreed for review | Preserve [evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection), [borrowed results](#borrowed-results) and [nested results](#nested-results). Error composition is explicit. |
 | 6 | Agreed for review | [What contract survives abstraction?](#function-values-and-traits) B. Plain callbacks expose only checked application. Trait members preserve the full contract across modules and dispatch modes. |
-| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) Compare the guarantees lost on removal with the costs of changing call typing and existing contracts. |
+| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) First [test one indexing contract](#one-indexing-contract) without a public `try_get`. Then assess the smallest rule that passes. |
 
 **Exit criteria for this research review**
 
@@ -59,6 +59,8 @@ Leave general proof search, library redesign and final grammar to the
       checked failure. Account for state changes, ownership and body errors.
 - [x] Show that a caller cannot bypass a condition through a function value
       or change trait membership by supplying different values.
+- [ ] Compare proven and fallible access with one public `@get`. Specify
+      what changes for an unannotated access, an invalid index and a direct match.
 - [ ] Recommend retaining, revising, deferring or rejecting the mechanism
       against the library alternative. Identify affected decisions, blockers
       and conditions for reopening. Resolve blockers for this stage before
@@ -576,10 +578,57 @@ Test each candidate against the same cases.
 
 ## Core inclusion for v0.1
 
-**Question 7 — recommendation pending review.** Defer mandatory inclusion.
-Retain questions 1–6 as a candidate rule for immediate calls. The following
-removal test assumes that v0.1 requires safe access and explicit failure
-handling but leaves the number of public entry points open.
+**Question 7 — open.** The original removal test below suggested deferral
+because it allowed two public entry points. That assumption misses the
+primary indexing goal. Sharing a body still leaves every collection author
+responsible for keeping two public contracts consistent.
+
+### One indexing contract
+
+Use a collection of integers and a single scalar `@get` member. Its
+recoverable condition is `1 <= i <= len(items)`. Rejection carries the
+index and the length used for that check. Preserve [indexing equivalence](../../../../what/concepts/INDEXING.md)
+in each mode. The following independent cases are pseudocode for C.
+`checked_apply` denotes the [application rule](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#candidates)
+at the immediate call site. It selects the member before invoking it.
+
+```text
+if 1 <= i <= len(items) {
+    let x = items[i]                    // Int
+    let y = items@get(i)                // Int
+}
+let bad = items[0]                      // reject at compile time
+let r = checked_apply(items@get, 0)     // Error(IndexOutOfBounds(0, len(items)))
+match checked_apply(items@get, i) {
+    case Ok(value) => use(value)
+    case Error(IndexOutOfBounds(index, length)) => report(index, length)
+}
+```
+
+| Option | Unannotated access under a valid guard | Unknown index without a guard | Cost |
+|---|---|---|---|
+| A. Keep the [integer draft](INTEGER_SEMANTICS.md#indexing-compatibility) | Element | Ordinary access rejected. Use a separate fallible operation. | A public `try_get` remains even if the body is shared. |
+| B. Apply question 3 uniformly | `Result` | `Result` | One member and direct `match items[i]`. A caller wanting the element must supply its expected type. Known bad indices yield errors as values by default. |
+| C. Default to ordinary application and request checking explicitly | Element | Ordinary access rejected. Request checking on the same member. | One member. A direct match on admission needs an explicit checked operand. Revisit question 3. |
+| D. Let each contract declare its default | Element for an ordinary-default member | Depends on the declared default | One member. Defaults become a public compatibility and trait inheritance obligation. |
+
+**Proposal for discussion — C.** Change only the missing-context default
+for immediate recoverable calls. Keep an independently expected R as a
+proof obligation and an expected `Result<R, E>` as a request for checking.
+An explicit checked application always produces `Result<R, E>` even in
+a guard. Missing proof never switches modes. Match arms do not select
+the operand type. A plain callback from question 6 still returns its
+declared result. For borrowed elements, apply the same access and lifetime
+rules as ordinary access. A possible shrink invalidates the old upper bound.
+
+Apply C equally to `12 / 3` and its named equivalent. Both yield `Int`.
+Ordinary division by zero is rejected, while `checked_apply(divide, 12, 0)`
+returns the typed error. No special rule for operators is needed.
+Question 3 remains the baseline until the author approves a revision.
+If revised, update its examples, direct matching, propagation and the
+syntax comparison before closing question 7.
+
+### Removal test
 
 | Case | Smaller alternative | Cost of removing the rule |
 |---|---|---|
@@ -626,7 +675,7 @@ the [borrow checks](#borrowed-results) for both paths.
 
 ## Open questions
 
-Resume at [question 7 — core inclusion](#core-inclusion-for-v01) in the
+Resume at [question 7 — one indexing contract](#one-indexing-contract) in the
 [review queue](#review-scope-and-progress).
 [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md)
 expects a fallible function to declare `Result` in its signature. With
