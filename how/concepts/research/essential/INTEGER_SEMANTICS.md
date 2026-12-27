@@ -341,22 +341,23 @@ yields `6, 4, 2`. After yielding the current element, advance only if
 the distance to the terminal bound in the traversal direction is at
 least `abs(s)`. Each term stays within the inclusive bounds.
 
-Creating each iterator automatically prepares any required buffer and
-scratch space once, subject to the active strategy. An explicit
-caller-provided buffer is a separate candidate extension. Under
-`Static`, the iterator's memory budget must be proven before execution.
-After preparation, the iterator performs no further allocations during
-the traversal, including when yielding the first or any subsequent element, advancing,
-or reaching the end. Reusing a working buffer must preserve the values
-already yielded. Allocations made by the loop body or by explicitly
-retaining elements are accounted for separately.
+**Range allocation guarantee: LOCKED in this hypothesis.** Creating and
+traversing a `Range<Int>` iterator requires no dynamic allocations beyond
+those needed by equivalent `Int` arithmetic. Compare with a direct loop
+under the same strategy, starting from the same bounds and step, testing
+the same stopping condition and producing the same requested prefix.
+If that arithmetic needs no dynamic allocation, neither does iteration.
+Count consumer work, including explicit retention of values, separately.
+Reusing storage must preserve values already yielded.
 
-**Range allocation compatibility direction: LOCKED in this hypothesis.**
-Replace the accepted [Range](../../../../what/concepts/RANGE.md) guarantee
-of no heap allocation in any strategy with separate preparation and
-traversal guarantees. Preparation may allocate only when the active
-strategy permits it. Traversal performs no allocations by the iterator.
-The accepted Range document requires an amendment through concept review.
+Two implementation choices illustrate the same contract. A compiler can
+use a fixed counter when it proves the arithmetic fits. Larger values may
+require multiword arithmetic. Iterator creation automatically prepares
+any initial workspace. The implementation may reuse that storage or grow
+the integer representation as ordinary `Int` arithmetic permits. This
+replaces the earlier prohibition on all allocations after preparation.
+Under `Static`, the full memory budget still requires proof before execution.
+Caller-provided storage remains a separate candidate extension.
 
 ### Bit masks and explicit width
 
@@ -436,7 +437,7 @@ contracts and do not establish surface syntax.
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. An explicit fallible conversion can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require an explicit fallible conversion. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. Numeric equality and ordering compare integer values directly across integer types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Structural equality, bit reinterpretation, and integer-to-float and float-to-integer conversions remain open. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, use an explicit fallible operation. |
-| 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise use explicit fallible access. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration may prepare storage once if the strategy permits it and must prove its memory budget before execution under `Static`. The iterator allocates nothing after preparation. Amend the accepted Range guarantee during concept review. |
+| 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise use explicit fallible access. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
 | 11 | Which guarantees apply to the embedded and high-performance strategies? | Under `Static`, ordinary exact computation requires a proven memory budget. A missing proof is a compile-time error. A fixed-workspace operation with `Result` remains a separate candidate. Keep cost promises separate from value semantics. |
 | 12 | What belongs in the core, standard library, and syntax pipeline? | Put type and evaluation guarantees at the language boundary. Compare library operations and type wrappers before adding primitive operations. For each future symbol, supply the equivalent named function and its full behavior. Review any `*` or other glyph collision through the [syntax pipeline](../../../SYNTAX_PIPELINE.md). |
@@ -545,14 +546,16 @@ require the explicit fallible form for an unproven step. Verify that
 `(1..0).step(0)` is rejected and its fallible counterpart returns
 `Err(ZeroStep)` even if the range is never consumed.
 
-Amend the accepted blanket guarantee of no heap allocation. Require
-automatic preparation at iterator creation subject to the strategy, require
-a proven budget under `Static`, and prohibit iterator allocations after
-preparation. Specify how preparation failure is exposed where relevant
-and demonstrate that previously yielded values remain unchanged.
+Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
+and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
+with the allocation guarantee relative to `Int` arithmetic. The next
+question is how recoverable allocation failure during preparation or
+integer growth reaches a caller of `@iter()` or `@next()`. Valid bounds
+and a nonzero step alone cannot guarantee available storage.
 
 Design probes: an empty range has length zero; `(1..6).step(-2)` yields
 `6, 4, 2` with length three; bounds `-2^63` through `2^63 - 1` have exact
 cardinality `2^64`. No next element is computed past the terminal bound.
-For large endpoints, measure the allocation boundary separately from
-consumer allocations and verify the `Static` budget check.
+Compare allocations with the direct loop for `1..100`, six consecutive
+values starting at `10^100`, and a traversal that crosses the inline
+integer limit. Check retained values and the `Static` budget separately.
