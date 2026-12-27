@@ -13,6 +13,15 @@ selects ordinary application by default. An exact expected checked
 result requests checking. Direct matching needs a way to request the
 same check without relying on the match arms.
 
+## Declaration
+
+How should the signature expose a recoverable condition, its error type
+and the error payload? The [research example](../concepts/research/essential/CHECKED_APPLICATION.md#hypothesis-for-orthon)
+uses `requires P else E` as pseudocode. Test that a reader can distinguish
+it from an ordinary assertion and from an error returned by the body.
+The [contract review](../concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
+owns enforcement and compatibility with EDR-020.
+
 ## Candidates
 
 | Form | Reading | Issue |

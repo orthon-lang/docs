@@ -1,7 +1,9 @@
 # Checked Application
 
-> **Status — Open type system hypothesis.** Essential research tier.
-> No call syntax, trait change or amendment to the accepted rules is assumed.
+> **Status — Included in the proposed mandatory core for v0.1.** Essential
+> research tier. All seven research questions are settled. The decision
+> summary awaits author review, followed by teach-back. Phase 04.5 will
+> test minimality. Language acceptance and call syntax remain open.
 > Use the [concept template](../../../templates/_concept.md) for design review.
 
 ## Problem
@@ -24,10 +26,11 @@ describing rejection. Both want the same quotient for the same valid
 operands. Two public functions can share a body, but their signatures,
 predicates, documentation and trait requirements can still drift.
 
-[Integer semantics](INTEGER_SEMANTICS.md) explores a separate fallible
-access operation. Use it as a comparison case. The same question
-arises for slices, conversions and user-defined
-operations with conditions relating multiple arguments.
+The motivating case is [indexed access](INTEGER_SEMANTICS.md#indexing-compatibility).
+One public `@get` must support both proven and checked access without a
+second `try_get` member. A shared implementation alone would still leave
+two public contracts. Slices, conversions and user-defined operations
+provide further comparison cases.
 
 ## Review scope and progress
 
@@ -50,7 +53,7 @@ Leave general proof search, library redesign and final grammar to the
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
 | 5 | Agreed for review | Preserve [evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection), [borrowed results](#borrowed-results) and [nested results](#nested-results). Error composition is explicit. |
 | 6 | Agreed for review | [What contract survives abstraction?](#function-values-and-traits) B. Plain callbacks expose only checked application. Trait members preserve the full contract across modules and dispatch modes. |
-| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) Assess the [removal test](#removal-test) with [one indexing contract](#one-indexing-contract) and ordinary application by default. |
+| 7 | Agreed for review | [Does v0.1 require this rule?](#core-inclusion-for-v01) Include it under application and compatibility in the proposed mandatory core. Repeat the [removal test](#removal-test) in Phase 04.5. |
 
 **Exit criteria for this research review**
 
@@ -63,7 +66,7 @@ Leave general proof search, library redesign and final grammar to the
       or change trait membership by supplying different values.
 - [x] Compare proven and fallible access with one public `@get`. Specify
       what changes for an unannotated access, an invalid index and a direct match.
-- [ ] Recommend retaining, revising, deferring or rejecting the mechanism
+- [x] Recommend retaining, revising, deferring or rejecting the mechanism
       against the library alternative. Identify affected decisions, blockers
       and conditions for reopening. Resolve blockers for this stage before
       the decision summary. Adoption requires a separate language review.
@@ -571,10 +574,10 @@ Test each candidate against the same cases.
 
 ## Core inclusion for v0.1
 
-**Question 7 — recommendation pending author review.** Include the two
+**Question 7 — agreed for review.** Include the two
 application rules for immediate calls with a declared recoverable condition
 in the proposed [v0.1 minimum](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01).
-This recommendation assumes the same guarantee for a user-defined
+This decision assumes the same guarantee for a user-defined
 collection as for a built-in one. One public member must support both
 proven access and typed rejection without a second declaration.
 
@@ -672,26 +675,40 @@ higher-order contracts and delayed invocation outside this minimum.
 The rule addresses admission only. Failure to allocate an iterator
 buffer after valid input still belongs to the body.
 
-At Phase 04.5, test a user-defined collection through a generic bound
-with no implementation body visible. Require a guarded read, a rejected
-unguarded read, a checked error with the observed length and a borrowed
-success without `try_get`. Reconsider inclusion if a smaller mechanism
-preserves all four outcomes or the single-contract goal changes.
+### Phase 04.5 minimality check
+
+Use a user-defined collection through a generic bound in a client module
+that sees only the single public `@get` contract. Repeat the following
+cases after removing the proposed rule.
+
+| Case | Required outcome |
+|---|---|
+| Guard establishes current bounds | Unannotated ordinary access yields the element with its declared access mode. |
+| A possible shrink invalidates the upper bound | Reject ordinary access without renewed evidence. Never switch it to a checked call. |
+| A checked request supplies index zero | Return `IndexOutOfBounds` with zero and the length observed at the check. Skip the body. |
+| Checked access succeeds with a borrowed element | Preserve the source and lifetime. Reject an escape that ordinary access would reject. |
+
+Record the smallest alternative, its dependencies and the public contracts
+that would need rewriting if the rule were deferred. Reopen inclusion if
+a smaller mechanism preserves all four outcomes with one member, if a
+dependency cannot fit the proposed minimum or if the single-contract
+requirement changes. No release grade is assigned by this review.
 
 ## Open questions
 
-Resume at [question 7 — mandatory scope](#proposed-minimum-and-limits) in the
-[review queue](#review-scope-and-progress).
-[EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md)
-expects a fallible function to declare `Result` in its signature. With
-`-> R`, only the recoverable clause exposes the admission error. Before
-adoption, determine whether EDR-020 distinguishes failure of admission
-from failure of the body.
-Check the [contract boundary](#boundaries-with-accepted-rules), reconcile
-the [Span lifetime dependency](#borrowed-results) and verify that ordinary
-and checked forms agree with the owning reviews. If an accepted rule must
-change, pause that variant for amendment. The [syntax review](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
-still owns the spelling of an explicit request.
+The [research queue](#review-scope-and-progress) has no remaining design
+question for this round. Review the summary with the author before the
+separate teach-back. The following work remains for language acceptance.
+If an accepted rule must change, pause the affected variant for amendment.
+
+| Area | What still needs agreement or evidence |
+|---|---|
+| [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md) and [contracts](#boundaries-with-accepted-rules) | Determine whether a visible rejection clause on `-> R` satisfies explicit fallibility or requires an amendment. Keep admission mandatory in every build and distinguish assertion violations and body failures. |
+| [Call typing](#one-call-form-under-review) and [traits](#function-values-and-traits) | Check ambiguous generic calls, overloads and exact nested result expectations. Verify inheritance of the entire clause, including payload and access obligations, through generic and dynamic dispatch across modules. |
+| [Evaluation](#application-and-evaluation) | Settle the order of omitted argument defaults relative to supplied arguments and admission. Check effects and early exits. |
+| [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility) | Reconcile separate fallible entry points with a single member. Check explicit result expectations on named and symbolic division, remainder, indexing and slices. Preserve diagnostics on ordinary calls and error payloads on checked calls. |
+| [Borrowed results](#borrowed-results) | Reconcile last use of a named `Span` with lexical scope. Apply the same lifetime boundary to ordinary access and the checked success payload. |
+| [Syntax queue](../../../syntax/README.md#decision-queue) | Choose the recoverable clause and explicit request spellings. Test direct matching and propagation. The [single `?` collision](../../../SYNTAX_EXCEPTIONS.md#active-entries) remains open. `checked_apply` is pseudocode. |
 
 ## Related reviews
 

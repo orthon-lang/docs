@@ -337,6 +337,9 @@ identify prior decisions.
       require. Remove each candidate in turn and document the failed use case
       or the smaller equivalent. Verify dependency closure before assigning
       release scope.
+  - [ ] Run the [Checked Application removal test](../how/concepts/research/essential/CHECKED_APPLICATION.md#phase-045-minimality-check)
+        across modules. Compare one generic `@get` with the smallest
+        alternative. Record the four outcomes, dependencies and cost of deferral.
 
 - [ ] **Phase 5.** Show required annotations and disambiguation for generic calls,
       trait handles, closed variants and untagged unions. Check the
@@ -449,12 +452,15 @@ identify prior decisions.
   - [x] Agree on [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
         under C. Ordinary `items[i]` and `items@get(i)` require the same
         evidence. Both modes use one declaration without a public `try_get`.
-  - [ ] Resume at [question 7 — mandatory scope](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits).
-        Decide whether to require both application rules for v0.1. Test a
-        generic collection across modules in Phase 04.5. Check EDR-020,
-        recoverable trait conditions, the Span lifetime and checked
-        expectations on operators before adoption. Keep the [explicit
-        request syntax](../how/syntax/CHECKED_APPLICATION_SYNTAX.md) open.
+  - [x] Include [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits)
+        in the proposed mandatory v0.1 core under application and compatibility.
+        Phase 04.5 will test minimality before release grading.
+  - [ ] Complete the [decision summary check](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
+        and separate teach-back for the seven research decisions.
+  - [ ] Resolve the [remaining compatibility questions](../how/concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
+        before language acceptance. Cover explicit fallibility, contracts,
+        inference, traits, default arguments, integer operations and borrowed
+        results. Route spelling to the [syntax review](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight

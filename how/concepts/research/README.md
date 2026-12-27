@@ -149,9 +149,11 @@ proposals:
 The [Integer Semantics](essential/INTEGER_SEMANTICS.md) hypothesis compares
 portable fixed-width and arbitrary-precision models for `Int`, with review
 questions for overflow, division, conversions, and inclusive range cardinality.
-The [Checked Application](essential/CHECKED_APPLICATION.md) hypothesis asks
-whether a single operation contract can support both proof at the call site
-and checked admission returning a typed result across the standard library.
+The [Checked Application](essential/CHECKED_APPLICATION.md) hypothesis is
+part of the proposed mandatory v0.1 core. One contract supports ordinary
+calls with proof and checked calls returning a typed result. The
+[Phase 04.5 test](essential/CHECKED_APPLICATION.md#phase-045-minimality-check)
+uses a single public indexing member. Language acceptance remains open.
 The [Non-Integer Numeric Semantics](essential/NON_INTEGER_NUMBERS.md) hypothesis
 compares Float, Decimal, and Rational contracts for rounding, exactness, and conversion.
 The [Bytes](essential/BYTES.md) hypothesis examines octets, integer representation, and binary slices.
