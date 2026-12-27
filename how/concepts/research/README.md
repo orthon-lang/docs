@@ -149,6 +149,9 @@ proposals:
 The [Integer Semantics](essential/INTEGER_SEMANTICS.md) hypothesis compares
 portable fixed-width and arbitrary-precision models for `Int`, with review
 questions for overflow, division, conversions, and inclusive range cardinality.
+The [Allocation Failure Boundary](essential/ALLOCATION_FAILURE_BOUNDARY.md)
+hypothesis asks how a computation or function can report recoverable
+memory exhaustion while preserving ordinary arithmetic inside it.
 The [Checked Application](essential/CHECKED_APPLICATION.md) hypothesis is
 part of the proposed mandatory v0.1 core. One contract supports ordinary
 calls with proof and checked calls returning a typed result. The

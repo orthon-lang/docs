@@ -302,6 +302,11 @@ finite upper bound for a sum over an arbitrarily long stream. An explicit
 operation using a fixed workspace and returning `Result` on exhaustion
 remains a separate candidate.
 
+For recoverable exhaustion during representation growth, investigate
+[handling allocation failure at a computation or function boundary](ALLOCATION_FAILURE_BOUNDARY.md).
+The candidate preserves ordinary arithmetic inside the boundary and
+exposes a typed allocation error to its caller.
+
 ### Collection indices and lazy ranges
 
 For direct access to a specific collection, the index is `Int`. The
@@ -548,10 +553,11 @@ require the explicit fallible form for an unproven step. Verify that
 
 Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
-with the allocation guarantee relative to `Int` arithmetic. The next
-question is how recoverable allocation failure during preparation or
-integer growth reaches a caller of `@iter()` or `@next()`. Valid bounds
-and a nonzero step alone cannot guarantee available storage.
+with the allocation guarantee relative to `Int` arithmetic. Test the
+[allocation failure hypothesis](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
+at both `@iter()` and `@next()`. A lazy iterator can outlive the function
+that created it. Valid bounds and a nonzero step alone cannot guarantee
+available storage when a consumer requests the next element.
 
 Design probes: an empty range has length zero; `(1..6).step(-2)` yields
 `6, 4, 2` with length three; bounds `-2^63` through `2^63 - 1` have exact
