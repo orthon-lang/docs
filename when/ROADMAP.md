@@ -442,11 +442,15 @@ identify prior decisions.
         Both result variants preserve the ordinary lifetime and access rules.
   - [x] Agree to preserve [nested results](../how/concepts/research/essential/CHECKED_APPLICATION.md#nested-results)
         for admission and body errors. Combining the errors is an explicit library operation.
-  - [ ] Resume at [question 6 — function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
-        Test plain callbacks and visible admission contracts under generic and
-        dynamic dispatch across modules. Reconcile named view lifetimes
-        with the Span example in Integer Semantics. Check operator
-        equivalence before deciding on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
+  - [x] Agree on [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
+        Plain callbacks retain only the checked result. Trait members preserve
+        the full contract through generic and dynamic dispatch across modules.
+  - [ ] Resume at [question 7 — core inclusion for v0.1](../how/concepts/research/essential/CHECKED_APPLICATION.md#core-inclusion-for-v01).
+        Compare division, indexing and a bounded buffer without the rule.
+        Check explicit fallibility under EDR-020 and record the recommendation
+        for Phase 04.5. Reconcile named view lifetimes with the Span example
+        in Integer Semantics. Check operator equivalence before deciding
+        on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight

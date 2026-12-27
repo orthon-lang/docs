@@ -47,8 +47,8 @@ Leave general proof search, library redesign and final grammar to the
 | 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
 | 5 | Agreed for review | Preserve [evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection), [borrowed results](#borrowed-results) and [nested results](#nested-results). Error composition is explicit. |
-| 6 | Current | [What contract survives abstraction?](#function-values-and-traits) Test a function value, a trait member, generic and dynamic calls, and a contract hidden across a module boundary. |
-| 7 | Pending | Is the rule worth retaining for v0.1? Compare library alternatives and verify named, method and operator forms against existing guarantees. Identify required amendments. |
+| 6 | Agreed for review | [What contract survives abstraction?](#function-values-and-traits) B. Plain callbacks expose only checked application. Trait members preserve the full contract across modules and dispatch modes. |
+| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) Compare the guarantees lost on removal with the costs of changing call typing and existing contracts. |
 
 **Exit criteria for this research review**
 
@@ -57,7 +57,7 @@ Leave general proof search, library redesign and final grammar to the
       Optimization must leave each outcome unchanged.
 - [x] Demonstrate an admitted call, a required static rejection and a
       checked failure. Account for state changes, ownership and body errors.
-- [ ] Show that a caller cannot bypass a condition through a function value
+- [x] Show that a caller cannot bypass a condition through a function value
       or change trait membership by supplying different values.
 - [ ] Recommend retaining, revising, deferring or rejecting the mechanism
       against the library alternative. Identify affected decisions, blockers
@@ -330,7 +330,7 @@ unwraps both layers. No new operator or implicit error conversion is proposed.
 
 ### Function values and traits
 
-**Question 6 — proposal for v0.1.** Choose the application rule from the
+**Question 6 — B agreed for review.** Choose the application rule from the
 statically visible interface. A caller can request R on proof only where
 the declaration or trait member exposes the recoverable condition and its
 typed rejection. Knowledge of a concrete implementation through inlining,
@@ -351,8 +351,8 @@ let q: Int = f(12, 3)                                    // reject
 let rejected = f(12, 0)                                  // Error(DivisionByZero)
 ```
 
-When taking a recoverable operation as a plain function value, propose
-exposing only its checked application. For this example the meaning is
+Taking a recoverable operation as a plain function value exposes only
+its checked application. For this example the meaning is
 equivalent to a forwarding lambda accepting two integers and returning
 `divide(a, b)` with an explicit `Result<Int, DivisionByZero>` result.
 Taking the value runs no predicate. Each invocation enforces admission
@@ -574,12 +574,65 @@ Test each candidate against the same cases.
    a signature retaining the admission contract with a plain `A -> R`.
    Erasing the predicate must never authorize an unchecked call.
 
+## Core inclusion for v0.1
+
+**Question 7 — recommendation pending review.** Defer mandatory inclusion.
+Retain questions 1–6 as a candidate rule for immediate calls. The following
+removal test assumes that v0.1 requires safe access and explicit failure
+handling but leaves the number of public entry points open.
+
+| Case | Smaller alternative | Cost of removing the rule |
+|---|---|---|
+| Integer division | Keep the [proposed proof requirement](INTEGER_SEMANTICS.md#working-hypothesis) for ordinary division. A fallible function checks the divisor and delegates to the same arithmetic under the guard. | Two public contracts must agree on the domain. The caller chooses the entry point. |
+| Indexed access | Keep `a[i]` equivalent to `a@get(i)`. A [separate checked access](INTEGER_SEMANTICS.md#indexing-compatibility) tests the current bounds and returns the same access mode on success. | The two paths must agree on the collection state, borrow and bounds. A stale proof cannot justify either access. |
+| Bounded buffer | A single method returning `Result` checks capacity before mutation and can return a moved resource in the error. | Even a caller that proves sufficient capacity must handle the result or use a second interface. |
+
+The first two alternatives rely on operation-specific proof rules under
+research. A library alone cannot enforce those rules. Each alternative
+keeps one implementation of the successful operation and a typed failure.
+The strongest case for inclusion is avoiding repeated rules. If several
+operations need the same two modes, compare the cost of their separate
+proof rules with the cost of one general rule for calls and callbacks.
+
+**Compatibility test.** Assume `divide` is the named equivalent of `/`.
+Apply [the same semantics](../../../DESIGN_PRINCIPLES.md#named-before-symbolic)
+to both spellings. Each row is independent pseudocode.
+
+| Expression | Integer Semantics draft | One recoverable contract under question 3 |
+|---|---|---|
+| `let q: Int = 12 / 3` | `Int` | `Int` |
+| `let q = 12 / 3` | `Int` | `Result<Int, DivisionByZero>` containing `Ok(4)` |
+| `let q = 12 / 0` | Static rejection | `Result<Int, DivisionByZero>` containing `Error(DivisionByZero)` |
+
+Giving only the operator an implicit expectation of `Int` would break
+equivalence. Keeping the ordinary operator and its named form together
+with a separate fallible entry point preserves the integer draft but
+forgoes the single public contract. The same test applies to an
+unannotated `a[i]` and its [named form](../../../../what/concepts/INDEXING.md).
+
+**Layer and reconsideration.** Under the [core inclusion filter](../../../architecture/CORE_INCLUSION_FILTER.md#filter-rule),
+binding arguments once, branching, invoking the existing [call](../../../../what/PRIMITIVE_BLOCKS.md#323-call)
+and constructing a result require no new primitive. The distinctive
+language guarantee is that one visible contract determines both call
+types, required evidence and rejection across dispatch boundaries.
+A library cannot supply this guarantee for an arbitrary declaration.
+
+Reconsider inclusion during Phase 04.5 if removing the rule breaks a
+required [minimum type system](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+scenario or if a single public contract for both applications becomes
+a release requirement. Before adoption, reconcile operator equivalence,
+explicit fallibility and inheritance of the recoverable clause. Preserve
+the [borrow checks](#borrowed-results) for both paths.
+
 ## Open questions
 
-Resume at [question 6 — function values and traits](#function-values-and-traits) in the
-[review queue](#review-scope-and-progress). The review must also
-determine whether a separate rejection clause satisfies the explicit
-fallibility requirement of [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
+Resume at [question 7 — core inclusion](#core-inclusion-for-v01) in the
+[review queue](#review-scope-and-progress).
+[EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md)
+expects a fallible function to declare `Result` in its signature. With
+`-> R`, only the recoverable clause exposes the admission error. Before
+adoption, determine whether EDR-020 distinguishes failure of admission
+from failure of the body.
 If a change to an accepted rule is required, pause that variant for amendment.
 
 ## Related reviews
