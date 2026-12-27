@@ -455,8 +455,10 @@ identify prior decisions.
   - [x] Include [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits)
         in the proposed mandatory v0.1 core under application and compatibility.
         Phase 04.5 will test minimality before release grading.
-  - [ ] Complete the [decision summary check](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
-        and separate teach-back for the seven research decisions.
+  - [x] Confirm the [decision summary](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
+        and its assumptions for all seven Checked Application decisions.
+  - [ ] Finish [teach-back](../how/concepts/research/essential/CHECKED_APPLICATION.md#teach-back)
+        by distinguishing missing proof from a checked rejection.
   - [ ] Resolve the [remaining compatibility questions](../how/concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
         before language acceptance. Cover explicit fallibility, contracts,
         inference, traits, default arguments, integer operations and borrowed

@@ -1,8 +1,8 @@
 # Checked Application
 
 > **Status — Included in the proposed mandatory core for v0.1.** Essential
-> research tier. All seven research questions are settled. The decision
-> summary awaits author review, followed by teach-back. Phase 04.5 will
+> research tier. The author confirmed the summary of all seven decisions.
+> [Teach-back](#teach-back) is in progress. Phase 04.5 will
 > test minimality. Language acceptance and call syntax remain open.
 > Use the [concept template](../../../templates/_concept.md) for design review.
 
@@ -694,11 +694,22 @@ a smaller mechanism preserves all four outcomes with one member, if a
 dependency cannot fit the proposed minimum or if the single-contract
 requirement changes. No release grade is assigned by this review.
 
+### Teach-back
+
+The author confirmed the decision summary and its assumptions. The
+explanation connected evidence from a type or a guard to ordinary
+division and described requesting a checked result on the same operation.
+This preserves the original goal of one public `@get` without `try_get`.
+
+One distinction remains to check against the [selection rule](#one-call-form-under-review).
+For a divisor known only at runtime, compare an ordinary call lacking
+proof with a checked call that receives zero. Distinguish a static
+diagnostic from a returned error value and an exception.
+
 ## Open questions
 
 The [research queue](#review-scope-and-progress) has no remaining design
-question for this round. Review the summary with the author before the
-separate teach-back. The following work remains for language acceptance.
+question for this round. The following work remains for language acceptance.
 If an accepted rule must change, pause the affected variant for amendment.
 
 | Area | What still needs agreement or evidence |
