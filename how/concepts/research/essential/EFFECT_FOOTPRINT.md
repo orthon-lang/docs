@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-12-26
+> **Last updated:** 2026-12-27
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -15,10 +15,11 @@
 
 ## Declaring external effects
 
-**Open D8 from [Method Kinds](EXCLUSIVE_DECLARATIONS.md#decision-scope-and-return-point).**
-[EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) records D1–D7. The author proposed a single declaration word with
-an explicit effect clause. The earlier model below uses declaration kinds
-for receiver access. Use the confirmed parameter modes for this comparison.
+**E1 (Method Kinds D8) — LOCKED by the author, 2026-12-27.** Option A
+uses one function declaration, `fn`, with a separate clause for external
+effects. Parameter access, result type and external effects are independent.
+[EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md)
+settled D1–D7. E1 records a research decision within this hypothesis.
 
 Illustrative signatures only. The clause spelling is provisional.
 
@@ -28,12 +29,34 @@ fn append(~self, value: Byte)
 fn save(self, path: String) effects io
 ```
 
-Compare a checked upper bound on each function's external effects with a
-binary `fn` and `proc` distinction. If omission means no external effects
-and the checker verifies callees transitively, a second keyword that only
-signals a nonempty bound carries no additional information. A distinct
-kind would need a separate guarantee, for example permission to perform
-unspecified external effects. No such permission has been adopted.
+`append` permits a write through the receiver. `save` borrows the receiver
+for reading and declares I/O. The word `fn` alone makes no purity promise.
+A separate `proc` would make effects visible earlier in a declaration but
+would duplicate the clause. A binary distinction alone would hide which
+effects are permitted. The author did not select a kind granting unspecified
+effects. The [syntax queue](../../../syntax/README.md#decision-queue)
+retains clause placement and spelling.
+
+### Review queue
+
+| Item | Question | Status |
+|---|---|---|
+| E1 (D8) | Does an effectful function need its own declaration kind? | LOCKED · A |
+| E2 | Which operations count as external effects? | Current |
+| E3 | What does an omitted effect clause mean? | Open |
+| E4 | Where are declarations required and where can the compiler infer effects? | Open |
+| E5 | How do effects propagate through calls, callbacks and closures? | Open |
+| E6 | Which implementations satisfy an interface's effect contract? | Open |
+| E7 | How do function effects interact with module limits and contract purity? | Open |
+
+**E2 boundary test.** Compare updating a buffer passed for exclusive
+access with writing to a file through an equally explicit handle. Compare
+reading a timestamp argument with reading a clock. Check whether the same
+rule accounts for shared mutable state and captured values.
+
+**Exit criteria.** A client can determine permitted external effects from
+the visible contract across direct and indirect calls. Check the rules
+against module isolation and [contract purity](../../../../what/concepts/CONTRACTS.md#contract-expressions).
 
 The [module header](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
 already constrains effects across the module. Test a module permitting I/O
@@ -44,7 +67,7 @@ Revisit Method Kinds only if the effect rule changes parameter access.
 
 ## Problem
 
-> **Historical model below.** EDR-113 replaces the receiver kinds used in this draft. The effect question above remains open.
+> **Historical model below.** EDR-113 replaces the receiver kinds used in this draft. See the review queue above for the current scope.
 
 A callable contract (`requires`/`ensures`/`invariant`) states *what* a
 callable guarantees, but not *what it does not touch* — and not *what it

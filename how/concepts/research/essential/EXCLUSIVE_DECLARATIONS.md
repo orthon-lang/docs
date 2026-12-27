@@ -132,9 +132,9 @@ can invalidate a result lifetime or change the caller's rights.
 
 ### Related reviews
 
-- [Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects) compares
-  a single `fn` with declared effects against a separate effectful kind.
-  Receiver access stays independent of this choice.
+- [Effect Footprint](EFFECT_FOOTPRINT.md#declaring-external-effects) records
+  D8 as E1. The author selected a single `fn` with a separate effect clause
+  in research. Receiver access stays independent of this choice.
 - [Mutability](MUTABILITY.md) covers immutable bindings by default, `var`
   for mutation, removal of `val` and possible `let` shadowing.
   [Closure Capture](CLOSURE_CAPTURE.md) owns the `deps` replacement for
