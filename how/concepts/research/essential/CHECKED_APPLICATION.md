@@ -12,7 +12,9 @@ and a typed rejection. Ordinary application requires static evidence and
 returns R. Checked application returns `Result<R, E>`. The declaration
 keeps `-> R` and specifies the recoverable condition and rejection
 separately. Neither a second trait member nor a public wrapper is required.
-Without an expected type, an immediate call defaults to checked application.
+An unmarked immediate call defaults to ordinary application. An explicit
+checked request or an independently expected `Result<R, E>` selects
+checked application.
 Static evidence alone never changes its type. The [call spelling](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
 remains under review.
 
@@ -44,11 +46,11 @@ Leave general proof search, library redesign and final grammar to the
 |---|---|---|
 | 1 | Agreed for review | How many declarations and bodies? One of each, with ordinary and checked application rules. |
 | 2 | Agreed for review | What does the arrow declare? The success type R, with a separate recoverable condition and typed error E. |
-| 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) Infer `Result<R, E>` even when admission is proven. A context requiring R needs evidence. |
+| 3 | Agreed for review | [Which rule applies without an expected type?](#one-call-form-under-review) C replaces B after question 7.1. Require proof for ordinary calls. Request checking explicitly or through the exact expected checked result. |
 | 4 | Agreed for review | [Which evidence is mandatory?](#minimum-static-evidence) Known values, enforced guarantees and stable control-flow facts with limited interval reasoning. |
 | 5 | Agreed for review | Preserve [evaluation order](#application-and-evaluation), [ownership on rejection](#ownership-on-rejection), [borrowed results](#borrowed-results) and [nested results](#nested-results). Error composition is explicit. |
 | 6 | Agreed for review | [What contract survives abstraction?](#function-values-and-traits) B. Plain callbacks expose only checked application. Trait members preserve the full contract across modules and dispatch modes. |
-| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) First [test one indexing contract](#one-indexing-contract) without a public `try_get`. Then assess the smallest rule that passes. |
+| 7 | Current | [Does v0.1 require this rule?](#core-inclusion-for-v01) Assess the [removal test](#removal-test) with [one indexing contract](#one-indexing-contract) and ordinary application by default. |
 
 **Exit criteria for this research review**
 
@@ -59,7 +61,7 @@ Leave general proof search, library redesign and final grammar to the
       checked failure. Account for state changes, ownership and body errors.
 - [x] Show that a caller cannot bypass a condition through a function value
       or change trait membership by supplying different values.
-- [ ] Compare proven and fallible access with one public `@get`. Specify
+- [x] Compare proven and fallible access with one public `@get`. Specify
       what changes for an unannotated access, an invalid index and a direct match.
 - [ ] Recommend retaining, revising, deferring or rejecting the mechanism
       against the library alternative. Identify affected decisions, blockers
@@ -87,7 +89,7 @@ declaration distinguish the two application rules.
 ```text
 fn divide(a: Int, b: Int) -> Int
     requires b != 0 else DivisionByZero
-    return a / b
+    // Compute the quotient toward zero.
 
 ordinary application of divide(a, b)   : Int
 checked application of divide(a, b)    : Result<Int, DivisionByZero>
@@ -109,6 +111,10 @@ The table concerns admission alone. Argument typing, access rights,
 effects and trait bounds remain mandatory for both forms. Missing trait
 evidence cannot be handled by returning E.
 
+In the examples, `checked_apply` marks a checked request on one immediate
+call. It is [pseudocode](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#candidates).
+It neither evaluates the call first nor converts the callee to a callback.
+
 ### Application and evaluation
 
 **Question 5 — eight invariants agreed for immediate calls.** The following pseudocode
@@ -116,9 +122,9 @@ assumes that `readA()` and `readB()` each log a read and return an integer.
 Treat each line as a separate program.
 
 ```text
-let r = divide(readA(), readB())       // read A, read B, test b, run body only if admitted
-let s = divide(readA(), 0)             // read A, then Error(DivisionByZero)
-let t: Int = divide(readA(), 0)        // static rejection, no execution
+let r = checked_apply(divide, readA(), readB())  // read A, read B, then test b
+let s = checked_apply(divide, readA(), 0)        // read A, then Error(DivisionByZero)
+let t = divide(readA(), 0)                       // static rejection, no execution
 ```
 
 **Before execution.** Resolve the declaration, bind argument positions
@@ -172,9 +178,8 @@ resource into its declared [error payload](../../../../what/concepts/ERROR_HANDL
 Otherwise the argument's owner performs ordinary
 [cleanup](../../../../what/SEMANTIC_MODEL.md#lifetime) exactly once.
 
-Pseudocode uses `$` to show transfers of a unique buffer. The
-[transfer spelling](EXCLUSIVE_DECLARATIONS.md#amendment-boundary-and-checks)
-remains under review.
+Pseudocode uses `$` to mark transfer from a named owner under
+[EDR-113](../../../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md).
 
 ```text
 fn seal($buffer: Buffer, used: Int) -> Packet
@@ -182,7 +187,7 @@ fn seal($buffer: Buffer, used: Int) -> Packet
         else InvalidSize(used, $buffer)
     return Packet($buffer, used)
 
-match seal($buffer, used) {
+match checked_apply(seal, $buffer, used) {
     Ok(packet)                         => send($packet)
     Error(InvalidSize(_, recovered))    => returnToPool($recovered)
 }
@@ -198,7 +203,7 @@ original binding never becomes valid again automatically.
 | Boundary case | Proposed result |
 |---|---|
 | The contract declares only `InvalidSize(used)`. | The error owns no buffer. The moved argument is cleaned up on rejection. |
-| `seal($buffer, readSize()?)` exits while reading the size. | Admission never ran. Clean up the already moved input. Evaluate the fallible size first in a separate statement to avoid moving before that decision. |
+| `checked_apply(seal, $buffer, readSize()?)` exits while reading the size. | Admission never ran. Clean up the already moved input. Evaluate the fallible size first in a separate statement to avoid moving before that decision. |
 | The operation borrows a resource. | The caller remains the owner. See the [borrowed results proposal](#borrowed-results) for restrictions that can survive the call. |
 | The body fails after admission. | Only the body's own contract can promise recovery at that point. |
 
@@ -217,7 +222,7 @@ The rejection contains only a size. In this pseudocode, `inspect` retains
 no view, `clear` needs exclusive access and no other borrows are active.
 
 ```text
-match header(buffer, n) {
+match checked_apply(header, buffer, n) {
     Ok(view) => {
         inspect(view)
         // buffer.clear() would conflict with the named view here
@@ -240,7 +245,7 @@ seven invariants.
 3. **Before distinguishing variants.** A stored result must respect all
    possible source restrictions while it can contain the corresponding
    views. For example, reject `buffer.clear()` between
-   `let r = header(buffer, n)` and a later use of `r`. The last read alone
+   `let r = checked_apply(header, buffer, n)` and a later use of `r`. The last read alone
    does not end a named borrow in the proposed lexical model.
 4. **After a consuming match.** Check each arm against the dependencies
    its payload retains, including cleanup and any value passed onward.
@@ -248,7 +253,7 @@ seven invariants.
    An independent error leaves no restriction from the successful variant.
    A [borrowed match](../../../../what/concepts/PATTERN_MATCHING.md#binding-and-ownership)
    leaves the original result live and cannot discharge its restrictions.
-5. **On propagation.** With `let view = header(buffer, n)?`, success carries
+5. **On propagation.** With `let view = checked_apply(header, buffer, n)?`, success carries
    the borrow into `view`. An error returned to the caller must satisfy
    the enclosing function's lifetime contract.
 6. **Symmetry.** Both `Ok` and `Error` can carry borrowed views under
@@ -288,7 +293,7 @@ fn send($packet: Packet, address: String) -> Result<Receipt, TransportError>
     requires address != "" else Rejected($packet)
     return transmit($packet, address)
 
-match send($packet, address) {
+match checked_apply(send, $packet, address) {
     Error(Rejected(unsent)) => keepForRetry($unsent)
     Ok(Error(failure))     => inspectDelivery(failure)
     Ok(Ok(receipt))        => record(receipt)
@@ -296,8 +301,11 @@ match send($packet, address) {
 ```
 
 Check each case independently. Even a proven nonempty address cannot
-guarantee delivery. With no expected type the outer layer remains present.
-An expected `Result<Receipt, TransportError>` requires proof of admission.
+guarantee delivery. An unmarked call with no expected type requires
+admission proof and yields only the body result. Expecting exactly
+`Result<Receipt, TransportError>` also selects ordinary application.
+Only an explicit checked request or an expectation of the entire nested
+type adds the outer layer.
 An expected `Receipt` alone cannot remove either error obligation.
 
 **Explicit composition.** Standard library operations may combine the
@@ -309,7 +317,7 @@ two errors. The following pseudocode consumes the stored result once.
 ```text
 type SendError = Refused(Rejected) | Delivery(TransportError)
 
-let outcome = send($packet, address)
+let outcome = checked_apply(send, $packet, address)
 let flat: Result<Receipt, SendError> = match outcome {
     Error(rejection) => Error(Refused($rejection))
     Ok(Error(f))     => Error(Delivery(f))
@@ -379,9 +387,9 @@ trait Divider
     fn divide(self, a: Int, b: Int) -> Int
         requires b != 0 else DivisionByZero
 
-let r = d.divide(a, b)                                   // Result<Int, DivisionByZero>
+let r = checked_apply(d.divide, a, b)                    // Result<Int, DivisionByZero>
 if b != 0 {
-    let q: Int = d.divide(a, b)                          // proven
+    let q = d.divide(a, b)                               // Int, proven
 }
 let bad: Int = d.divide(a, 0)                            // reject
 ```
@@ -410,75 +418,60 @@ on function values nor acceptance of [EDR-098](../../../decision_records/archite
 
 ### One call form under review
 
-**Agreed for review — B.** The expected type selects the application rule.
-Evidence determines whether ordinary application is admissible. Without
-an expected type, checked application preserves the same result type
-when a guard is added or removed. The cost is that an unannotated proven
-quotient stays wrapped. An argument or return position can supply R
-without a local annotation. Each call has one static type.
-
-| Immediate call in pseudocode | A. Infer ordinary application when proven | B. Default to checked application |
-|---|---|---|
-| `let x = divide(12, 3)` | `Int` | `Result<Int, DivisionByZero>` |
-| `if b != 0 { let x = divide(a, b) }` | `Int` while the fact holds | `Result<Int, DivisionByZero>` |
-| `let x = divide(a, b)` with unknown b | `Result<Int, DivisionByZero>` | `Result<Int, DivisionByZero>` |
-| `let x = divide(12, 0)` | `Error(DivisionByZero)` | `Error(DivisionByZero)` |
-| `let x: Int = divide(12, 0)` | Static rejection | Static rejection |
-| `let x: Int = divide(a, b)` | Proof required | Proof required |
-| `let x: Result<Int, DivisionByZero> = divide(12, 3)` | `Ok(4)` | `Ok(4)` |
-
-**Reason for rejecting A.** Moving a direct match into a guarded branch
-would turn its operand into `Int`, invalidating the result patterns.
-Likewise, postfix propagation would lose its result operand. Under B
-both remain valid. A known rejection still has type `Result<R, E>`.
-
-The following pseudocode illustrates B.
+**Question 3 — C agreed in question 7.1.** An unmarked immediate
+application with no expected type is ordinary. A missing proof produces
+a diagnostic. It never makes the compiler try a different result type.
+Each line below is an independent pseudocode case.
 
 ```text
-let r = divide(12, 3)                  // Result<Int, DivisionByZero>
-let q: Int = divide(12, 3)             // proof succeeds
-let bad: Int = divide(12, 0)           // proof fails
-let rejected = divide(12, 0)           // Error(DivisionByZero)
-
+let q = divide(12, 3)                              // Int
+let bad = divide(12, 0)                            // reject, condition false
+let unknown = divide(a, b)                         // reject without proof
+let r: Result<Int, DivisionByZero> = divide(a, b)   // checked
+let rejected = checked_apply(divide, 12, 0)        // Error(DivisionByZero)
 if b != 0 {
-    let n: Int = divide(a, b)          // stable branch fact
-    let guarded = divide(a, b)         // Result<Int, DivisionByZero>
-    let value = divide(a, b)?          // Int in a compatible caller
-    match divide(a, b) {
-        case Ok(value) => print(value)
-        case Error(DivisionByZero) => print("Invalid divisor")
-    }
+    let value = divide(a, b)                       // Int
+    let safe = checked_apply(divide, a, b)         // Ok(value)
 }
 ```
 
-1. Resolve a unique operation and its contract independently of the
-   admission proof. For an operation declaring recoverable admission,
-   infer `Result<R, E>` in the absence of an expected type. This includes
-   the operand of a [direct match](../../../../what/concepts/PATTERN_MATCHING.md#match-expression).
-   Type the operand before inspecting the arms. Preserve its type when
-   moving the match into or out of the guarded branch.
-2. If the context independently requires exactly R, select ordinary
-   application and require a static proof. Reject missing proof without
-   retrying another overload. This rule applies only to the immediate application. It
-   cannot unwrap a stored `Result` or suppress failures of the body.
-3. With an expected `Result<R, E>`, keep checked application even when
-   the compiler proves success. Postfix `?` propagates an existing
-   failure from its operand in a compatible caller. No new operator
-   is required. Plain assertion contracts retain their existing meaning.
+| Request after resolving the operation | Rule | Obligation |
+|---|---|---|
+| Unmarked, no expected type or exact R | Ordinary | Prove P and yield R. Reject both missing and refuted evidence. |
+| Unmarked, exact expected `Result<R, E>` | Checked | Check P and yield `Result<R, E>`, even with a proof. |
+| Explicit checked application | Checked | Yield `Result<R, E>`. Reject an incompatible expectation of R. |
 
-Both candidates treat unannotated division by a known zero as a checked
-failure. The integer hypothesis rejects a known zero in ordinary `/`.
-Reconcile the named and operator forms in question 7 before extending
-the call rule to operators.
+Resolve the operation and its types independently of proof. Compare the
+entire expected type, including [nested results](#nested-results). An
+unresolved type variable alone cannot request checking. Use existing
+[local inference](../../../../what/concepts/TYPE_INFERENCE.md#inference-boundaries)
+and require clarification for ambiguity. Never infer the mode from a
+later use, unwrap a stored result or retry an overload after proof fails.
 
-Test [local inference](../../../../what/concepts/TYPE_INFERENCE.md#inference-boundaries)
-with unknown generic arguments and overloads. An unresolved choice
-requires clarification. Also test an operation whose R is itself a
-result, where the caller must be able to distinguish the two failures.
+The next cases assume a compatible enclosing error type for propagation.
+
+```text
+match checked_apply(divide, a, b) {
+    case Ok(value) => print(value)
+    case Error(DivisionByZero) => print("Invalid divisor")
+}
+let value = checked_apply(divide, a, b)?           // propagate rejection
+```
+
+Type the operand before inspecting [match arms](../../../../what/concepts/PATTERN_MATCHING.md#match-expression).
+Neither matching nor postfix `?` requests checked application. Removing
+a guard can invalidate an ordinary call but cannot change its type.
+The checked cases above remain valid inside and outside the guard.
+
+**Alternatives.** Selecting by proof would let an added guard change the
+type of an existing expression. The previous checked default kept types
+stable but wrapped even a proven unannotated index and returned a value
+for ordinary division by zero. [Question 7.1](#one-indexing-contract)
+retains stability at the cost of an explicit request for direct matching.
 
 ### Minimum static evidence
 
-**Question 4 — agreed minimum for the v0.1 review.** For an immediate call expecting R,
+**Question 4 — agreed minimum for the v0.1 review.** For ordinary application,
 substitute the bound arguments into the declared condition. Require a
 local proof from the following sources. An operation without a recoverable
 condition keeps its existing call rules.
@@ -506,8 +499,8 @@ an alias or an intervening call could invalidate it, including during
 argument evaluation. Recheck a length bound after possible shrinkage.
 An assertion that a build may omit cannot supply a mandatory guarantee.
 
-The following pseudocode contrasts three ordinary calls with the checked
-default. Assume `b` can be reassigned and `readInt()` returns an unknown integer.
+The following pseudocode contrasts three ordinary calls with an explicit
+check. Assume `b` can be reassigned and `readInt()` returns an unknown integer.
 
 ```text
 let known: Int = divide(a, 3)           // proven
@@ -515,7 +508,7 @@ if b > 0 {
     let guarded: Int = divide(a, b)     // proven
     b = readInt()
     let stale: Int = divide(a, b)       // reject, evidence expired
-    let checked = divide(a, b)          // Result<Int, DivisionByZero>
+    let checked = checked_apply(divide, a, b)  // Result<Int, DivisionByZero>
 }
 ```
 
@@ -578,10 +571,12 @@ Test each candidate against the same cases.
 
 ## Core inclusion for v0.1
 
-**Question 7 — open.** The original removal test below suggested deferral
-because it allowed two public entry points. That assumption misses the
-primary indexing goal. Sharing a body still leaves every collection author
-responsible for keeping two public contracts consistent.
+**Question 7 — recommendation pending author review.** Include the two
+application rules for immediate calls with a declared recoverable condition
+in the proposed [v0.1 minimum](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01).
+This recommendation assumes the same guarantee for a user-defined
+collection as for a built-in one. One public member must support both
+proven access and typed rejection without a second declaration.
 
 ### One indexing contract
 
@@ -597,6 +592,9 @@ if 1 <= i <= len(items) {
     let x = items[i]                    // Int
     let y = items@get(i)                // Int
 }
+let a: Result<Int, IndexOutOfBounds> = items[i]
+let b: Result<Int, IndexOutOfBounds> = items@get(i)
+let unknown = items[i]                  // reject without current bounds evidence
 let bad = items[0]                      // reject at compile time
 let r = checked_apply(items@get, 0)     // Error(IndexOutOfBounds(0, len(items)))
 match checked_apply(items@get, i) {
@@ -608,25 +606,16 @@ match checked_apply(items@get, i) {
 | Option | Unannotated access under a valid guard | Unknown index without a guard | Cost |
 |---|---|---|---|
 | A. Keep the [integer draft](INTEGER_SEMANTICS.md#indexing-compatibility) | Element | Ordinary access rejected. Use a separate fallible operation. | A public `try_get` remains even if the body is shared. |
-| B. Apply question 3 uniformly | `Result` | `Result` | One member and direct `match items[i]`. A caller wanting the element must supply its expected type. Known bad indices yield errors as values by default. |
-| C. Default to ordinary application and request checking explicitly | Element | Ordinary access rejected. Request checking on the same member. | One member. A direct match on admission needs an explicit checked operand. Revisit question 3. |
+| B. Former checked default | `Result` | `Result` | One member and direct `match items[i]`. A caller wanting the element must supply its expected type. Known bad indices yield errors as values by default. |
+| C. Default to ordinary application and request checking explicitly | Element | Ordinary access rejected. Request checking on the same member. | One member. A direct match on admission needs an explicit checked operand. This replaces the former default. |
 | D. Let each contract declare its default | Element for an ordinary-default member | Depends on the declared default | One member. Defaults become a public compatibility and trait inheritance obligation. |
 
-**Proposal for discussion — C.** Change only the missing-context default
-for immediate recoverable calls. Keep an independently expected R as a
-proof obligation and an expected `Result<R, E>` as a request for checking.
-An explicit checked application always produces `Result<R, E>` even in
-a guard. Missing proof never switches modes. Match arms do not select
-the operand type. A plain callback from question 6 still returns its
-declared result. For borrowed elements, apply the same access and lifetime
-rules as ordinary access. A possible shrink invalidates the old upper bound.
-
-Apply C equally to `12 / 3` and its named equivalent. Both yield `Int`.
-Ordinary division by zero is rejected, while `checked_apply(divide, 12, 0)`
-returns the typed error. No special rule for operators is needed.
-Question 3 remains the baseline until the author approves a revision.
-If revised, update its examples, direct matching, propagation and the
-syntax comparison before closing question 7.
+**Question 7.1 — C agreed for review.** The [revised selection rule](#one-call-form-under-review)
+applies equally to a named operation and its symbolic form. Both annotated
+accesses above request checking on the same member. For a borrowed element,
+preserve its access mode and lifetime in the successful variant. A possible
+shrink invalidates the old upper bound. Ordinary access then needs fresh
+evidence, while checked access tests the current length once.
 
 ### Removal test
 
@@ -636,53 +625,73 @@ syntax comparison before closing question 7.
 | Indexed access | Keep `a[i]` equivalent to `a@get(i)`. A [separate checked access](INTEGER_SEMANTICS.md#indexing-compatibility) tests the current bounds and returns the same access mode on success. | The two paths must agree on the collection state, borrow and bounds. A stale proof cannot justify either access. |
 | Bounded buffer | A single method returning `Result` checks capacity before mutation and can return a moved resource in the error. | Even a caller that proves sufficient capacity must handle the result or use a second interface. |
 
-The first two alternatives rely on operation-specific proof rules under
-research. A library alone cannot enforce those rules. Each alternative
-keeps one implementation of the successful operation and a typed failure.
-The strongest case for inclusion is avoiding repeated rules. If several
-operations need the same two modes, compare the cost of their separate
-proof rules with the cost of one general rule for calls and callbacks.
+The earlier recommendation to defer allowed two public entry points.
+That alternative preserves safety but fails the one-member requirement.
+Even a default trait implementation of `try_get` adds a public member.
+Giving only `@get` two modes would need a special typing rule for indexing
+and leave division and user-defined operations without the same guarantee.
+A library helper can check a particular collection before ordinary access.
+It cannot derive the rejection payload and proof obligation from an
+arbitrary member across modules without a visible contract. A single
+`Result`-returning member also falls short. Even a proven access still
+returns a result that the caller must handle.
 
-**Compatibility test.** Assume `divide` is the named equivalent of `/`.
-Apply [the same semantics](../../../DESIGN_PRINCIPLES.md#named-before-symbolic)
-to both spellings. Each row is independent pseudocode.
+**Compatibility test.** Assume `divide` is the [named equivalent](../../../DESIGN_PRINCIPLES.md#named-before-symbolic)
+of `/`. Compare independent pseudocode cases under C.
 
-| Expression | Integer Semantics draft | One recoverable contract under question 3 |
+| Symbolic form | Named form | Outcome for both |
 |---|---|---|
-| `let q: Int = 12 / 3` | `Int` | `Int` |
-| `let q = 12 / 3` | `Int` | `Result<Int, DivisionByZero>` containing `Ok(4)` |
-| `let q = 12 / 0` | Static rejection | `Result<Int, DivisionByZero>` containing `Error(DivisionByZero)` |
+| `let q = 12 / 3` | `let q = divide(12, 3)` | `Int` |
+| `let q = 12 / 0` | `let q = divide(12, 0)` | Static rejection |
+| `let q = a / b` | `let q = divide(a, b)` | Reject without proof that b is nonzero |
+| `let r: Result<Int, DivisionByZero> = 12 / 0` | `let r: Result<Int, DivisionByZero> = divide(12, 0)` | Checked rejection with `DivisionByZero` |
 
-Giving only the operator an implicit expectation of `Int` would break
-equivalence. Keeping the ordinary operator and its named form together
-with a separate fallible entry point preserves the integer draft but
-forgoes the single public contract. The same test applies to an
-unannotated `a[i]` and its [named form](../../../../what/concepts/INDEXING.md).
+The first three cases preserve the integer draft for ordinary division.
+The last extends that draft by making an exact checked expectation an
+explicit request. A bare `12 / 0` remains invalid. Apply the same distinction
+to scalar indexing. The integer review still owns changes to its draft.
 
-**Layer and reconsideration.** Under the [core inclusion filter](../../../architecture/CORE_INCLUSION_FILTER.md#filter-rule),
-binding arguments once, branching, invoking the existing [call](../../../../what/PRIMITIVE_BLOCKS.md#323-call)
-and constructing a result require no new primitive. The distinctive
-language guarantee is that one visible contract determines both call
-types, required evidence and rejection across dispatch boundaries.
-A library cannot supply this guarantee for an arbitrary declaration.
+### Proposed minimum and limits
 
-Reconsider inclusion during Phase 04.5 if removing the rule breaks a
-required [minimum type system](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
-scenario or if a single public contract for both applications becomes
-a release requirement. Before adoption, reconcile operator equivalence,
-explicit fallibility and inheritance of the recoverable clause. Preserve
-the [borrow checks](#borrowed-results) for both paths.
+Under the [core inclusion filter](../../../architecture/CORE_INCLUSION_FILTER.md#filter-rule),
+evaluate inputs once, branch on admission, invoke the existing
+[call](../../../../what/PRIMITIVE_BLOCKS.md#323-call) on success and construct the
+result. This decomposition needs no new execution primitive. The language
+must define which immediate calls are legal and which result they produce.
+
+- Require a visible recoverable clause with a decidable predicate and typed
+  rejection. Keep ordinary assertion contracts unchanged.
+- Use the [selection rule](#one-call-form-under-review) and [minimum evidence](#minimum-static-evidence)
+  before optimization. Enforce [evaluation order](#application-and-evaluation),
+  ownership, borrows and nested results in either mode.
+- Preserve both modes on a declared trait member. A plain [callback](#plain-function-values)
+  exposes only checked application. A proof cannot change conformance.
+
+Leave error combination to the library. Keep general proof search,
+higher-order contracts and delayed invocation outside this minimum.
+The rule addresses admission only. Failure to allocate an iterator
+buffer after valid input still belongs to the body.
+
+At Phase 04.5, test a user-defined collection through a generic bound
+with no implementation body visible. Require a guarded read, a rejected
+unguarded read, a checked error with the observed length and a borrowed
+success without `try_get`. Reconsider inclusion if a smaller mechanism
+preserves all four outcomes or the single-contract goal changes.
 
 ## Open questions
 
-Resume at [question 7 — one indexing contract](#one-indexing-contract) in the
+Resume at [question 7 — mandatory scope](#proposed-minimum-and-limits) in the
 [review queue](#review-scope-and-progress).
 [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md)
 expects a fallible function to declare `Result` in its signature. With
 `-> R`, only the recoverable clause exposes the admission error. Before
 adoption, determine whether EDR-020 distinguishes failure of admission
 from failure of the body.
-If a change to an accepted rule is required, pause that variant for amendment.
+Check the [contract boundary](#boundaries-with-accepted-rules), reconcile
+the [Span lifetime dependency](#borrowed-results) and verify that ordinary
+and checked forms agree with the owning reviews. If an accepted rule must
+change, pause that variant for amendment. The [syntax review](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
+still owns the spelling of an explicit request.
 
 ## Related reviews
 

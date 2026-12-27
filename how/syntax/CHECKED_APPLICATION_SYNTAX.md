@@ -9,14 +9,15 @@ How should a caller request [checked application](../concepts/research/essential
 without suggesting that the operation declares a second method?
 The author ruled out the compound operator `?(`. If a marker is
 necessary it must be one symbol. The [call review](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review)
-now assumes a checked result without an expected type. Test that rule
-against named and operator forms before settling the grammar.
+selects ordinary application by default. An exact expected checked
+result requests checking. Direct matching needs a way to request the
+same check without relying on the match arms.
 
 ## Candidates
 
 | Form | Reading | Issue |
 |---|---|---|
-| `divide(a, b)` | Use the same spelling for both rules. | The review defaults to a checked result. Verify operator equivalence. |
+| `divide(a, b)` | Ordinary by default. An exact expected `Result<Int, DivisionByZero>` requests checking. | A direct match supplies no such expectation. |
 | `divide?(a, b)` | Check admission and produce a result using a single `?`. | Conflicts with propagating an existing failure. Postfix propagation followed by a call can have the same token sequence. |
 | `divide!(a, b)` | Demand a check. | Forced unwrap suggests a terminal failure. The registry already blocks another use of `!`. |
 | `divide:(a, b)` | Choose an alternative outcome. | Competes with type annotations, including a parenthesized type. |
@@ -28,26 +29,29 @@ the ordinary call before checking admission.
 
 ## Parsing and composition
 
-This pseudocode tests the single spelling. Assume the caller can propagate
+The following pseudocode uses `checked_apply` for the unresolved spelling.
+Treat the lines as independent examples. Assume the caller can propagate
 the indicated error and `f` holds a result containing a callable value.
 
 ```text
-let q: Int = divide(12, 3)  // proof required
-let r = divide(12, 0)       // Error(DivisionByZero), body skipped
-match divide(a, b) {
+let q = divide(12, 3)                              // Int
+let bad = divide(12, 0)                            // static rejection
+let r: Result<Int, DivisionByZero> = divide(a, b)   // checked
+match checked_apply(divide, a, b) {
     case Ok(value) => print(value)
     case Error(DivisionByZero) => print("Invalid divisor")
 }
-divide(a, b)?       // propagate(divide(a, b))
-read(path)?         // propagate the result of an ordinary fallible call
-(f?)(x)             // propagate f first, then call the resulting function
+let x = checked_apply(divide, a, b)?  // propagate the admission error
+let y = divide(12, 3)?                // reject propagation on Int
+read(path)?                            // propagate an ordinary body failure
+(f?)(x)                                // propagate f first, then call it
 ```
 
-Direct matching is required under either spelling. With a separate
-marker, the comparison case is `match divide?(a, b)` with the same
-arms. Matching handles the failure locally. In `match divide(a, b)?`,
-propagation would already have removed the outer result on success
-and exited the caller on error. Those expressions are not equivalents.
+The explicit request must work for direct matching, propagation and
+ordinary storage. Neither `match` nor `?` selects checked application.
+Test [indexing](../concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
+with both `items[i]` and `items@get(i)`. Preserve the same admission
+contract and a single evaluation of the receiver and index.
 
 Keep postfix `?` attached to its operand. If chaining is admitted,
 `f?(x)` can only mean `(f?)(x)` under this reading. It cannot be an
@@ -66,9 +70,9 @@ receiver access (`?.`) and fallback (`??`).
 |---|---|
 | 1–3 | Mark the selected application rule at the call site. A branch, ordinary call and existing result constructors express the checked path. |
 | 4 | The [syntax principles](../../what/SYNTAX.md#syntax-principles) require one meaning per symbol and whitespace-independent parsing. The compact candidate has an open conflict. |
-| 5–7 | The concept review selected a checked default for immediate calls. The grammar remains open. |
+| 5–7 | The concept review selected ordinary application by default in question 7.1. The grammar remains open. |
 | 8–9 | Optimization cannot select the spelling or result type. Existing propagation followed by invocation is the compatibility test. |
-| 10 | Test one spelling first. If necessary, review a single-symbol marker with a distinct responsibility. |
+| 10 | Test an explicit checked request against direct matching, operator equivalence and the existing propagation syntax. |
 
 ## Coupling and registry check
 

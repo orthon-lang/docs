@@ -134,9 +134,10 @@ bit width (if any), operation rules, and physical storage size.
    preserve these results even when a machine-width quotient would overflow.
    Destination fit is checked separately on entry to a bounded type.
    The [Checked Application review](CHECKED_APPLICATION.md#one-call-form-under-review)
-   investigates sharing one declaration across both paths. Recheck this
-   rule if the named and operator forms infer different types or a known
-   zero changes from a diagnostic to a returned error.
+   preserves these ordinary cases under option C. It also proposes that
+   an exact expected `Result<Int, DivisionByZero>` requests checking for
+   either spelling, even with a known zero. Review that extension before
+   applying it to the integer operators.
 5. Specify value semantics before lowering. Fixed-width arithmetic can lower
    to native operations with overflow flags, wider temporaries with bounds
    checks, or software routines. Checks can be removed where proven redundant.
@@ -482,11 +483,12 @@ for the check. Both lower- and upper-bound failures use this error.
 The declared `Result` type is preserved when the check can be elided.
 The operation's spelling remains open.
 
-**Open alternative.** [Checked Application](CHECKED_APPLICATION.md#one-indexing-contract)
-tests whether the same `@get` declaration can supply both modes without
-a public `try_get`. Recheck unannotated access, a known invalid index,
-direct matching and the corresponding division cases before replacing
-the separate operation in this draft.
+**Alternative under review.** [Checked Application](CHECKED_APPLICATION.md#one-indexing-contract)
+selected C for its research model. An unmarked access without an expected
+type requires proof. An explicit checked request or an exact checked result
+expectation uses the same `@get` member without a public `try_get`. Verify
+the checked expectation for both spellings and the lifetime of borrowed
+elements before replacing the separate operation in this draft.
 
 For the same index and collection, an operation guaranteed to preserve
 or increase the length preserves the bounds proof. If the collection

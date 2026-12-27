@@ -429,8 +429,9 @@ identify prior decisions.
         review baseline. One declaration with success type R and one
         implementation support ordinary and checked application.
   - [x] Agree on [default call inference](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review).
-        An immediate call with recoverable admission and no expected type
-        yields `Result<R, E>` even under a guard. An expected R requires proof.
+        Question 7.1 revised the default to ordinary application with proof.
+        An explicit checked request or an exact expected `Result<R, E>`
+        selects checking. Missing proof never switches the mode.
   - [x] Agree on [minimum evidence](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence)
         for the review. Use known values, enforced guarantees and stable
         control-flow facts with limited interval reasoning.
@@ -445,14 +446,15 @@ identify prior decisions.
   - [x] Agree on [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
         Plain callbacks retain only the checked result. Trait members preserve
         the full contract through generic and dynamic dispatch across modules.
-  - [ ] Resume at [question 7 — one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract).
-        Test both modes on one `@get` without a public `try_get`. Decide
-        whether question 3 needs revision before grading core inclusion.
-        Compare division, indexing and a bounded buffer without the rule.
-        Check explicit fallibility under EDR-020 and record the recommendation
-        for Phase 04.5. Reconcile named view lifetimes with the Span example
-        in Integer Semantics. Check operator equivalence before deciding
-        on [one spelling](../how/syntax/CHECKED_APPLICATION_SYNTAX.md).
+  - [x] Agree on [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
+        under C. Ordinary `items[i]` and `items@get(i)` require the same
+        evidence. Both modes use one declaration without a public `try_get`.
+  - [ ] Resume at [question 7 — mandatory scope](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits).
+        Decide whether to require both application rules for v0.1. Test a
+        generic collection across modules in Phase 04.5. Check EDR-020,
+        recoverable trait conditions, the Span lifetime and checked
+        expectations on operators before adoption. Keep the [explicit
+        request syntax](../how/syntax/CHECKED_APPLICATION_SYNTAX.md) open.
   - [ ] Review the proposed retirement of unions and singleton types against
         EDR-027, EDR-043, EDR-045, EDR-080 and EDR-086. Test known and unknown
         inputs against finite constraints. Account for each of the eight
