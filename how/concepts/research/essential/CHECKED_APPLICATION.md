@@ -2,7 +2,7 @@
 
 > **Status — Included in the proposed mandatory core for v0.1.** Essential
 > research tier. The author confirmed the summary of all seven decisions.
-> [Teach-back](#teach-back) is in progress. Phase 04.5 will
+> [Teach-back](#teach-back) is complete. Phase 04.5 will
 > test minimality. Language acceptance and call syntax remain open.
 > Use the [concept template](../../../templates/_concept.md) for design review.
 
@@ -701,10 +701,14 @@ explanation connected evidence from a type or a guard to ordinary
 division and described requesting a checked result on the same operation.
 This preserves the original goal of one public `@get` without `try_get`.
 
-One distinction remains to check against the [selection rule](#one-call-form-under-review).
-For a divisor known only at runtime, compare an ordinary call lacking
-proof with a checked call that receives zero. Distinguish a static
-diagnostic from a returned error value and an exception.
+**Teach-back completed.** The author distinguished a rejected ordinary
+call from a valid checked call for a divisor known only at runtime.
+Under the [selection rule](#one-call-form-under-review), the compiler
+knows the ordinary result type `Int` but rejects `let x = divide(12, b)`
+without proof of `b != 0`. An exact expectation of
+`Result<Int, DivisionByZero>` selects checked application. If the input
+is zero, the check returns `Error(DivisionByZero)` as a value and skips
+the division body. No exception is raised.
 
 ## Open questions
 

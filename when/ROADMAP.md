@@ -457,8 +457,9 @@ identify prior decisions.
         Phase 04.5 will test minimality before release grading.
   - [x] Confirm the [decision summary](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
         and its assumptions for all seven Checked Application decisions.
-  - [ ] Finish [teach-back](../how/concepts/research/essential/CHECKED_APPLICATION.md#teach-back)
-        by distinguishing missing proof from a checked rejection.
+  - [x] Complete [teach-back](../how/concepts/research/essential/CHECKED_APPLICATION.md#teach-back).
+        Missing proof rejects ordinary division. A checked call can return
+        a typed error for a zero divisor.
   - [ ] Resolve the [remaining compatibility questions](../how/concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
         before language acceptance. Cover explicit fallibility, contracts,
         inference, traits, default arguments, integer operations and borrowed
