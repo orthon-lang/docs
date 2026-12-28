@@ -37,11 +37,34 @@ effects are permitted. The author did not select a kind granting unspecified
 effects. The [syntax queue](../../../syntax/README.md#decision-queue)
 retains clause placement and spelling.
 
+### External state and resources
+
+**E2.1 — LOCKED by the author, 2026-12-28.** Option B counts both
+observing and changing external state, including interaction with an
+external resource. Passing a handle as an argument, storing it in a
+field, capturing it or supplying it through a dependency slot leaves
+the effect of the operation unchanged.
+
+| Operation | What the caller needs to know |
+|---|---|
+| Compute elapsed time from two timestamps | Both inputs are ordinary data. |
+| Read the current time from a supplied system clock | The result depends on external time even when the call writes nothing. |
+| Write bytes into an existing in-memory buffer | The parameter mode covers the write to the buffer. |
+| Write bytes through a supplied file handle | The same parameter mode can also accompany an external file write. |
+
+Local computation, access to ordinary arguments within their modes and
+ownership transfer alone introduce no external effect. Check any further
+operations they trigger separately. Counting writes alone would hide clock
+reads. Counting every parameter write would duplicate the access modes.
+The [purity rules for contract expressions](../../../../what/concepts/CONTRACTS.md#contract-expressions)
+also restrict mutation of caller state.
+
 ### Dynamic allocation
 
-**Allocation case of E2 and E4 — LOCKED in this hypothesis.** The
+**Allocation case of E2.2 and E4 — LOCKED in this hypothesis.** The
 computation contract tracks possible dynamic allocation as a distinct
-effect, `alloc`. The compiler may infer it automatically. A programmer
+resource effect, `alloc`. It can occur without observing or changing
+external state under E2.1. The compiler may infer it automatically. A programmer
 may explicitly restrict it, including ruling out dynamic allocation.
 The compiler must check that restriction. Inference must respect the
 [module's permitted effects](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md).
@@ -66,17 +89,14 @@ omitted clause remain open.
 | Item | Question | Status |
 |---|---|---|
 | E1 (D8) | Does an effectful function need its own declaration kind? | LOCKED · A |
-| E2 | Which operations count as external effects? | Current. Dynamic allocation settled. |
+| E2.1 | Which operations count as external effects? | LOCKED · B |
+| E2.2 | How do boundary cases fit the rule? | Allocation LOCKED. Review captures, shared state, FFI and concurrency one at a time. |
+| E2.3 | How fine-grained should the categories be? | Open |
 | E3 | What does an omitted effect clause mean? | Open |
 | E4 | Where are declarations required and where can the compiler infer effects? | Inference and explicit limits allowed for `alloc`. Scope open. |
 | E5 | How do effects propagate through calls, callbacks and closures? | Open |
 | E6 | Which implementations satisfy an interface's effect contract? | Open |
 | E7 | How do function effects interact with module limits and contract purity? | Open |
-
-**E2 boundary test.** Compare updating a buffer passed for exclusive
-access with writing to a file through an equally explicit handle. Compare
-reading a timestamp argument with reading a clock. Check whether the same
-rule accounts for shared mutable state and captured values.
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
