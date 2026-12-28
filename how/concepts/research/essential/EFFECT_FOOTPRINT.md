@@ -77,12 +77,53 @@ a given invocation actually allocates. It gives no byte budget.
 [Handling recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
 is a separate obligation.
 
-The [Range review](INTEGER_SEMANTICS.md#range-compatibility) needs an
-E6 compatibility rule for calls through a trait. Test two implementations
-of `next() -> Option<Int>`, one with fixed storage and one that may grow
-an integer. What can a generic caller assume from the trait alone?
 The scope of inference across public interfaces and the meaning of an
 omitted clause remain open.
+
+### Effect compatibility
+
+**E6.1 — LOCKED in this hypothesis, 2026-12-28.** Compare each operation
+with its corresponding contract after substituting any bound parameters.
+
+```text
+Effects(implementation) ⊆ Effects(contract)
+```
+
+Each set is an upper bound on possible effects, including resource effects
+such as `alloc`. An implementation can promise fewer effects. Adding an
+effect outside the bound would break callers relying on its exclusion.
+Requiring equality would discard stronger guarantees. Check [parameter
+access](../../../../what/concepts/TRAITS.md#receiver-and-parameter-access),
+results and other obligations independently.
+
+| Contract for `next()` | Implementation bound | Effect check |
+|---|---|---|
+| `{alloc}` | `∅` | Pass |
+| `{alloc}` | `{alloc}` | Pass |
+| `{alloc}` | `{io}` or `{alloc, io}` | Reject the additional I/O |
+| `∅` | `{alloc}` | Reject possible allocation |
+
+### Iterator allocation through a trait
+
+**E6.2 — open comparison for E2.2.** A generic consumer takes an
+already prepared `Iterator<T>` and calls `@next()` once. Its computation
+forbids dynamic allocation. Can the visible contract justify this call?
+Keep [preparation and advancement](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration)
+separate. Both alternatives preserve `next() -> Option<T>`.
+
+| Candidate | Evidence available to the consumer | Cost |
+|---|---|---|
+| Fixed upper bound for every implementation | A bound allowing `alloc` admits both a fixed-storage iterator and one that can grow an integer. The bound alone cannot prove allocation freedom for either. | A bound excluding `alloc` instead rules out the growing implementation. |
+| Associated upper bound for each implementation's `next()` | A generic consumer can require that the associated set exclude `alloc`. A fixed-storage array iterator can satisfy this condition. | The checker needs a rule to expose and constrain the set, including what survives erasure through `dyn`. |
+
+An associated effect would extend the model beyond existing
+[associated types](../../../../what/concepts/TRAITS.md#associated-types).
+Test two ranges of the same type. A single bound for their shared
+implementation cannot distinguish small bounds from bounds requiring
+integer growth. Any more precise proof for a particular call needs its
+own justification. Keep [Range conformance and the storage proof](INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges)
+separate. The [conflict with accepted range guarantees](INTEGER_SEMANTICS.md#range-compatibility)
+remains open.
 
 ### Review queue
 
@@ -95,7 +136,9 @@ omitted clause remain open.
 | E3 | What does an omitted effect clause mean? | Open |
 | E4 | Where are declarations required and where can the compiler infer effects? | Inference and explicit limits allowed for `alloc`. Scope open. |
 | E5 | How do effects propagate through calls, callbacks and closures? | Open |
-| E6 | Which implementations satisfy an interface's effect contract? | Open |
+| E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
+| E6.2 | Fixed or associated bounds for `Iterator<T>`? | Current allocation case. Return to captures in E2.2 afterwards. |
+| E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
 | E7 | How do function effects interact with module limits and contract purity? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
