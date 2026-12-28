@@ -367,8 +367,17 @@ If that arithmetic needs no dynamic allocation, neither does iteration.
 Count consumer work, including explicit retention of values, separately.
 Reusing storage must preserve values already yielded.
 
-Two implementation choices illustrate the same contract. A compiler can
-use a fixed counter when it proves the arithmetic fits. Larger values may
+**Lazy traversal failures — LOCKED in this hypothesis.** Handle recoverable
+allocation failure at the declared boundary of the computation that
+initiates the operation. This applies separately to preparation at
+`@iter()` and advancement at each `@next()`. A deferred transformation
+runs when a consumer requests an element. The consumer's computation
+covers that work even if another function built the chain.
+`Iterator<T>.next()` retains `Option<T>`. Only normal exhaustion yields
+`None`. See [Allocation Failure Boundary](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration).
+
+**Counter storage.** A compiler can use a fixed counter when it proves
+the arithmetic fits. Larger values may
 require multiword arithmetic. Iterator creation automatically prepares
 any initial workspace. The implementation may reuse that storage or grow
 the integer representation as ordinary `Int` arithmetic permits. This
@@ -567,11 +576,11 @@ require the explicit fallible form for an unproven step. Verify that
 
 Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
-with the allocation guarantee relative to `Int` arithmetic. Test the
-[allocation failure hypothesis](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
-at both `@iter()` and `@next()`. A lazy iterator can outlive the function
-that created it. Valid bounds and a nonzero step alone cannot guarantee
-available storage when a consumer requests the next element.
+with the allocation guarantee relative to `Int` arithmetic. Test how a
+[generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
+can determine the resource requirements of `@iter()` and `@next()` from
+the visible contract. Valid bounds and a nonzero step alone cannot
+guarantee available storage when a consumer requests the next element.
 
 Design probes: an empty range has length zero; `(1..6).step(-2)` yields
 `6, 4, 2` with length three; bounds `-2^63` through `2^63 - 1` have exact

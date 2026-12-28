@@ -33,6 +33,34 @@ The declared contract stays visible even when the compiler proves that
 a particular call needs no allocation. A bound on the size of a result
 alone does not prove that the arena has enough space for all live values.
 
+### Lazy iteration
+
+```orthon
+# Pseudocode. Resource declarations are omitted.
+fn squares(start: Int, end: Int) -> Iterator<Int>:
+    return (start..end).map(|x| x * x)
+
+fn consume(items: Iterator<Int>):
+    for square in items.take(2):
+        process(square)
+
+consume(squares(start, end))
+```
+
+**LOCKED in this hypothesis.** Handle a recoverable allocation failure
+at the declared boundary of the computation that initiates the operation.
+The factory covers work it performs before returning. The computation
+that invokes `@iter()` covers iterator preparation. The computation that
+requests an element through `@next()` covers advancing the source and
+running any deferred callbacks required for that request.
+
+The [iterator protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
+keeps `next() -> Option<T>`. A value yields `Some(value)` and normal
+completion yields `None`. If the second square exhausts the arena, the
+consumer's boundary reports the allocation error. Reporting success
+with just the first square would silently truncate the result. Storage
+needed only for a third square cannot cause this traversal to fail.
+
 ## Examples and alternatives
 
 | Approach | What the programmer must know |
@@ -67,12 +95,15 @@ alone does not prove that the arena has enough space for all live values.
 2. If the computation updates a collection before a later allocation fails,
    which changes remain visible? Test cleanup and delivery of the error
    with no arena space left. A single result does not imply rollback.
-3. If a function returns a lazy iterator and a later `@next()` needs storage,
-   which boundary covers the work? Test a generic consumer of
-   [`IntoIterator<Int>`](../../../../what/concepts/ITERATOR_PROTOCOL.md)
-   and a short prefix. Exhaustion must remain distinguishable from normal
-   completion. Reopen the proposed Range integration if that distinction
-   cannot be preserved across a trait call.
+3. How can a generic consumer of `IntoIterator<Int>` see resource
+   requirements for preparation, advancement and deferred callbacks across
+   a trait call? Compare a direct call, a generic call and dynamic dispatch
+   where supported. Check a returned `map` chain and a `filter` that must
+   inspect several inputs for one output. Coordinate with the open
+   [effect review](EFFECT_FOOTPRINT.md#declaring-external-effects) and
+   [module effect rules](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md).
+   Reopen the proposed Range integration if the contract cannot distinguish
+   allocation failure from normal completion across a trait call.
 4. Can explicit reservation and existing `Result` composition cover these
    cases at acceptable cost? Run the [Decision Pipeline](../../../process/DECISION_PIPELINE.md)
    before choosing a new language mechanism.
