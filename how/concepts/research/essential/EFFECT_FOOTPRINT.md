@@ -105,25 +105,62 @@ results and other obligations independently.
 
 ### Iterator allocation through a trait
 
-**E6.2 — open comparison for E2.2.** A generic consumer takes an
-already prepared `Iterator<T>` and calls `@next()` once. Its computation
-forbids dynamic allocation. Can the visible contract justify this call?
-Keep [preparation and advancement](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration)
-separate. Both alternatives preserve `next() -> Option<T>`.
+**E6.2 — LOCKED by the author in this hypothesis, 2026-12-28.** Option C
+automatically associates an effect bound with each trait operation.
+The compiler can infer how a generic function depends on the bounds of
+the operations it calls. Programmers can constrain those bounds explicitly
+without declaring a separate member such as `NextEffects`.
 
-| Candidate | Evidence available to the consumer | Cost |
-|---|---|---|
-| Fixed upper bound for every implementation | A bound allowing `alloc` admits both a fixed-storage iterator and one that can grow an integer. The bound alone cannot prove allocation freedom for either. | A bound excluding `alloc` instead rules out the growing implementation. |
-| Associated upper bound for each implementation's `next()` | A generic consumer can require that the associated set exclude `alloc`. A fixed-storage array iterator can satisfy this condition. | The checker needs a rule to expose and constrain the set, including what survives erasure through `dyn`. |
+```orthon
+# Pseudocode. Assume the iterator is already prepared.
+trait Iterator<T>
+    fn next(~self) -> Option<T>
 
-An associated effect would extend the model beyond existing
-[associated types](../../../../what/concepts/TRAITS.md#associated-types).
+fn first<T, I: Iterator<T>>(~items: I) -> Option<T>
+    items@next()
+```
+
+The body of `first` calls only `@next()` and adds no effects. Its inferred
+bound depends on the selected implementation of that operation.
+
+```text
+Effects(first<I>) = Effects(I.next)
+```
+
+When the consumer forbids dynamic allocation, a fixed-storage array
+iterator with an empty bound passes. A bound containing `alloc` cannot
+justify the same call on its own. Both iterators can still implement
+the trait. Check [preparation and advancement](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration)
+separately. The result of `next()` remains `Option<T>`.
+
+One fixed bound allowing `alloc` loses the array guarantee. Excluding
+`alloc` from that bound rules out the growing implementation. Explicit
+members analogous to [associated types](../../../../what/concepts/TRAITS.md#associated-types)
+retain precision but require a name for each operation's effect set.
+Automatic association requires the checker to preserve the dependency.
+E6.3 covers the evidence available through generic bounds and `dyn`.
+
 Test two ranges of the same type. A single bound for their shared
 implementation cannot distinguish small bounds from bounds requiring
 integer growth. Any more precise proof for a particular call needs its
 own justification. Keep [Range conformance and the storage proof](INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges)
 separate. The [conflict with accepted range guarantees](INTEGER_SEMANTICS.md#range-compatibility)
 remains open.
+
+### Omitted effect clauses
+
+**E3 — open.** E6.2 establishes the dependency in `first`. It leaves
+open what a missing clause promises about additional effects. Compare
+the body above with one that also writes a log entry, directly or
+through a helper. With the same array iterator, can a caller still
+exclude I/O from the unchanged signature? Test an ordinary function,
+an abstract trait operation and the generic consumer separately.
+Account for the independent inference of `alloc`.
+
+Check the proposed default against [module boundaries](../../../../what/TYPE_SYSTEM.md#checking-a-program).
+An importing client must be able to check the call without inspecting
+the implementation. E4 covers where inference is permitted and how a
+public interface exposes its bound.
 
 ### Review queue
 
@@ -133,11 +170,11 @@ remains open.
 | E2.1 | Which operations count as external effects? | LOCKED · B |
 | E2.2 | How do boundary cases fit the rule? | Allocation LOCKED. Review captures, shared state, FFI and concurrency one at a time. |
 | E2.3 | How fine-grained should the categories be? | Open |
-| E3 | What does an omitted effect clause mean? | Open |
+| E3 | What does an omitted effect clause mean? | Current. Resume E2.2 with captures afterwards. |
 | E4 | Where are declarations required and where can the compiler infer effects? | Inference and explicit limits allowed for `alloc`. Scope open. |
 | E5 | How do effects propagate through calls, callbacks and closures? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
-| E6.2 | Fixed or associated bounds for `Iterator<T>`? | Current allocation case. Return to captures in E2.2 afterwards. |
+| E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
 | E7 | How do function effects interact with module limits and contract purity? | Open |
 
