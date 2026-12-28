@@ -578,8 +578,9 @@ Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/R
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
 with the allocation guarantee relative to `Int` arithmetic. Test how a
 [generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
-can determine the resource requirements of `@iter()` and `@next()` from
-the visible contract. Valid bounds and a nonzero step alone cannot
+can use the visible contracts to determine the
+[`alloc` effect](EFFECT_FOOTPRINT.md#dynamic-allocation) for each of
+`@iter()` and `@next()`. Valid bounds and a nonzero step alone cannot
 guarantee available storage when a consumer requests the next element.
 
 Design probes: an empty range has length zero; `(1..6).step(-2)` yields

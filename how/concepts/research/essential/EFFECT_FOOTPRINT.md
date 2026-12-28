@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-12-27
+> **Last updated:** 2026-12-28
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -37,14 +37,38 @@ effects are permitted. The author did not select a kind granting unspecified
 effects. The [syntax queue](../../../syntax/README.md#decision-queue)
 retains clause placement and spelling.
 
+### Dynamic allocation
+
+**Allocation case of E2 and E4 — LOCKED in this hypothesis.** The
+computation contract tracks possible dynamic allocation as a distinct
+effect, `alloc`. The compiler may infer it automatically. A programmer
+may explicitly restrict it, including ruling out dynamic allocation.
+The compiler must check that restriction. Inference must respect the
+[module's permitted effects](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md).
+
+For example, two computations can both return `Int`. One can use a
+fixed amount of storage for a bounded sum. The other may need to grow
+the representation of an exact product. Both retain the same result
+type. The `alloc` effect describes a possibility, regardless of whether
+a given invocation actually allocates. It gives no byte budget.
+[Handling recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
+is a separate obligation.
+
+The [Range review](INTEGER_SEMANTICS.md#range-compatibility) needs an
+E6 compatibility rule for calls through a trait. Test two implementations
+of `next() -> Option<Int>`, one with fixed storage and one that may grow
+an integer. What can a generic caller assume from the trait alone?
+The scope of inference across public interfaces and the meaning of an
+omitted clause remain open.
+
 ### Review queue
 
 | Item | Question | Status |
 |---|---|---|
 | E1 (D8) | Does an effectful function need its own declaration kind? | LOCKED · A |
-| E2 | Which operations count as external effects? | Current |
+| E2 | Which operations count as external effects? | Current. Dynamic allocation settled. |
 | E3 | What does an omitted effect clause mean? | Open |
-| E4 | Where are declarations required and where can the compiler infer effects? | Open |
+| E4 | Where are declarations required and where can the compiler infer effects? | Inference and explicit limits allowed for `alloc`. Scope open. |
 | E5 | How do effects propagate through calls, callbacks and closures? | Open |
 | E6 | Which implementations satisfy an interface's effect contract? | Open |
 | E7 | How do function effects interact with module limits and contract purity? | Open |

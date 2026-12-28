@@ -33,6 +33,12 @@ The declared contract stays visible even when the compiler proves that
 a particular call needs no allocation. A bound on the size of a result
 alone does not prove that the arena has enough space for all live values.
 
+The [`alloc` effect](EFFECT_FOOTPRINT.md#dynamic-allocation) records
+whether a computation may allocate dynamically. The compiler can infer
+it and the programmer can restrict it explicitly. Permission to allocate
+provides no recovery mechanism by itself. The declared boundary specifies
+how the caller receives a recoverable failure.
+
 ### Lazy iteration
 
 ```orthon
