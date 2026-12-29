@@ -176,18 +176,47 @@ external effect would allow a new log write without a declaration.
 
 ### Public effect contracts
 
-**E4 — open.** How should a module expose the inferred parts of a
-public operation's bound? Check the same exported `first` with an
-allocation-free iterator and with one whose `next` may allocate. A
-client that forbids allocation must be able to distinguish these cases
+**E4 — LOCKED by the author in this hypothesis, 2026-12-29.** Option C
+exports a complete, checkable effect contract for each public operation.
+The compiler includes inferred resource effects and preserves dependent
+effects as expressions over public parameters and operations. Authors
+can state explicit restrictions or an upper bound. The compiler checks
+the implementation against those promises and exposes them to clients.
+
+An importing client substitutes the supplied operations' public bounds
 using [visible signatures](../../../../what/TYPE_SYSTEM.md#checking-a-program)
-alone. Repeat the check after `first` starts allocating its own buffer.
-Identify what changes in the public interface even if the source
-signature stays the same.
+alone. It needs no access to the exporting module's implementation.
+For the `first` example, compare two versions of the exported bound.
+
+| Exported bound | Caller forbids allocation and `I.next` has bound `∅` | Same caller and `I.next` permits `alloc` |
+|---|---|---|
+| `Effects(I.next)` | Allow | Reject |
+| `{alloc} ∪ Effects(I.next)` | Reject | Reject |
+
+Adding a dynamic buffer to `first` can cause the second bound to replace
+the first even when the source signature stays unchanged. A change to
+the exported bound requires a compatibility check. Here the first caller
+loses a guarantee. If the author explicitly fixed the original bound,
+reject the new implementation for exceeding it under a valid substitution.
+
+Manual repetition of all inferred effects would burden ordinary generic
+code. Automatic export with explicit limits lets authors protect a stable
+guarantee when an implementation changes.
 
 Keep the [module's effect limits](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
 separate from the bound of each export. The physical layout of a
 [module header file](../MODULE_HEADER_FILE.md) remains a separate hypothesis.
+
+### Propagation through calls
+
+**E5 — open.** Compare calling a file logger directly, passing it to an
+operation that may invoke it, and storing it in a closure for later use.
+Which operation must account for the possible I/O in each case? Include
+work done while evaluating arguments and creating the closure. Check a
+[callback crossing a module boundary](CHECKED_APPLICATION.md#function-values-and-traits)
+and the distinction between building a [lazy iterator](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration)
+and requesting an element. The [capture mode](CLOSURE_CAPTURE.md#open-questions)
+remains a separate decision.
 
 ### Review queue
 
@@ -198,8 +227,8 @@ separate from the bound of each export. The physical layout of a
 | E2.2 | How do boundary cases fit the rule? | Allocation LOCKED. Review captures, shared state, FFI and concurrency one at a time. |
 | E2.3 | How fine-grained should the categories be? | Open |
 | E3 | What does an omitted effect clause mean? | LOCKED · D. No additional external effects. Resource and dependent effects may be inferred. |
-| E4 | How does the public module interface represent inferred effects? | Current. Resume E2.2 with captures afterwards. |
-| E5 | How do effects propagate through calls, callbacks and closures? | Open |
+| E4 | How does the public module interface represent inferred effects? | LOCKED · C. Automatic export with explicit limits. |
+| E5 | How do effects propagate through calls, callbacks and closures? | Current. Resume E2.2 with captures afterwards. |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
