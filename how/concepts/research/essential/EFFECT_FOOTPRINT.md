@@ -283,6 +283,10 @@ empty. A blanket mutation effect would duplicate exclusive access checks.
 Exempting every explicit capture would hide external interactions such
 as a write through a captured file handle.
 
+[Capture and ownership transfer](CLOSURE_CAPTURE.md#capture-and-ownership-transfer)
+asks whether capture can reuse the binding rules for `$param`. E5.3
+leaves that mechanism open.
+
 ### Deferred execution
 
 **E5.4 — open.** Compare returning a logger with invoking it before
