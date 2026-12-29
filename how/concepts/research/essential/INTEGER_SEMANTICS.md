@@ -385,14 +385,24 @@ yields `6, 4, 2`. After yielding the current element, advance only if
 the distance to the terminal bound in the traversal direction is at
 least `abs(s)`. Each term stays within the inclusive bounds.
 
-**Range allocation guarantee: LOCKED in this hypothesis.** Creating and
-traversing a `Range<Int>` iterator requires no dynamic allocations beyond
-those needed by equivalent `Int` arithmetic. Compare with a direct loop
+**Range allocation guarantee — LOCKED in this hypothesis.** The guarantee
+belongs to `Range<Int>`. Creating and traversing its iterator requires
+no dynamic allocations beyond those needed by equivalent `Int` arithmetic.
+Compare with a direct loop
 under the same strategy, starting from the same bounds and step, testing
 the same stopping condition and producing the same requested prefix.
 If that arithmetic needs no dynamic allocation, neither does iteration.
 Count consumer work, including explicit retention of values, separately.
 Reusing storage must preserve values already yielded.
+
+**Protocol boundary — LOCKED in this hypothesis.** The `Iterator<T>`
+trait alone places no bound on the time, work or memory needed to obtain
+an element. For example, one call to `@next()` on a filtered range can
+inspect many source values. Each advance of the underlying range still
+carries its allocation guarantee. A generic consumer that needs a cost
+bound must establish it from the visible contracts of the source and
+operations it uses. Neither `Iterator<Int>` nor `IntoIterator<Int>` alone
+provides that evidence.
 
 **Lazy traversal failures — LOCKED in this hypothesis.** Handle recoverable
 allocation failure at the declared boundary of the computation that
@@ -663,8 +673,18 @@ delegates range semantics to EDR-083 and retains the iterator traits,
 `for` expansion and combinators in the protocol. Reconcile the absolute
 no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
-with the allocation guarantee relative to `Int` arithmetic. Test how a
-[generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
+with the allocation guarantee relative to `Int` arithmetic. Keep the
+guarantee in Range and refer to it from Iterator Protocol.
+
+**Next review question.** For standard lazy adapters such as `map`,
+`filter`, `take` and `zip`, does the
+[absence of intermediate buffers](../../../../what/EXECUTION_MODEL.md#language-guarantees)
+also rule out extra dynamic allocations by the adapters themselves?
+Compare a chain with a direct loop that requests the same inputs and
+executes the same callbacks in the same order. Account separately for
+source arithmetic, callback work and explicit collection of results.
+
+**Separate effects review.** Test how a [generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
 can use the visible contracts to determine the
 [`alloc` effect](EFFECT_FOOTPRINT.md#dynamic-allocation) for each of
 `@iter()` and `@next()`. Valid bounds and a nonzero step alone cannot
