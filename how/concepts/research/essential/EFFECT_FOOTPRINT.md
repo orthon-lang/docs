@@ -236,12 +236,41 @@ and through [lazy iteration](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration).
 
 ### Conditional execution
 
-**E5.2 — open.** Which paths contribute to the required effect bound?
-Compare an unknown guard, a literal false guard and a guard ruled out
-by a previous return. Test a short-circuit expression with an effectful
-left operand. Compare a call with a known argument against the same call
-through the public interface. Check the [local evidence proposal](CHECKED_APPLICATION.md#minimum-static-evidence)
-and the [optimization boundary](../../../../what/OPTIMIZATION_MODEL.md#classification).
+**E5.2 — LOCKED by the author in this hypothesis, 2026-12-29.** Option B
+takes the union of effects on every potentially reachable path. Include
+evaluation of guards and arguments wherever they can run. Exclude an
+operation's contribution only when mandatory static rules prove it
+unreachable. Keep the effect when evidence is insufficient.
+
+Use the [local evidence model](CHECKED_APPLICATION.md#minimum-static-evidence)
+for literals, required constant evaluation, enforced bounds and stable
+control-flow facts. Discard facts that reassignment, aliases or intervening
+calls can invalidate. Other static checks and diagnostics still apply to
+unreachable code. [Optional optimizations](../../../../what/OPTIMIZATION_MODEL.md#classification)
+cannot change admissibility or the exported contract.
+
+| Case | Required effects |
+|---|---|
+| An unknown flag selects a file write or a network request. | Include both possibilities and any effects of evaluating the flag. |
+| A literal false guard skips a log call. | The skipped call contributes no I/O. |
+| Return when `x == 0`, then log only when the unchanged integer `x == 0`. | The earlier exit rules out the log call on the continuing path. |
+| Compare `false && probe()` with `probe() && false`. | Only the second expression includes the effects of `probe`. Both results are false. |
+
+Check a call against its visible bound. If `execute_if` exposes the
+effects of its callback, `execute_if(false, log)` retains the logger's
+I/O bound even when inlining would remove the call. Revisit public
+effect predicates over argument values only if callers need that
+distinction across module boundaries. E5.2 introduces no such predicates.
+
+### Mutable captures
+
+**E5.3 — open with E2.2.** Compare a counter owned by a closure, one
+borrowed exclusively from its caller and one independently accessible
+through a shared handle. Which changes require an external effect in
+addition to the [capture access rules](../../../../what/PRIMITIVE_BLOCKS.md#52-mutation-in-closures)?
+Test two successive invocations and a callback passed across a module
+boundary. Preserve the [purity check](../../../../what/concepts/CONTRACTS.md#contract-expressions)
+and keep [capture modes](CLOSURE_CAPTURE.md#open-questions) separate.
 
 ### Review queue
 
@@ -254,8 +283,8 @@ and the [optimization boundary](../../../../what/OPTIMIZATION_MODEL.md#classific
 | E3 | What does an omitted effect clause mean? | LOCKED · D. No additional external effects. Resource and dependent effects may be inferred. |
 | E4 | How does the public module interface represent inferred effects? | LOCKED · C. Automatic export with explicit limits. |
 | E5.1 | How do effects propagate through calls, callbacks and closures? | LOCKED · B. Propagate on possible execution. |
-| E5.2 | How do conditions, branches and unreachable code affect the bound? | Current |
-| E5.3 | How does mutable captured state affect the contract? | Open with E2.2 |
+| E5.2 | How do conditions, branches and unreachable code affect the bound? | LOCKED · B. Exclude only paths ruled out by mandatory static evidence. |
+| E5.3 | How does mutable captured state affect the contract? | Current with E2.2 |
 | E5.4 | How do lazy chains and returned functions expose deferred effects? | Open |
 | E5.5 | How are recursive and mutually recursive calls checked? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
