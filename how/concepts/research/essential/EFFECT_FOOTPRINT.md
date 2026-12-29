@@ -289,14 +289,41 @@ leaves that mechanism open.
 
 ### Deferred execution
 
-**E5.4 — open.** Compare returning a logger with invoking it before
-return. Can the client distinguish the factory's effects from the
-returned function's invocation bound using the public interface alone?
-Apply the same test to [lazy iteration](../../../../what/EXECUTION_MODEL.md#language-guarantees).
-Separate construction, preparation, each request and cleanup. Compare
-stopping after one result with [streaming the entire input](INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges).
-Check both effectful callbacks and a source that can perform I/O even
-when it produces no element.
+**E5.4.1 — LOCKED by the author in this hypothesis, 2026-12-29.** Option B
+keeps a separate effect bound for each operation. Creating, transferring
+or returning a value accounts for work that can run during that operation.
+The public interface preserves the bounds of future operations on the
+result under E4. No special effect for deferral is needed.
+
+| Operation | Work contributing to its bound |
+|---|---|
+| Create and return a logger | Evaluate inputs, form the environment and open a file if the factory does so. |
+| Invoke the returned logger | Include the file write and any other work the body can initiate. |
+| Build a lazy chain and prepare an iterator | Account separately for construction and any work done by `@iter()`. Retain callback bounds for later requests. |
+| Request an element with `@next()` | Combine the source request, reachable callbacks and the adapter's own work. |
+| Collect the results | Include the requests the consumer may initiate and the cost of materialization, including possible `alloc`. |
+
+For [lazy iteration](../../../../what/EXECUTION_MODEL.md#language-guarantees),
+one request to `source.filter(p).map(f)` may read several inputs. If
+every input fails the predicate, the source can still perform I/O before
+returning `None`. Keep the effects of `f` in the static bound unless E5.2
+rules out its invocation. Stopping after one result must preserve the
+[requested prefix](INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges).
+Charging all effects at construction would overstate the factory's work.
+Charging only the final consumer would miss effects of preparation.
+
+### Automatic cleanup
+
+**E5.4.2 — open.** A file iterator can serve its first element from a
+buffer and close the file on destruction. Compare an early exit from a
+loop that owns the iterator with one that borrows it. Which operation
+must expose the possible close, including when no element is requested?
+Test an ordinary exit, `continue`, `break`, a return, a propagated error
+and a transfer to a new owner. Check [scope-based lifetime](../../../../what/SEMANTIC_MODEL.md#lifetime),
+[resource lifecycle](../../../../what/EXECUTION_MODEL.md#resource-lifecycle)
+and [ownership on rejection](CHECKED_APPLICATION.md#ownership-on-rejection).
+Keep the [cleanup protocol and failure ordering](OWNERSHIP_RESOURCE_LIFECYCLE.md#v01-decisions-and-dependencies)
+with the resource lifecycle review.
 
 ### Review queue
 
@@ -311,7 +338,8 @@ when it produces no element.
 | E5.1 | How do effects propagate through calls, callbacks and closures? | LOCKED · B. Propagate on possible execution. |
 | E5.2 | How do conditions, branches and unreachable code affect the bound? | LOCKED · B. Exclude only paths ruled out by mandatory static evidence. |
 | E5.3 | How does mutable captured state affect the contract? | LOCKED · C. Preserve environment access and classify the state independently. |
-| E5.4 | How do lazy chains and returned functions expose deferred effects? | Current |
+| E5.4.1 | How do lazy chains and returned functions expose deferred effects? | LOCKED · B. Separate bounds for creation and later operations. |
+| E5.4.2 | Which scope accounts for automatic cleanup on normal and early exits? | Current |
 | E5.5 | How are recursive and mutually recursive calls checked? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
