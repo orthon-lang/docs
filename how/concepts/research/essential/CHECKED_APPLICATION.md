@@ -272,12 +272,12 @@ seven invariants.
 | Replace the shared view with an exclusive view. | Also reject a competing read through the owner. |
 | Read a named view for the last time before the end of its block. | Keep the restriction through block cleanup. Use a narrower block for earlier release. |
 
-**Review dependency.** [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility)
-uses last use for `Span`. The [Ownership review](OWNERSHIP_BORROW_SCOPES.md)
-uses lexical boundaries for named views. Reconcile this difference before
-convergence. Keep the same lifetime rule for a direct view and its checked
-counterpart. [EDR-064](../../../decision_records/architecture/EDR-064-span.md)
-requires a valid backing store under either choice.
+**Aligned for v0.1 research.** [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility)
+and the [Ownership review](OWNERSHIP_BORROW_SCOPES.md) use lexical scope
+for named views. A temporary borrow ends when the operation using it
+finishes if no dependency survives. Direct and checked views follow the
+same rule. [EDR-064](../../../decision_records/architecture/EDR-064-span.md)
+requires valid backing storage throughout the borrow.
 
 ### Nested results
 
@@ -722,7 +722,7 @@ If an accepted rule must change, pause the affected variant for amendment.
 | [Call typing](#one-call-form-under-review) and [traits](#function-values-and-traits) | Check ambiguous generic calls, overloads and exact nested result expectations. Verify inheritance of the entire clause, including payload and access obligations, through generic and dynamic dispatch across modules. |
 | [Evaluation](#application-and-evaluation) | Settle the order of omitted argument defaults relative to supplied arguments and admission. Check effects and early exits. |
 | [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility) | Reconcile separate fallible entry points with a single member. Check explicit result expectations on named and symbolic division, remainder, indexing and slices. Preserve diagnostics on ordinary calls and error payloads on checked calls. |
-| [Borrowed results](#borrowed-results) | Reconcile last use of a named `Span` with lexical scope. Apply the same lifetime boundary to ordinary access and the checked success payload. |
+| [Borrowed results](#borrowed-results) | Verify the same lexical boundary for directly bound views and named checked success payloads. Test temporary views with and without a surviving dependency. |
 | [Syntax queue](../../../syntax/README.md#decision-queue) | Choose the recoverable clause and explicit request spellings. Test direct matching and propagation. The [single `?` collision](../../../SYNTAX_EXCEPTIONS.md#active-entries) remains open. `checked_apply` is pseudocode. |
 
 ## Related reviews

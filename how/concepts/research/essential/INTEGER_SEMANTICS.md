@@ -594,12 +594,39 @@ check if it preserves the result type, value or error payload, evaluation
 order and observable effects. A build setting alone cannot authorize
 unchecked access.
 
-In v0.1, a `Span` borrows the entire
-source collection through the last use of the view, including uses through
-aliases. A shared view permits shared reads. A mutable view requires
-exclusive access. Neither permits mutation through the source while the
-borrow is active, even if the length cannot decrease. Proving that memory
-regions are disjoint to allow independent mutations is a separate extension.
+**Span borrow duration (option C) — LOCKED in this hypothesis.**
+In v0.1, a `Span` borrows the entire source collection. The following
+independent pseudocode cases assume a mutable collection with at least
+three elements, no other borrows and an `inspect` call that retains no view.
+
+```text
+let view = items[1..3]
+inspect(view)
+items.clear()             // Reject while the named view is in scope
+```
+
+```text
+inspect(items[1..3])
+items.clear()             // Accept after the temporary borrow ends
+```
+
+Follow the [ownership rules](OWNERSHIP_BORROW_SCOPES.md). A named view
+restricts conflicting access through the end of its binding's lexical
+scope, including cleanup. A shorter enclosing block can release the
+borrow earlier. Release a temporary borrow when the operation using it
+finishes only if the compiler proves that no dependency survives.
+A returned subview, stored alias or capture carries the dependency forward.
+Defer release at last use via non-lexical lifetimes (NLL) beyond v0.1.
+
+A shared view permits shared reads. A mutable view requires exclusive
+access. Neither permits mutation through the source while the borrow is
+active, even if the length cannot decrease. Analysis of disjoint regions
+remains a separate extension.
+
+Apply the same rules to [checked borrowed results](CHECKED_APPLICATION.md#borrowed-results).
+A stored `Result` retains the restrictions of a possible view. After a
+consuming match, a named `Ok(view)` binding borrows through its arm's
+scope. An independent `SliceOutOfBounds` payload carries no such borrow.
 
 **Compatibility probes.** For a five-element integer array, compare the
 following pseudocode pairs under both expectations.
@@ -616,9 +643,9 @@ release-safe requirements in
 [EDR-064](../../../decision_records/architecture/EDR-064-span.md)
 with the guarantee above. Revise the unchecked release-unsafe wording and
 zero-based access examples in the Span concept as part of that review.
-Next, reconcile the last-use rule above with the
-[lexical scope of named views](OWNERSHIP_BORROW_SCOPES.md)
-for both direct and [checked borrowed results](CHECKED_APPLICATION.md#borrowed-results).
+Verify that binding the view inside a smaller block permits clearing the
+collection after the block if no dependency escapes. Binding only the
+independent integer returned by `len(items[1..3])` also permits clearing it.
 
 ### Range compatibility
 
