@@ -385,6 +385,16 @@ yields `6, 4, 2`. After yielding the current element, advance only if
 the distance to the terminal bound in the traversal direction is at
 least `abs(s)`. Each term stays within the inclusive bounds.
 
+**Traversal without a length precondition — LOCKED in this hypothesis.**
+For example, given `r = 1..upper` with `upper >= 3`, consuming `r.take(3)` yields
+1, 2 and 3. Neither iterator creation nor advancement requires computing
+the full cardinality first. A consumer can request the exact length
+separately with `len(r)`. An implementation may precompute it only
+when doing so preserves observable behavior and the allocation guarantee
+for the requested prefix. Under `Static`, prove the storage budget for the
+bounds, step and work needed by that traversal. An unused full length
+introduces no additional proof obligation.
+
 **Range allocation guarantee — LOCKED in this hypothesis.** The guarantee
 belongs to `Range<Int>`. Creating and traversing its iterator requires
 no dynamic allocations beyond those needed by equivalent `Int` arithmetic.
@@ -538,7 +548,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 | `-9223372036854775808`, `9223372036854775808`, and a decimal value one above a small destination type's maximum | Signed minimum, default-type representability, contextual typing, and explicit conversions. |
 | Convert `-1` to unsigned, combine differently typed signed and unsigned variables, convert `2^53 + 1` to binary64 | Distinct expectations for failure, truncation and rounding, including generic and mixed-type code. |
 | Shift with counts `-1`, `0`, `width - 1`, `width`, and `width + 1` | Count validation, sign extension, and handling of discarded bits. |
-| Iterate `MAX..MAX` and a descending range ending at `MIN`, then ask for full-width range cardinality | Stop before performing an invalid successor or predecessor and define how an unrepresentable length is surfaced. |
+| Traverse a singleton, then take three values from the full signed 64-bit range in descending order | Stop at the singleton endpoint. The prefix requires no preliminary length computation. A separate length query on the full range yields the exact `Int` value `2^64`. |
 | Pass `1..5` and a range with multiword bounds to the same generic consumer requiring `IntoIterator<Int>` | Both satisfy the trait bound. If a `Static` traversal lacks a proven budget, diagnose the missing resource proof separately from trait resolution. |
 | Decode a fixed-width field and round-trip `2^53 + 1` through a JSON boundary | Width, sign, byte order, and a documented exactness policy at external boundaries. |
 
@@ -712,6 +722,9 @@ guarantee available storage when a consumer requests the next element.
 Design probes: an empty range has length zero; `(1..6).step(-2)` yields
 `6, 4, 2` with length three; bounds `-2^63` through `2^63 - 1` have exact
 cardinality `2^64`. No next element is computed past the terminal bound.
+For an already supplied upper bound, compare the first three values of
+`1..upper` with and without a separate length query. Traversal alone
+must incur no allocation or failure solely to compute the unused length.
 Compare allocations with the direct loop for `1..100`, six consecutive
 values starting at `10^100`, and a traversal that crosses the inline
 integer limit. Check retained values and the `Static` budget separately.
