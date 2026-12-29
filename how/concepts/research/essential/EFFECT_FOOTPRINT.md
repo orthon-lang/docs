@@ -227,7 +227,7 @@ Check closure creation and invocation separately. Reading a clock before
 capturing a timestamp contributes a clock effect to the creator. A closure
 that only returns the captured timestamp can do so without reading the
 clock again. A clock read inside the body contributes to the invocation
-bound. The [capture mode](CLOSURE_CAPTURE.md#open-questions) remains open.
+bound. The [capture notation](CLOSURE_CAPTURE.md#open-questions) remains open.
 
 Charging every recipient for a callback's body would overstate the
 effects of storage. Dropping its bound would let a later call escape
@@ -264,13 +264,35 @@ distinction across module boundaries. E5.2 introduces no such predicates.
 
 ### Mutable captures
 
-**E5.3 — open with E2.2.** Compare a counter owned by a closure, one
-borrowed exclusively from its caller and one independently accessible
-through a shared handle. Which changes require an external effect in
-addition to the [capture access rules](../../../../what/PRIMITIVE_BLOCKS.md#52-mutation-in-closures)?
-Test two successive invocations and a callback passed across a module
-boundary. Preserve the [purity check](../../../../what/concepts/CONTRACTS.md#contract-expressions)
-and keep [capture modes](CLOSURE_CAPTURE.md#open-questions) separate.
+**E5.3 — LOCKED by the author in this hypothesis, 2026-12-29.** Option C
+applies the [parameter access rules](../../../../what/SEMANTIC_MODEL.md#parameter-access-modes)
+to the captured environment. Preserve the access required to invoke a
+function value across callback and module boundaries, independently of
+its external effects. The [explicit mutable capture rule](../../../../what/PRIMITIVE_BLOCKS.md#52-mutation-in-closures)
+still applies.
+
+| Counter used by the closure | Invocation contract |
+|---|---|
+| Owned exclusively by the closure | Updating the counter requires exclusive access to the environment. The update alone adds no external effect. |
+| Borrowed exclusively from the caller | The same rule applies while the borrow is valid. Preserve the caller's ownership and the borrow's lifetime. |
+| Independently accessible and mutable through a shared handle | Account for observing or changing external state under E2.1, even when the handle itself is immutable. |
+
+Two successive calls can return different counts. The [purity check](../../../../what/concepts/CONTRACTS.md#contract-expressions)
+excludes both mutating closures even if their external effect sets are
+empty. A blanket mutation effect would duplicate exclusive access checks.
+Exempting every explicit capture would hide external interactions such
+as a write through a captured file handle.
+
+### Deferred execution
+
+**E5.4 — open.** Compare returning a logger with invoking it before
+return. Can the client distinguish the factory's effects from the
+returned function's invocation bound using the public interface alone?
+Apply the same test to [lazy iteration](../../../../what/EXECUTION_MODEL.md#language-guarantees).
+Separate construction, preparation, each request and cleanup. Compare
+stopping after one result with [streaming the entire input](INTEGER_SEMANTICS.md#collection-indices-and-lazy-ranges).
+Check both effectful callbacks and a source that can perform I/O even
+when it produces no element.
 
 ### Review queue
 
@@ -278,14 +300,14 @@ and keep [capture modes](CLOSURE_CAPTURE.md#open-questions) separate.
 |---|---|---|
 | E1 (D8) | Does an effectful function need its own declaration kind? | LOCKED · A |
 | E2.1 | Which operations count as external effects? | LOCKED · B |
-| E2.2 | How do boundary cases fit the rule? | Allocation LOCKED. Review captures, shared state, FFI and concurrency one at a time. |
+| E2.2 | How do boundary cases fit the rule? | Allocation and mutable captures LOCKED. Review remaining shared state, FFI and concurrency one at a time. |
 | E2.3 | How fine-grained should the categories be? | Open |
 | E3 | What does an omitted effect clause mean? | LOCKED · D. No additional external effects. Resource and dependent effects may be inferred. |
 | E4 | How does the public module interface represent inferred effects? | LOCKED · C. Automatic export with explicit limits. |
 | E5.1 | How do effects propagate through calls, callbacks and closures? | LOCKED · B. Propagate on possible execution. |
 | E5.2 | How do conditions, branches and unreachable code affect the bound? | LOCKED · B. Exclude only paths ruled out by mandatory static evidence. |
-| E5.3 | How does mutable captured state affect the contract? | Current with E2.2 |
-| E5.4 | How do lazy chains and returned functions expose deferred effects? | Open |
+| E5.3 | How does mutable captured state affect the contract? | LOCKED · C. Preserve environment access and classify the state independently. |
+| E5.4 | How do lazy chains and returned functions expose deferred effects? | Current |
 | E5.5 | How are recursive and mutually recursive calls checked? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
