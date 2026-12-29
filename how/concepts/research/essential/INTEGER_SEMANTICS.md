@@ -404,6 +404,26 @@ bound must establish it from the visible contracts of the source and
 operations it uses. Neither `Iterator<Int>` nor `IntoIterator<Int>` alone
 provides that evidence.
 
+**Standard streaming combinators (option C) — LOCKED in this hypothesis.**
+For example, consuming `(1..100).filter(is_even).map(square).take(3)`
+in pseudocode yields 4, 16 and 36. The equivalent direct loop tests the
+first six inputs, squares only 2, 4 and 6, and stops after the third output.
+
+In every implementation strategy, constructing and consuming a chain of
+standard streaming combinators such as `map`, `filter`, `take`, `skip`,
+`enumerate` and `zip` requires no additional dynamic allocations relative
+to an equivalent direct loop under the same strategy. Compare the same
+source requests, callback order, stopping point and retained results.
+The chain stays lazy and creates no intermediate collections. The guarantee
+covers the adapters' own state, including setup before the first request.
+
+Count allocations required by the sources, equivalent counter arithmetic,
+callbacks and explicit materialization such as `collect()` separately.
+For example, a multiword square may require storage in both versions.
+If the direct loop needs no dynamic allocation, neither may the chain.
+This guarantee belongs to the standard streaming combinators and leaves
+the cost of an arbitrary `Iterator<T>` implementation open.
+
 **Lazy traversal failures — LOCKED in this hypothesis.** Handle recoverable
 allocation failure at the declared boundary of the computation that
 initiates the operation. This applies separately to preparation at
@@ -676,13 +696,12 @@ and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
 with the allocation guarantee relative to `Int` arithmetic. Keep the
 guarantee in Range and refer to it from Iterator Protocol.
 
-**Next review question.** For standard lazy adapters such as `map`,
-`filter`, `take` and `zip`, does the
-[absence of intermediate buffers](../../../../what/EXECUTION_MODEL.md#language-guarantees)
-also rule out extra dynamic allocations by the adapters themselves?
-Compare a chain with a direct loop that requests the same inputs and
-executes the same callbacks in the same order. Account separately for
-source arithmetic, callback work and explicit collection of results.
+For [standard combinators](../../../../what/concepts/ITERATOR_PROTOCOL.md#standard-combinators-stdlib),
+check the allocation guarantee against the
+[execution model](../../../../what/EXECUTION_MODEL.md#language-guarantees).
+Test both a chain with no intermediate buffers but a separately allocated
+adapter and a chain whose callback allocates in the equivalent direct loop.
+Only the former introduces an extra allocation.
 
 **Separate effects review.** Test how a [generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
 can use the visible contracts to determine the
