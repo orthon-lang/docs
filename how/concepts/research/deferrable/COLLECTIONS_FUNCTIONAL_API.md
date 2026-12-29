@@ -5,7 +5,7 @@
 > process (Milestone 2). A concept is registered only after
 > acceptance via EDR (Architecture category).
 >
-> **Last updated:** 2026-11-29
+> **Last updated:** 2026-12-29
 >
 > **⚠️ Syntax note:** Code examples use abstract syntax. Final syntax is subject
 > to language-wide agreement and will be specified in Phase 5 (Syntax).
@@ -89,6 +89,33 @@ The core problem: **should Orthon have built-in functional operations on collect
 5. Which examples from Kotlin and other languages should guide the design? Compare the same transformation over a concrete collection and a lazy sequence, including when evaluation starts and when results are materialized.
 6. Should this API apply only to lazy sequences? What would justify offering the same API on eager collections such as lists, sets, and maps?
 7. What call and lambda syntax makes a transformation chain easy to read? Evaluate Kotlin-style trailing lambdas and implicit `it` alongside forms with explicit parameters.
+
+### Finding a contiguous slice by endpoint values
+
+**Open library question from [Integer Semantics](../essential/INTEGER_SEMANTICS.md#indexing-compatibility).**
+Do callers need a helper to locate two values and borrow the intervening
+elements, including both endpoints? Compare these pseudocode cases.
+
+```text
+items = [10, 20, 90, 40, 30]
+items[2..4]             // Positions 2 through 4 yield 20, 90, 40
+items(20, 40)           // Proposed spelling, meaning open
+find_span(items, 20, 40) // Candidate search followed by a positional slice
+```
+
+Searching for the first 20 and the first subsequent 40 would include 90.
+Filtering for values in 20 through 40 yields 20, 40, 30 in source order.
+Those positions can be disjoint, so a single borrowed span cannot
+represent that selection. Compare [enumeration, search and filtering](../../../../what/concepts/COMPOSABLE_COLLECTION_OPS.md)
+with a named helper returning `Option<Span<T>>` on contiguous storage.
+Test duplicate, equal, missing and reversed endpoints. Distinguish a
+missing match from an empty slice. Account for linear search on unsorted
+input and the lifetime of the resulting view.
+
+Retain [positional slicing](../../../../what/concepts/SLICE.md) and its
+bounds guarantees. Revisit the indexing contract only if search followed
+by slicing cannot express the required view. The call spelling remains
+in the [syntax queue](../../../syntax/README.md#decision-queue).
 
 ## Decision History
 
