@@ -689,9 +689,27 @@ independent integer returned by `len(items[1..3])` also permits clearing it.
 
 ### Range compatibility
 
+**Amendment plan (option C) — LOCKED in this hypothesis.** Plan one
+architecture EDR titled *Range and Streaming Iteration Guarantees*,
+separate from the Integer Semantics EDR. The two allocation guarantees
+share the same comparison with a direct loop, so reviewers can evaluate
+them together while keeping each guarantee on its owning contract.
+
+- Amend [EDR-083](../../../decision_records/architecture/EDR-083-range.md)
+  for step admission, traversal direction, exact length and stopping,
+  traversal without a preliminary length query, and the allocation
+  guarantee for `Range<Int>`.
+- Amend [EDR-022](../../../decision_records/architecture/EDR-022-iterator-protocol.md#compliance)
+  compliance item 4 for standard streaming combinators across strategies.
+  Preserve `IntoIterator<T>` and `next() -> Option<T>`. The general
+  iterator protocol imposes no per-element cost bound.
+
+File the amendment only after review and
+[human sign-off](../../../process/DECISION_PROCESS.md#guiding-rules).
+The existing records remain authoritative until amended.
+
 Preserve the lazy inclusive descriptor, the `range(a, b)` equivalent,
-and `IntoIterator<Int>` from
-[EDR-083](../../../decision_records/architecture/EDR-083-range.md).
+and unconditional conformance to `IntoIterator<Int>`.
 Add exact cardinality and stopping rules to the accepted Range model.
 Pin negative stepping to the upper endpoint when the step does not divide
 the span. Verify that ordinary `(1..0).step(0)` is rejected and the same
