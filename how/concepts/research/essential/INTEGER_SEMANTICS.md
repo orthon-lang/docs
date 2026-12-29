@@ -94,17 +94,16 @@ bit width (if any), operation rules, and physical storage size.
    constrains the admissible range. For two operands of that type, `a + b`
    returns their exact sum as `Int`. Apply the destination range at entry
    through construction, assignment, argument passing, or return. An
-   ordinary entry requires static proof of fit. Otherwise, use an explicit
-   fallible conversion returning `Result`; an ordinary assignment never
-   inserts a trapping runtime check. An out-of-range value required as a
+   ordinary entry requires static proof of fit. Otherwise, explicitly
+   apply the destination constructor in checked mode. Ordinary assignment
+   never inserts a trapping runtime check. An out-of-range value required as a
    constant of the destination type is a compile-time error. Optimization
    does not change these rules. Wrapping and saturation require explicit
    contracts. The conversion spelling and error payload remain open.
    For assignment, arguments, and return, a direct transition between
    integer types is value-preserving and requires inclusion of the proven
    source value set in the destination range. The source set can come
-   from the declared type or a valid flow refinement. Without that proof,
-   use an explicit fallible conversion returning `Result`. This rule
+   from the declared type or a valid flow refinement. This rule
    alone establishes neither general subtyping nor operator promotion.
    For v0.1 arithmetic on typed integer operands, use a common operand
    type. If one operand type's full range is contained in the other's,
@@ -130,33 +129,62 @@ bit width (if any), operation rules, and physical storage size.
    The explicit operation `div_rem_euclid` returns an `Int` pair whose
    remainder is nonnegative and strictly less than the absolute divisor.
    Both pairs satisfy `a = b * q + r`. A nonzero truncating remainder
-   has the sign of the dividend. Consider `Nat` separately. Both `/` and
-   `%` require static proof of a nonzero divisor. Without proof, use an
-   explicit fallible operation returning `Result`. A known zero divisor
-   in either ordinary operator is a compile-time error. A public `NonZero`
+   has the sign of the dividend. Consider `Nat` separately. Ordinary
+   application of `/`, `%` and `div_rem_euclid` requires proof of a nonzero
+   divisor. Checked application reports `DivisionByZero` for zero, even
+   when the divisor is a known constant. A public `NonZero`
    type remains open. Dividing a bounded signed minimum by minus one
    returns the exact `Int` quotient and a zero remainder. Lowering must
    preserve these results even when a machine-width quotient would overflow.
    Destination fit is checked separately on entry to a bounded type.
-   The [Checked Application review](CHECKED_APPLICATION.md#one-call-form-under-review)
-   preserves these ordinary cases under option C. It also proposes that
-   an exact expected `Result<Int, DivisionByZero>` requests checking for
-   either spelling, even with a known zero. Review that extension before
-   applying it to the integer operators.
 5. Specify value semantics before lowering. Fixed-width arithmetic can lower
    to native operations with overflow flags, wider temporaries with bounds
    checks, or software routines. Checks can be removed where proven redundant.
    Across all strategies, preserve the result and any observable failure.
+
+### Checked application of integer operations
+
+**LOCKED in this hypothesis.** Apply the
+[Checked Application selection rule](CHECKED_APPLICATION.md#one-call-form-under-review) to each integer
+operation with a recoverable input condition. Its named and symbolic
+forms share one contract. The following independent cases are pseudocode.
+`Int<8>(x)` denotes the destination constructor. `OutOfRange` is a
+placeholder for its admission error. Assume `x`, `a` and `b` have type `Int`.
+
+```text
+const q = 12 / 0                                     // Reject
+const r: Result<Int, DivisionByZero> = 12 / 0         // Error(DivisionByZero)
+const s: Result<Int, DivisionByZero> = divide(12, 3)  // Ok(4)
+let v: Int<8> = x                                    // Requires proof of fit
+let w: Result<Int<8>, OutOfRange> = x                 // Reject, no constructor
+let y: Result<Int<8>, OutOfRange> = Int<8>(x)         // Check fit
+let z: Result<Int<8>, OutOfRange> = Int<8>(a / b)     // Still requires b != 0
+```
+
+Resolve the operation and its types before testing its condition.
+Ordinary application requires proof and yields the success type `R`.
+Reject a missing proof or a refuted condition at compile time. An explicit
+checked request or an exact expected `Result<R, E>` checks only the
+immediate operation and preserves that result type even with a proof.
+Evaluate the arguments once in source order. On rejection, construct
+`Error(e)` and skip the body. Nested operations keep their own obligations.
+The outer request cannot catch a failure in an argument or in the body.
+
+**Narrowing (option A).** Without proof of fit, name the destination
+constructor and request checked application. This also applies to
+`Uint<n>`. Inferring a constructor from a `Result` annotation alone would
+leave the operation being checked implicit in a compound expression.
+Total arithmetic such as `a + b` remains exact `Int`. A checked constructor
+around that sum tests only the final value.
 
 ### Required constant evaluation
 
 Required constants use the same integer semantics as runtime expressions.
 Intermediate arithmetic remains exact. Check the range when the result
 enters a bounded destination. For a signed eight-bit destination,
-`(127 + 1) - 1` fits and `127 + 1` fails at entry. An explicit fallible
-conversion that can run during constant evaluation produces an ordinary
-`Result` value. Converting `127 + 1` to `Int<8>` through that operation
-produces a valid constant error value. Exhaustion of the evaluation budget
+`(127 + 1) - 1` fits and `127 + 1` fails at ordinary entry. Checked
+application of the `Int<8>` constructor to `127 + 1` produces a valid
+constant error value. Exhaustion of the evaluation budget
 for a required constant has its own compile-time diagnostic. Optional
 constant folding may be skipped and does not change program validity.
 
@@ -242,7 +270,7 @@ to the input operation and does not bound the value domain of `Int`.
 Keep separate construction paths for bounded integers. Static proof
 permits construction from a constant or a flow-refined value, and full
 source-range inclusion permits total construction from a narrower type.
-Without either proof, use an explicit fallible conversion. A system-layer
+Without either proof, request checked application of the constructor. A system-layer
 unchecked FFI constructor is an explicit operation whose caller must
 establish the same invariant from the external contract. The spelling
 and exposure of that operation belong to FFI review.
@@ -254,7 +282,7 @@ intermediate width. Resource-constrained programs and binary interfaces
 need explicit bounds. The hypothesis reconciles these needs by keeping
 arithmetic exact and letting a destination type constrain admission.
 The compiler can infer representation widths from input bounds. Failed
-admission through a fallible conversion is handled in the program. Static
+admission through a checked constructor produces a typed error. Static
 allocation still needs a rule for an intermediate whose storage bound
 cannot be proven.
 
@@ -270,9 +298,8 @@ uses that it guards. Preserve that evidence only while it applies to the
 same value. Reassignment or a possible mutation through an alias can
 invalidate it. After branches join, use bounds valid on every incoming
 path. The minimum candidate recognizes simple comparisons with constant
-bounds. When the compiler cannot prove fit, an explicit fallible
-conversion returning `Result` is still required. A proof of fit does not
-change the declared return type of an explicit fallible conversion.
+bounds. A proof can eliminate a redundant runtime check while preserving
+the `Result` type of a checked constructor application.
 Backward range inference from `bit_length` is optional for v0.1.
 An explicit comparison against the destination bound can supply the
 proof without that inference.
@@ -288,7 +315,7 @@ For unsigned 32-bit input values, the exact sum lies in 0 through
 0 through 2^32 - 1. The compiler can prove that the average fits, choose a
 wide register or a multiword operation, and avoid heap allocation. Storing
 the sum itself in the same bounded domain requires additional static
-evidence or an explicit fallible conversion.
+evidence or checked application of the destination constructor.
 
 [Constrained Types](../../../../what/concepts/CONSTRAINED_TYPES.md) already
 places the predicate at entry to a nominal type such as Age (0 through 150).
@@ -317,7 +344,7 @@ exposes a typed allocation error to its caller.
 For direct access to a specific collection, the index is `Int`. The
 equivalent forms `a[i]` and `a@get(i)` require the same static proof of
 `1 <= i <= len(a)` for that collection at the point of access. Without
-proof, use a separate fallible access operation returning `Result`.
+proof, request checked application of the same `@get` member.
 Ordinary access does not insert a trapping bounds check. Use interval
 analysis in v0.1 to establish index bounds from available types, branch
 conditions, and loop ranges. An upper bound derived from a collection
@@ -343,11 +370,11 @@ requirements separately at each use, including through a generic consumer.
 Under `Static`, a missing budget proof rejects the traversal while the
 range type still satisfies the trait bound.
 
-Calling `.step(k)` requires proof of `k != 0`, including through flow
-typing. A known zero is a compile-time error for this form. Without
-proof, use an explicit operation returning `Result<Range<Int>, ZeroStep>`.
+Ordinary `.step(k)` requires proof of `k != 0`, including through flow
+typing. A known zero is a compile-time error for this form. Checked
+application of the same method yields `Result<Range<Int>, ZeroStep>`.
 It checks the step when constructing the strided descriptor, even for
-an empty range. A zero step returns `Err(ZeroStep)` before iteration.
+an empty range. A zero step returns `Error(ZeroStep)` before iteration.
 
 Compute range length and the stopping condition using exact `Int`
 arithmetic. A range with `end < start` is empty and has length zero.
@@ -391,7 +418,7 @@ Bit masks are available on ordinary `Int`. Interpret bitwise AND, OR,
 and XOR using infinite sign extension, independently of physical storage.
 For a known nonnegative mask `m`, the result of `x & m` is an `Int`
 in the range from zero through `m`. A proof from this range can establish
-fit at a bounded destination without a fallible conversion.
+fit at a bounded destination without a runtime check.
 
 Logical right shift of a negative integer and bit rotation require an
 explicit width. For nonnegative counts, ordinary left shift computes
@@ -403,7 +430,7 @@ of `-5` by two gives `-2`.
 
 Ordinary shifts require static proof that `k >= 0`. A shift within an
 explicit word of width `n` requires static proof that `0 <= k < n`.
-Without proof, use an explicit fallible shift returning `Result`. A known
+Without proof, request checked application of the shift. A known
 invalid count is a compile-time error in the ordinary form. Hardware
 count masking does not change the admissible count range.
 
@@ -417,8 +444,8 @@ exact left shift of the same value returns `256` as `Int`.
 
 Bit rotation requires an explicit supported word width `n` and static
 proof that the count `k` is nonnegative. Rotate by `k mod n`. If the
-nonnegativity proof is unavailable, use an explicit fallible rotation
-returning `Result`. For example, on an eight-bit word, rotating by eight
+nonnegativity proof is unavailable, request checked application of the
+rotation. For example, on an eight-bit word, rotating by eight
 is the identity and rotating by ten is equivalent to rotating by two.
 
 Bitwise complement on ordinary `Int` returns `-x - 1` as `Int`, using
@@ -434,7 +461,7 @@ Leading-zero count requires an explicit word width `n`. The leading-
 and trailing-zero counts of an all-zero word both return `n`. On
 ordinary `Int`, trailing-zero count requires static proof that `x != 0`,
 and one-bit count requires static proof that `x >= 0`. Without the
-relevant proof, use an explicit fallible operation returning `Result`.
+relevant proof, request checked application of the count operation.
 On an explicit word, one-bit count counts only its `n` bits.
 
 ### Implementation alternatives
@@ -444,7 +471,7 @@ On an explicit word, one-bit count counts only its `n` bits.
 | Native operations with overflow reporting | The backend can implement the specified width directly. | Preserve the failure contract for each operation, including signed division and negation at the minimum. |
 | Widen the intermediate and check the result | The backend has a wider type or can synthesize it at reasonable cost. | Prove the intermediate covers the operation. Preserve failure at each typed operation boundary. |
 | Software operations over multiple machine words | A target has smaller native words than the portable integer width. | Compare latency and code size with native lowering. Verify identical boundaries and diagnostics. |
-| Range analysis followed by check elimination | The compiler can prove all reached intermediates fit. | A missing proof leaves the check in place. Verify that rearrangement preserves failures and earlier effects. |
+| Range analysis followed by check elimination | The compiler can prove a checked input condition. | Preserve the checked result type, failures and earlier effects. A missing proof still rejects ordinary application. |
 | Inline small values with expandable storage | Small values fit in a machine word and larger values use multiple words under the same `Int` contract. | Measure the transition out of the inline representation. Specify storage growth, exhaustion, and use under a static Allocation Policy. |
 
 ## Decision questions and alternatives
@@ -457,13 +484,13 @@ contracts and do not establish surface syntax.
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
-| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. An out-of-range required constant is a compile-time error; a fallible conversion reports failure as `Result`. Decide the error payload and the scope of explicit wrapping, saturation, and any asserting conversion. |
-| 4 | How does integer division establish a nonzero divisor? | Both ordinary operators require static proof, including flow-sensitive evidence. Use an explicit `Result` operation when no proof is available. The public `NonZero` type and fallible operation API remain open. |
+| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Decide the error payload and the scope of explicit wrapping, saturation, and any asserting conversion. |
+| 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. The public `NonZero` type remains open. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
-| 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. An explicit fallible conversion can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require an explicit fallible conversion. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. Numeric equality and ordering compare integer values directly across integer types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Structural equality, bit reinterpretation, and integer-to-float and float-to-integer conversions remain open. |
-| 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, use an explicit fallible operation. |
-| 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise use explicit fallible access. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
+| 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. Numeric equality and ordering compare integer values directly across integer types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Structural equality, bit reinterpretation, and integer-to-float and float-to-integer conversions remain open. |
+| 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
+| 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
 | 11 | Which guarantees apply to the embedded and high-performance strategies? | Under `Static`, ordinary exact computation requires a proven memory budget. A missing proof is a compile-time error. A fixed-workspace operation with `Result` remains a separate candidate. Keep cost promises separate from value semantics. |
 | 12 | What belongs in the core, standard library, and syntax pipeline? | Put type and evaluation guarantees at the language boundary. Compare library operations and type wrappers before adding primitive operations. For each future symbol, supply the equivalent named function and its full behavior. Review any `*` or other glyph collision through the [syntax pipeline](../../../SYNTAX_PIPELINE.md). |
@@ -503,21 +530,14 @@ resolved before convergence.
 
 Preserve one-based positions and the equivalence `a[i] = a@get(i)` from
 [EDR-082](../../../decision_records/architecture/EDR-082-1-based-indexing.md).
-Add a shared proof obligation to the scalar `@get` contract: `i` is in
-`1..len(a)` for the same collection at access. A separate named fallible
-operation checks that range against the same collection state it accesses.
-Its success value preserves the access mode of `@get`. Its `Result` error
-is `IndexOutOfBounds`, carrying the requested index and the length used
-for the check. Both lower- and upper-bound failures use this error.
-The declared `Result` type is preserved when the check can be elided.
-The operation's spelling remains open.
-
-**Alternative under review.** [Checked Application](CHECKED_APPLICATION.md#one-indexing-contract)
-selected C for its research model. An unmarked access without an expected
-type requires proof. An explicit checked request or an exact checked result
-expectation uses the same `@get` member without a public `try_get`. Verify
-the checked expectation for both spellings and the lifetime of borrowed
-elements before replacing the separate operation in this draft.
+Use [one indexing contract](CHECKED_APPLICATION.md#one-indexing-contract)
+for ordinary and checked access through either spelling. Ordinary scalar
+access requires proof that `i` is in `1..len(a)` for the same collection
+at access. Checked application of `@get` tests the same collection state
+it accesses. Success preserves the access mode and lifetime of the result.
+Both lower- and upper-bound failures return `IndexOutOfBounds` carrying
+the requested index and the length used for the check. No public
+`try_get` is needed.
 
 For the same index and collection, an operation guaranteed to preserve
 or increase the length preserves the bounds proof. If the collection
@@ -541,8 +561,8 @@ even when both endpoints lie outside the collection. No element address
 is computed from an out-of-bounds endpoint. For five elements,
 `items[100..99]` is empty and `items[100..100]` fails the bounds condition.
 
-The separate fallible slice operation returns a `Result`. Success preserves
-the range form of `@get`, including its access mode and view lifetime.
+Checked application of the range form of `@get` returns a `Result` for
+both spellings. Success preserves the access mode and view lifetime.
 An empty range succeeds with an empty slice. If any selected position is
 out of bounds, the operation returns `SliceOutOfBounds` with the original
 `requested: Range<Int>` and the `length: Int` used for the check. It never
@@ -555,12 +575,19 @@ exclusive access. Neither permits mutation through the source while the
 borrow is active, even if the length cannot decrease. Proving that memory
 regions are disjoint to allow independent mutations is a separate extension.
 
-Design probes: approve scalar access with valid bounds derived from the
-same collection after element replacement or append when no view is live;
-reject the ordinary forms when a shrink
-invalidates the only upper-bound proof; require the fallible variant to
-return a domain error for an invalid position. Both ordinary spellings
-must have the same outcome. Keep empty slices distinct from scalar access.
+**Compatibility probes.** For a five-element integer array, compare the
+following pseudocode pairs under both expectations.
+
+| Equivalent expressions | Ordinary | Exact checked expectation |
+|---|---|---|
+| `a[0]`, `a@get(0)` | Reject | `Result<Int, IndexOutOfBounds>` carries index 0 and length 5 |
+| `a[100..99]`, `a@get(100..99)` | Empty view | `Result<Span<Int>, SliceOutOfBounds>` carries an empty view |
+| `a[100..100]`, `a@get(100..100)` | Reject | `Result<Span<Int>, SliceOutOfBounds>` carries the requested range and length 5 |
+
+Check proof stability after replacement, append and possible shrinkage
+when no view is live. Reconcile the last-use rule above with the
+[lexical scope of named views](OWNERSHIP_BORROW_SCOPES.md)
+for both direct and [checked borrowed results](CHECKED_APPLICATION.md#borrowed-results).
 
 ### Range compatibility
 
@@ -569,10 +596,9 @@ and `IntoIterator<Int>` from
 [EDR-083](../../../decision_records/architecture/EDR-083-range.md).
 Add exact cardinality and stopping rules to the accepted Range model.
 Pin negative stepping to the upper endpoint when the step does not divide
-the span. Preserve the compile-time rejection of a known zero step and
-require the explicit fallible form for an unproven step. Verify that
-`(1..0).step(0)` is rejected and its fallible counterpart returns
-`Err(ZeroStep)` even if the range is never consumed.
+the span. Verify that ordinary `(1..0).step(0)` is rejected and the same
+expression with exact expected type `Result<Range<Int>, ZeroStep>`
+returns `Error(ZeroStep)` even if the range is never consumed.
 
 Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
