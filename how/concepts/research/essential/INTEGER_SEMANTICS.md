@@ -658,7 +658,10 @@ the span. Verify that ordinary `(1..0).step(0)` is rejected and the same
 expression with exact expected type `Result<Range<Int>, ZeroStep>`
 returns `Error(ZeroStep)` even if the range is never consumed.
 
-Reconcile the absolute no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
+The [EDR-022 amendment](../../../decision_records/architecture/EDR-022-iterator-protocol.md#amendments)
+delegates range semantics to EDR-083 and retains the iterator traits,
+`for` expansion and combinators in the protocol. Reconcile the absolute
+no-heap guarantees in [Range](../../../../what/concepts/RANGE.md)
 and [Iterator Protocol](../../../../what/concepts/ITERATOR_PROTOCOL.md)
 with the allocation guarantee relative to `Int` arithmetic. Test how a
 [generic consumer](ALLOCATION_FAILURE_BOUNDARY.md#open-questions-and-review-cases)
