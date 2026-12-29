@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-12-28
+> **Last updated:** 2026-12-29
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -77,8 +77,7 @@ a given invocation actually allocates. It gives no byte budget.
 [Handling recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
 is a separate obligation.
 
-The scope of inference across public interfaces and the meaning of an
-omitted clause remain open.
+E3 covers omission. E4 covers how an importing client sees the bound.
 
 ### Effect compatibility
 
@@ -149,18 +148,46 @@ remains open.
 
 ### Omitted effect clauses
 
-**E3 — open.** E6.2 establishes the dependency in `first`. It leaves
-open what a missing clause promises about additional effects. Compare
-the body above with one that also writes a log entry, directly or
-through a helper. With the same array iterator, can a caller still
-exclude I/O from the unchanged signature? Test an ordinary function,
-an abstract trait operation and the generic consumer separately.
-Account for the independent inference of `alloc`.
+**E3 — LOCKED by the author in this hypothesis, 2026-12-29.** Option D
+requires a function to declare its own external effects. Omitting the
+clause grants none. The compiler may infer resource effects and dependencies
+on the effects of supplied operations. Both remain part of the checked
+contract and must satisfy explicit restrictions. The rule applies at
+every visibility level.
 
-Check the proposed default against [module boundaries](../../../../what/TYPE_SYSTEM.md#checking-a-program).
-An importing client must be able to check the call without inspecting
-the implementation. E4 covers where inference is permitted and how a
-public interface exposes its bound.
+```text
+Effects(f) = DeclaredExternal(f) ∪ InferredResource(f) ∪ DependentEffects(f)
+Omitted clause ⇒ DeclaredExternal(f) = ∅
+```
+
+| Body with no effect clause | Expected check |
+|---|---|
+| Square an exact integer whose representation may grow. | Allow inferred `alloc` where the resource limits permit it. |
+| Call `items@next()` in `first` above. | Retain the dependency on `Effects(I.next)` under E6.2. |
+| Add a file log to `first`, directly or through a fixed helper. | Reject the undeclared I/O even if a particular iterator also performs I/O. |
+| Write to a file supplied as a concrete handle. | Require the known I/O effect under E2.1. |
+
+The distinction depends on the contract of the operation. A generic
+writer can forward the effect bound of its supplied write operation.
+Passing data to a known file operation leaves its I/O obligation with
+the calling function. Requiring an empty total bound would exclude
+ordinary exact arithmetic and generic forwarding. Inferring every
+external effect would allow a new log write without a declaration.
+
+### Public effect contracts
+
+**E4 — open.** How should a module expose the inferred parts of a
+public operation's bound? Check the same exported `first` with an
+allocation-free iterator and with one whose `next` may allocate. A
+client that forbids allocation must be able to distinguish these cases
+using [visible signatures](../../../../what/TYPE_SYSTEM.md#checking-a-program)
+alone. Repeat the check after `first` starts allocating its own buffer.
+Identify what changes in the public interface even if the source
+signature stays the same.
+
+Keep the [module's effect limits](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
+separate from the bound of each export. The physical layout of a
+[module header file](../MODULE_HEADER_FILE.md) remains a separate hypothesis.
 
 ### Review queue
 
@@ -170,8 +197,8 @@ public interface exposes its bound.
 | E2.1 | Which operations count as external effects? | LOCKED · B |
 | E2.2 | How do boundary cases fit the rule? | Allocation LOCKED. Review captures, shared state, FFI and concurrency one at a time. |
 | E2.3 | How fine-grained should the categories be? | Open |
-| E3 | What does an omitted effect clause mean? | Current. Resume E2.2 with captures afterwards. |
-| E4 | Where are declarations required and where can the compiler infer effects? | Inference and explicit limits allowed for `alloc`. Scope open. |
+| E3 | What does an omitted effect clause mean? | LOCKED · D. No additional external effects. Resource and dependent effects may be inferred. |
+| E4 | How does the public module interface represent inferred effects? | Current. Resume E2.2 with captures afterwards. |
 | E5 | How do effects propagate through calls, callbacks and closures? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
