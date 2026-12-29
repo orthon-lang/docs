@@ -209,14 +209,39 @@ separate from the bound of each export. The physical layout of a
 
 ### Propagation through calls
 
-**E5 — open.** Compare calling a file logger directly, passing it to an
-operation that may invoke it, and storing it in a closure for later use.
-Which operation must account for the possible I/O in each case? Include
-work done while evaluating arguments and creating the closure. Check a
-[callback crossing a module boundary](CHECKED_APPLICATION.md#function-values-and-traits)
-and the distinction between building a [lazy iterator](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration)
-and requesting an element. The [capture mode](CLOSURE_CAPTURE.md#open-questions)
-remains a separate decision.
+**E5.1 — LOCKED by the author in this hypothesis, 2026-12-29.** Option B
+propagates effects transitively through calls that may execute during the
+current computation. Combine the effects of its own operations with the
+visible bounds of those calls after substitution. Include the work of
+[evaluating arguments](../../../../what/SEMANTIC_MODEL.md#evaluation).
+The union records possibilities. Evaluation rules still determine order.
+
+| Operation | Effect of a file logger on the current computation |
+|---|---|
+| Call the logger directly or through a fixed helper. | Include I/O and require its declaration under E3. |
+| Invoke a supplied callback. | Retain the dependency on the callback. Substituting the logger contributes I/O. |
+| Pass, store or return the logger without invoking it. | Preserve its invocation contract on the value. Account separately for any work needed to transfer or store it. |
+| Build a lazy iterator that logs each element. | Keep the logger's I/O in the bound of the operation that requests an element. |
+
+Check closure creation and invocation separately. Reading a clock before
+capturing a timestamp contributes a clock effect to the creator. A closure
+that only returns the captured timestamp can do so without reading the
+clock again. A clock read inside the body contributes to the invocation
+bound. The [capture mode](CLOSURE_CAPTURE.md#open-questions) remains open.
+
+Charging every recipient for a callback's body would overstate the
+effects of storage. Dropping its bound would let a later call escape
+checking. Preserve that bound across [module boundaries](CHECKED_APPLICATION.md#function-values-and-traits)
+and through [lazy iteration](ALLOCATION_FAILURE_BOUNDARY.md#lazy-iteration).
+
+### Conditional execution
+
+**E5.2 — open.** Which paths contribute to the required effect bound?
+Compare an unknown guard, a literal false guard and a guard ruled out
+by a previous return. Test a short-circuit expression with an effectful
+left operand. Compare a call with a known argument against the same call
+through the public interface. Check the [local evidence proposal](CHECKED_APPLICATION.md#minimum-static-evidence)
+and the [optimization boundary](../../../../what/OPTIMIZATION_MODEL.md#classification).
 
 ### Review queue
 
@@ -228,7 +253,11 @@ remains a separate decision.
 | E2.3 | How fine-grained should the categories be? | Open |
 | E3 | What does an omitted effect clause mean? | LOCKED · D. No additional external effects. Resource and dependent effects may be inferred. |
 | E4 | How does the public module interface represent inferred effects? | LOCKED · C. Automatic export with explicit limits. |
-| E5 | How do effects propagate through calls, callbacks and closures? | Current. Resume E2.2 with captures afterwards. |
+| E5.1 | How do effects propagate through calls, callbacks and closures? | LOCKED · B. Propagate on possible execution. |
+| E5.2 | How do conditions, branches and unreachable code affect the bound? | Current |
+| E5.3 | How does mutable captured state affect the contract? | Open with E2.2 |
+| E5.4 | How do lazy chains and returned functions expose deferred effects? | Open |
+| E5.5 | How are recursive and mutually recursive calls checked? | Open |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
