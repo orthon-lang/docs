@@ -579,7 +579,22 @@ out of bounds, the operation returns `SliceOutOfBounds` with the original
 `requested: Range<Int>` and the `length: Int` used for the check. It never
 clips the requested range.
 
-In v0.1, a [Span](../../../../what/concepts/SPAN.md) borrows the entire
+**Span bounds across strategies (option C) — LOCKED in this hypothesis.**
+Given `items = [10, 20, 30, 40, 50]` and `view = items[2..4]` in
+pseudocode, `view[1]` selects 20 and `view[3]` selects 40. Ordinary
+`view[4]` is rejected. Checked access at position four reports
+`IndexOutOfBounds` with index 4 and length 3, even though `items[4]` exists.
+
+Every strategy and build mode must enforce the bounds of the specific
+[Span](../../../../what/concepts/SPAN.md) being accessed. Apply the same
+one-based indexing and slicing rules to the view and its subviews.
+Ordinary access requires proof. Checked access must deliver the declared
+`Result` in every build. The compiler may remove a provably redundant
+check if it preserves the result type, value or error payload, evaluation
+order and observable effects. A build setting alone cannot authorize
+unchecked access.
+
+In v0.1, a `Span` borrows the entire
 source collection through the last use of the view, including uses through
 aliases. A shared view permits shared reads. A mutable view requires
 exclusive access. Neither permits mutation through the source while the
@@ -596,10 +611,12 @@ following pseudocode pairs under both expectations.
 | `a[100..100]`, `a@get(100..100)` | Reject | `Result<Span<Int>, SliceOutOfBounds>` carries the requested range and length 5 |
 
 Check proof stability after replacement, append and possible shrinkage
-when no view is live. Next, reconcile the bounds guarantees for safe
-`Span` access across build modes with
-[EDR-064](../../../decision_records/architecture/EDR-064-span.md).
-Then reconcile the last-use rule above with the
+when no view is live. At compatibility review, reconcile the debug and
+release-safe requirements in
+[EDR-064](../../../decision_records/architecture/EDR-064-span.md)
+with the guarantee above. Revise the unchecked release-unsafe wording and
+zero-based access examples in the Span concept as part of that review.
+Next, reconcile the last-use rule above with the
 [lexical scope of named views](OWNERSHIP_BORROW_SCOPES.md)
 for both direct and [checked borrowed results](CHECKED_APPLICATION.md#borrowed-results).
 
