@@ -547,11 +547,22 @@ unchanged index. A loop over an earlier `1..len(a)` alone cannot justify
 access after a possible shrink. A valid position guarantees neither the
 identity of its element nor the lifetime of an existing view.
 
-The accepted
-[System Error](../../../../what/concepts/SYSTEM_ERROR.md#the-system_error-family)
-uses out-of-bounds access as an example of `PROGRAM_ERROR`. Clarify where
-that example still applies once ordinary scalar access is statically
-guarded.
+**Admission and program invariants (option C) — LOCKED in this hypothesis.**
+For an operation with a recoverable input condition, ordinary application
+requires a static diagnostic if the condition is false or unproven.
+Checked application returns a typed domain error if the condition fails.
+Neither outcome triggers `PROGRAM_ERROR`. A program that violates an
+invariant it has already established incurs `PROGRAM_ERROR`. Checked
+application cannot turn this violation into a recoverable input error.
+
+For example, a collection of length five rejects index six at admission.
+If a user-defined collection promises five accessible elements but its
+own implementation violates that guarantee at index three, the fault
+is a `PROGRAM_ERROR`. A code generation defect remains an `EXECUTION_ERROR`
+under [System Error](../../../../what/concepts/SYSTEM_ERROR.md#the-system_error-family).
+Clarify the out-of-bounds example in
+[EDR-089](../../../decision_records/architecture/EDR-089-system-error-taxonomy.md)
+during compatibility review.
 
 For [Slice](../../../../what/concepts/SLICE.md), only selected positions
 must be in bounds. For a contiguous inclusive slice, both `items[a..b]`
@@ -585,7 +596,10 @@ following pseudocode pairs under both expectations.
 | `a[100..100]`, `a@get(100..100)` | Reject | `Result<Span<Int>, SliceOutOfBounds>` carries the requested range and length 5 |
 
 Check proof stability after replacement, append and possible shrinkage
-when no view is live. Reconcile the last-use rule above with the
+when no view is live. Next, reconcile the bounds guarantees for safe
+`Span` access across build modes with
+[EDR-064](../../../decision_records/architecture/EDR-064-span.md).
+Then reconcile the last-use rule above with the
 [lexical scope of named views](OWNERSHIP_BORROW_SCOPES.md)
 for both direct and [checked borrowed results](CHECKED_APPLICATION.md#borrowed-results).
 
