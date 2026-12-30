@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-12-29
+> **Last updated:** 2026-12-30
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -314,16 +314,44 @@ Charging only the final consumer would miss effects of preparation.
 
 ### Automatic cleanup
 
-**E5.4.2 — open.** A file iterator can serve its first element from a
-buffer and close the file on destruction. Compare an early exit from a
-loop that owns the iterator with one that borrows it. Which operation
-must expose the possible close, including when no element is requested?
-Test an ordinary exit, `continue`, `break`, a return, a propagated error
-and a transfer to a new owner. Check [scope-based lifetime](../../../../what/SEMANTIC_MODEL.md#lifetime),
-[resource lifecycle](../../../../what/EXECUTION_MODEL.md#resource-lifecycle)
-and [ownership on rejection](CHECKED_APPLICATION.md#ownership-on-rejection).
+**E5.4.2 — LOCKED by the author in this hypothesis, 2026-12-30.** Option B
+checks automatic destruction as an ordinary operation with its own effect
+bound. On each reachable exit, include the effects of releasing resources
+still owned by the scopes being left. A move transfers responsibility
+without destroying the resource. Ending a borrow alone leaves the resource
+with its owner. No separate `cleanup` effect is needed.
+
+Consider an iterator that serves buffered data and closes a file on
+destruction. Its close can require I/O even if no element is requested.
+
+| Path | Contribution from automatic cleanup |
+|---|---|
+| A loop owns the iterator and finishes normally or exits via `break`. | Include the close when the iterator's scope ends. |
+| A loop borrows an iterator from an enclosing scope and exits early. | Account for the loop's own temporaries. The enclosing owner retains responsibility for the iterator. |
+| An iteration ends via `continue`. | Release iteration-local resources. The iterator survives. |
+| A return or propagated error leaves several scopes. | Include cleanup in each exited scope, excluding resources transferred into the result or error. |
+| Only one branch transfers the resource out. | Include the possible release on the other branch under E5.2. |
+
+Under E3, a known file close requires a declared I/O effect. For a
+generic operation that takes ownership of a value of type `T` and lets
+it drop, infer and export the dependency on the destruction bound of
+`T` under E4. Ignoring implicit calls could hide I/O. Requiring a manual
+close on every exit would duplicate [scope-based lifetime](../../../../what/SEMANTIC_MODEL.md#lifetime)
+and [resource lifecycle](../../../../what/EXECUTION_MODEL.md#resource-lifecycle)
+rules. Apply the same reasoning to [ownership on rejection](CHECKED_APPLICATION.md#ownership-on-rejection).
 Keep the [cleanup protocol and failure ordering](OWNERSHIP_RESOURCE_LIFECYCLE.md#v01-decisions-and-dependencies)
 with the resource lifecycle review.
+
+### Recursive calls
+
+**E5.5 — open.** How should the checker infer bounds for a recursive
+function or a mutually recursive group? Compare a cycle with no other
+operations, one with a fixed file write and one that forwards a supplied
+callback. Test cleanup on a base case, an unreachable call and a bound
+that forbids an effect reached through another member. Preserve E3
+declarations and [independent module checking](../../../../what/TYPE_SYSTEM.md#checking-a-program).
+Keep termination and [stack guarantees](../important/EXECUTION_CONTRACTS.md)
+separate from the effect set.
 
 ### Review queue
 
@@ -339,8 +367,8 @@ with the resource lifecycle review.
 | E5.2 | How do conditions, branches and unreachable code affect the bound? | LOCKED · B. Exclude only paths ruled out by mandatory static evidence. |
 | E5.3 | How does mutable captured state affect the contract? | LOCKED · C. Preserve environment access and classify the state independently. |
 | E5.4.1 | How do lazy chains and returned functions expose deferred effects? | LOCKED · B. Separate bounds for creation and later operations. |
-| E5.4.2 | Which scope accounts for automatic cleanup on normal and early exits? | Current |
-| E5.5 | How are recursive and mutually recursive calls checked? | Open |
+| E5.4.2 | Which scope accounts for automatic cleanup on normal and early exits? | LOCKED · B. Check destruction where the responsible owner releases the resource. |
+| E5.5 | How are recursive and mutually recursive calls checked? | Current |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
