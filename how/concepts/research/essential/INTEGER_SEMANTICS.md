@@ -270,12 +270,43 @@ also fit. The following independent cases use mathematical notation.
 
 | Integer input | Ordinary conversion | Checked conversion |
 |---|---|---|
-| Known `2^53 + 1` | Reject at compile time. | Return `Error`, including in a required constant. |
+| Known `2^53 + 1` | Reject at compile time. | Return `Error(Inexact)`, including in a required constant. |
 | Known `2^53 + 2` | Produce the exact `Float`. | Return `Ok` with that value. |
 | Unknown `Int` without further evidence | Reject for lack of proof. | Test the actual value and return `Ok` or `Error`. |
 
-The error variants, the behavior of explicit rounding beyond the finite
-range, the reverse conversion and mixed arithmetic remain open.
+### Integer to Float errors and rounding
+
+**Options B + C — LOCKED in this hypothesis.** Let `M` be the exact
+mathematical value of the largest finite positive `Float`. Both operations
+test the original integer against the inclusive bounds `-M` and `M`
+before rounding. Checked exact conversion distinguishes two errors.
+
+- `OutOfRange` means `abs(x) > M`. This takes precedence over precision loss.
+- `Inexact` means `abs(x) <= M` but no `Float` represents `x` exactly.
+
+Both variants carry no data. The `OutOfRange` variant here is distinct
+from the [error with three fields](#outofrange-payload) for bounded
+integer construction.
+
+Explicit rounding (provisionally `Float.rounded(x)`) requires only proof
+of the finite range. Without proof, request checked application. Its only
+conversion error is `OutOfRange`. For admitted inputs choose the nearest
+representable value. On an exact tie choose the neighbor whose significand
+has a zero low bit. These rules apply equally to constants and runtime
+values. Neither operation silently saturates or returns infinity.
+
+For binary64, the following examples use exact integer inputs and
+mathematical notation. In particular, `M + 1` is computed in `Int`.
+
+| Input | Checked exact conversion | Checked explicit rounding |
+|---|---|---|
+| `2^53 + 1` | `Error(Inexact)` | `Ok(2^53)` |
+| `2^53 + 3` | `Error(Inexact)` | `Ok(2^53 + 4)` |
+| `M` or `-M` | `Ok(x)` | `Ok(x)` |
+| `M + 1` or `-M - 1` | `Error(OutOfRange)` | `Error(OutOfRange)` |
+
+Testing only the rounded result for finiteness would miss the last case.
+The reverse conversion and mixed arithmetic remain open.
 
 ### Word reinterpretation
 
