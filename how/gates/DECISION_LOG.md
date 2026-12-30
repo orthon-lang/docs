@@ -6458,6 +6458,12 @@ changes require compatibility review before acceptance.
 | Q9. Compatibility | Preserve one-based indexing, inclusive range bounds, lazy traversal and singleton literal semantics. Proof-only scalar access changes which calls type check and requires reconciling the existing `PROGRAM_ERROR` example. `Range<Int>` unconditionally implements `IntoIterator<Int>`. Check resources at use sites and reconcile the accepted allocation guarantee with exact integer arithmetic. Review overload changes when a broad `Int` overload is added. |
 | Q10. v0.1 value and scope | Continue with exact `Int`, distinct signed and unsigned widths 8, 16, 32 and 64, local proofs, and explicit fallible operations. Multiword arithmetic implements `Int` without a separate public `BigInt` type. Keep the unsigned family in this hypothesis, `Nat` in its separate library review, and native width at the ABI boundary. Defer public general refinements, extra widths and fixed-workspace arithmetic. The remaining scope is subject to Q4 compatibility and the language design gate. |
 
+**Review update to Q4 and Q9.** The author selected
+[contextual integer literal typing](../concepts/research/essential/INTEGER_SEMANTICS.md#integer-literals-in-generic-calls)
+with an `Int` default and separate known-value tracking. This revises the
+singleton assumption above for the hypothesis. [C-005](../../what/CONFLICT_REGISTRY.md#open-conflicts)
+remains open pending reconciliation with EDR-043.
+
 **Primitive decomposition.** Use `literal` for integer values, `assignment`
 for typed bindings, and `function` plus `call` for named operations.
 Compose an explicit fallible conversion from a range test and a `Result`

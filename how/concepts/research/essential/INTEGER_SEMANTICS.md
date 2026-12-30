@@ -119,13 +119,13 @@ bit width (if any), operation rules, and physical storage size.
    not require arithmetic operand alignment or a narrowing conversion.
    The numeric comparison rule would also apply to a width-constrained
    `Nat<n>` spelling if selected.
-3. Preserve singleton literal types and the accepted `var` widening rule.
-   Without a specific expected type, an integer literal has `Int` as its
-   base type. An unambiguous expected `Int<n>` admits the literal directly
+3. Use the [contextual integer type](#integer-literals-in-generic-calls)
+   when unambiguous. Unconstrained literals default to `Int`. Track the known
+   value separately. An expected `Int<n>` or `Uint<n>` admits the literal
    when its exact value fits. Check the signed value at entry, so the
    magnitude of a signed minimum can exceed the positive maximum. For an
    exact arithmetic expression, check the resulting value at the destination
-   boundary. Generic defaulting remains open.
+   boundary.
 4. For nonzero divisors, integer `/` truncates the quotient toward zero
    and `%` returns the paired remainder. Both results are `Int`.
    The explicit operation `div_rem_euclid` returns an `Int` pair whose
@@ -290,6 +290,31 @@ application of the `Int<8>` constructor to `127 + 1` produces a valid
 constant error value. Exhaustion of the evaluation budget
 for a required constant has its own compile-time diagnostic. Optional
 constant folding may be skipped and does not change program validity.
+
+### Integer literals in generic calls
+
+**Option C — LOCKED in this hypothesis.** Apply [bidirectional inference](../../../../what/concepts/TYPE_INFERENCE.md#bidirectional-inference)
+at the call site. For `identity<T>(T value) -> T`, the following
+independent cases are pseudocode.
+
+| Call | Inference |
+|---|---|
+| `identity(42)` | Infer `T = Int` without a more specific context. |
+| `let x: Int<8> = identity(42)` | The expected result fixes `T = Int<8>`. The literal fits. |
+| `let x: Int<8> = identity(200)` | Reject the argument because 200 exceeds 127. |
+| `identity::<Uint<8>>(200)` | The explicit type argument fixes `T = Uint<8>`. The literal fits. |
+
+Use `Int` for an unconstrained integer literal. Never infer the narrowest
+width from its magnitude. Defaulting supplies no tie-breaker between
+incompatible constraints. Resolve [overload candidates](#overload-resolution-for-integer-literals)
+using the literal's exact value before committing to a parameter type.
+
+An unannotated binding initialized with 42 has type `Int`. The known
+value 42 can prove fit in `Int<8>` while the fact remains valid.
+Reassignment can invalidate that fact without changing the binding's type.
+This follows the [type system review direction](../../../../what/TYPE_SYSTEM.md).
+Reconciling [EDR-043](../../../decision_records/architecture/EDR-043-literal-types.md)
+with this rule remains open under [C-005](../../../../what/CONFLICT_REGISTRY.md#open-conflicts).
 
 ### Overload resolution for typed integer arguments
 
@@ -729,7 +754,7 @@ contracts and do not establish surface syntax.
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. [Byte](#byte-identity) is a transparent standard-library alias for `Uint<8>`. |
 | 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns `OutOfRange` with `value`, `min` and `max` on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
-| 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
+| 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. Multiple argument preferences and lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Bit reinterpretation and integer-to-float and float-to-integer conversions remain open. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
