@@ -212,13 +212,32 @@ of methods per arithmetic operator. Nested operations retain their own
 preconditions and resource requirements. For example, ordinary division
 inside `Uint<8>.wrapping(a / b)` still requires proof that `b != 0`.
 
-**Open compatibility question.** For a failed checked constructor,
-compare propagating the error with `?` and asserting success with
+### Asserting conversion
+
+**Option B — LOCKED in this hypothesis.** The operation defines its
+preconditions and the type of expected failure. The caller decides how
+to respond to that failure.
+
+```text
+let result: Result<Int<8>, OutOfRange> = Int<8>(x)
+let value = result.unwrap()
+```
+
+In this pseudocode the exact expected `Result` requests checked
+application of the constructor. The caller then asserts success with
 [`Result.unwrap()`](../../../../what/concepts/ERROR_HANDLING.md#result-combinators).
+For `x = 130`, the constructor returns `Error(OutOfRange(...))` and
+`unwrap()` terminates with `PROGRAM_ERROR`. The assertion neither requests
+checking by itself nor bypasses the range check. A dedicated asserting
+conversion would duplicate this composition and is omitted in v0.1.
+
+For an expected rejection the caller can handle `result` locally or use
+`result?` to propagate the error from a function returning a compatible
+`Result`, as specified by
+[EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md#decision).
 The [canonical forms](../../../../what/concepts/ERROR_HANDLING.md#all-canonical-forms)
-currently present them as equivalent, but the combinator table specifies
-`PROGRAM_ERROR` on failed unwrapping. Resolve that discrepancy when
-reviewing the need for a dedicated asserting conversion.
+in Error Handling still group `unwrap()` with propagation. That example
+needs correction to distinguish the two failure paths.
 
 ### Required constant evaluation
 
@@ -567,7 +586,7 @@ contracts and do not establish surface syntax.
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
-| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Decide the error payload and whether an asserting conversion adds anything to checked construction followed by explicit unwrapping. |
+| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. The `OutOfRange` payload remains open. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. The public `NonZero` type remains open. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
