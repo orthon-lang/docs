@@ -63,6 +63,32 @@ These are research dimensions, not resolved requirements for Orthon.
 
 ## Verification Plan
 
+### Ownership and pending cleanup
+
+**Open case from [Effect Footprint E5.5](../essential/EFFECT_FOOTPRINT.md#recursive-calls),
+2026-12-30.** Can a loop replace the recursive call while preserving
+[automatic cleanup](../essential/EFFECT_FOOTPRINT.md#automatic-cleanup)?
+Assume successful opens and an observable close for each file. The
+following traces describe two independent calls at depth two.
+
+```text
+Pass one owned file down to the base case:
+    write(2), write(1), close(file)
+
+Keep a distinct local file alive in each caller until its callee returns:
+    open(2), write(2), open(1), write(1), close(1), close(2)
+```
+
+Both traces have the same I/O effect set. In the first case the transfer
+leaves no file cleanup in the caller. In the second, releasing each file
+before the next iteration would move `close(2)` ahead of `open(1)`.
+Reject that transformation even though the effect set is unchanged.
+Check any storage used to retain pending actions against the resource
+contract. Revisit the effect analysis if a valid lowering would require
+an effect outside the published bound. The stack guarantee remains open.
+
+### Other verification cases
+
 Compare recursive and iterative traces, evaluating new arguments before replacing parameters. Include non-tail recursion, multiple branches, pending cleanup, ownership transfers, and failures as negative cases. Specify depth-scaling stack measurements for debug/release and each Strategy using fixed-size counters. Any changed evaluation/cleanup order refutes the transformation; stack growth refutes the claimed bound within its defined scope.
 
 External comparison targets from the discussion: Scheme tail-call semantics,

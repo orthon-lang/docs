@@ -377,6 +377,12 @@ permissions. Use published bounds for imports under [independent module
 checking](../../../../what/TYPE_SYSTEM.md#checking-a-program). The rule
 specifies the result of analysis and leaves the algorithm open.
 
+The [tail-recursion cleanup case](../important/TAIL_RECURSION_ELIMINATION.md#ownership-and-pending-cleanup)
+compares two traces with the same effect set. Check observable order
+and ownership separately when assessing a tail-call transformation.
+[Proper tail calls](../important/PROPER_TAIL_CALLS.md) remain an open
+question for mutual and indirect calls.
+
 ### Dispatch guarantees
 
 **E6.3 — open.** Compare a direct call to a fixed-storage iterator's
