@@ -137,7 +137,7 @@ One fixed bound allowing `alloc` loses the array guarantee. Excluding
 members analogous to [associated types](../../../../what/concepts/TRAITS.md#associated-types)
 retain precision but require a name for each operation's effect set.
 Automatic association requires the checker to preserve the dependency.
-E6.3 covers the evidence available through generic bounds and `dyn`.
+E6.3.1 covers the evidence available through generic bounds and `dyn`.
 
 Test two ranges of the same type. A single bound for their shared
 implementation cannot distinguish small bounds from bounds requiring
@@ -385,14 +385,45 @@ question for mutual and indirect calls.
 
 ### Dispatch guarantees
 
-**E6.3 — open.** Compare a direct call to a fixed-storage iterator's
-`next`, a generic call through `first<I>` and a call through an erased
-[trait handle](../../../../what/concepts/TRAITS.md#static-vs-dynamic-dispatch).
-Which visible bound proves that a caller forbidding allocation can
-make the call? Test a handle that permits allocation and one that
-explicitly excludes it. Check both construction of the handle and use
-in a different module. Keep the [access contract](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility)
-intact and test that optional optimization cannot change admissibility.
+**E6.3.1 — LOCKED by the author in this hypothesis, 2026-12-30.** Option C
+preserves a statically checked upper bound for each exposed operation
+when a [trait handle](../../../../what/concepts/TRAITS.md#static-vs-dynamic-dispatch)
+hides the implementation.
+
+| Call on a prepared iterator | Visible bound for advancement | Caller forbids allocation |
+|---|---|---|
+| Direct call on a fixed-storage array iterator | The concrete operation publishes `∅`. | Allow |
+| Generic `first<I>` | Substitute the public bound of `I.next` under E6.2. | Allow if the bound excludes `alloc`. |
+| Dynamic call through a handle promising `∅` for `next` | `∅` | Allow |
+| Dynamic call through a handle permitting `{alloc}` for `next` | `{alloc}` | Reject even if the handle currently holds the array iterator. |
+
+When forming a handle, check E6.1 for each operation. A handle permitting
+`{alloc}` for `next` can hold the array iterator or an iterator whose
+advancement may allocate. Reject a file iterator with bound `{alloc, io}`.
+The same check applies when converting an existing handle using its
+visible bounds.
+
+Clients in any module check calls against the handle's contract. No
+runtime effect test is needed. Learning the target during optimization
+cannot change admissibility. Discarding all bounds would lose the array
+guarantee. A single fixed ceiling for every implementation would force
+the trade-off in E6.2.
+
+Check the [access contract](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility),
+result and lifetime independently. An owning handle must also expose a
+checked destruction bound for the responsible owner under E5.4.2.
+
+### Bounds on dynamic trait handles
+
+**E6.3.2 — open.** What does `dyn Iterator<Int>` promise when the author
+omits an operation bound? Compare a local choice between two prepared
+iterators, a public parameter of `first` and a public factory result.
+Which bounds can be inferred, which dependencies survive export under
+E4 and which explicit limits must each source satisfy? Test adding a
+file iterator as a reachable alternative and passing an already widened
+handle to a consumer that forbids allocation. Check creation, advancement
+and destruction separately. Track the spelling of explicit bounds in
+the [syntax queue](../../../syntax/README.md#decision-queue).
 
 ### Review queue
 
@@ -412,7 +443,8 @@ intact and test that optional optimization cannot change admissibility.
 | E5.5 | How are recursive and mutually recursive calls checked? | LOCKED · B. Least fixed point with a checked explicit bound when needed. |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
-| E6.3 | Which guarantees survive generic and dynamic dispatch? | Current |
+| E6.3.1 | Which guarantees survive generic and dynamic dispatch? | LOCKED · C. Preserve checked bounds per operation across type erasure. |
+| E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | Current |
 | E7 | How do function effects interact with module limits and contract purity? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
