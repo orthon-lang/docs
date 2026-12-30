@@ -415,15 +415,57 @@ checked destruction bound for the responsible owner under E5.4.2.
 
 ### Bounds on dynamic trait handles
 
-**E6.3.2 — open.** What does `dyn Iterator<Int>` promise when the author
-omits an operation bound? Compare a local choice between two prepared
-iterators, a public parameter of `first` and a public factory result.
-Which bounds can be inferred, which dependencies survive export under
-E4 and which explicit limits must each source satisfy? Test adding a
-file iterator as a reachable alternative and passing an already widened
-handle to a consumer that forbids allocation. Check creation, advancement
-and destruction separately. Track the spelling of explicit bounds in
-the [syntax queue](../../../syntax/README.md#decision-queue).
+**E6.3.2 — LOCKED by the author in this hypothesis, 2026-12-30.** Option C
+infers a bound for each operation and preserves dependencies on supplied
+operations. Bare `dyn Trait` adds no restriction beyond the trait contract.
+Omission alone provides no evidence that an operation is effect-free.
+
+Consider prepared iterators whose `next` bounds are `∅` for an array,
+`{alloc}` for a growing iterator and `{alloc, io}` for a file.
+
+| Use of `dyn Iterator<Int>` | Bound available to the client |
+|---|---|
+| Local handle formed from the array | `∅` for `next`. |
+| Local choice between the array and the growing iterator | Union the reachable alternatives under E5.2, giving `{alloc}` for `next`. |
+| Public factory returning either of those iterators | Export `{alloc}` for the result's `next` under E4. Adding the file as a reachable result widens the bound and requires a compatibility check. |
+| Borrowed parameter of `first` whose body only calls `items@next()` | Export `Effects(first) = Effects(items.next)`. Substitute the argument's visible bound at each call. |
+
+The last case gives `first` effect polymorphism without a type parameter.
+The checker preserves the dependency without enumerating callers or
+implementations. Under E3, calling a locally selected file operation still
+requires declaring I/O. Hiding its type cannot turn that fixed effect
+into a dependency on an argument.
+
+An explicit upper bound applies to every source under E6.1. A limit of
+`{alloc}` for `next` admits the array and the growing iterator and excludes
+the file. A limit of `∅` admits only the array among these three. A handle
+already widened to `{alloc}` cannot satisfy the empty bound. If inference
+cannot establish a required guarantee, require a verifiable explicit
+bound or reject the use. Check creation, advancement and destruction
+separately under E5.4.1 and E5.4.2.
+
+This keeps ordinary uses concise at the cost of carrying inferred bounds
+in public interfaces. Defaulting to the broadest bound loses precision.
+Defaulting to the empty set or requiring explicit bounds burdens ordinary
+effectful iterators. The [syntax queue](../../../syntax/README.md#decision-queue)
+tracks the spelling of explicit bounds.
+
+### Module limits and contract purity
+
+**E7.1 — open.** Under [module isolation](../../../decision_records/architecture/EDR-072-context-limited-modules.md),
+compare a module that permits I/O and exports both `size` and `save` with
+a client that forbids I/O. Which calls can the client justify from the
+published bounds? Then let a caller that permits I/O supply a file logger
+to a helper in a module that forbids I/O. Compare forwarding the logger
+with invoking it. Which module limits constrain the dependency?
+
+**E7.2 — open.** Which visible guarantees suffice for [contract
+expressions](../../../../what/concepts/CONTRACTS.md#what-a-condition-may-call)
+when the effect model replaces the v0.1 check? Compare a read-only
+predicate, an operation that changes caller state without external
+effects and a deterministic predicate that may allocate. Test the same
+condition through a generic bound and a dynamic handle. Check whether
+eliding the condition can change observable behavior.
 
 ### Review queue
 
@@ -444,18 +486,16 @@ the [syntax queue](../../../syntax/README.md#decision-queue).
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3.1 | Which guarantees survive generic and dynamic dispatch? | LOCKED · C. Preserve checked bounds per operation across type erasure. |
-| E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | Current |
-| E7 | How do function effects interact with module limits and contract purity? | Open |
+| E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | LOCKED · C. Infer per operation, preserve dependencies and check explicit limits. |
+| E7.1 | How do module limits constrain fixed and dependent effects? | Current |
+| E7.2 | Which operation contracts establish purity in a condition? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
 against module isolation and [contract purity](../../../../what/concepts/CONTRACTS.md#contract-expressions).
 
-The [module header](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
-already constrains effects across the module. Test a module permitting I/O
-where only `save` performs it. Can a client establish from the public
-signature that `size` cannot call `save`, including through a callback?
-Keep this separate from permission to mutate an explicit parameter.
+Keep [module effects](../../../../what/concepts/CONTEXT_LIMITED_MODULES.md)
+separate from permission to mutate an explicit parameter.
 Revisit Method Kinds only if the effect rule changes parameter access.
 
 ## Problem
