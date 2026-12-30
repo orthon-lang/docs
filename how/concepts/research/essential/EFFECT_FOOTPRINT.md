@@ -344,14 +344,49 @@ with the resource lifecycle review.
 
 ### Recursive calls
 
-**E5.5 — open.** How should the checker infer bounds for a recursive
-function or a mutually recursive group? Compare a cycle with no other
-operations, one with a fixed file write and one that forwards a supplied
-callback. Test cleanup on a base case, an unreachable call and a bound
-that forbids an effect reached through another member. Preserve E3
-declarations and [independent module checking](../../../../what/TYPE_SYSTEM.md#checking-a-program).
-Keep termination and [stack guarantees](../important/EXECUTION_CONTRACTS.md)
-separate from the effect set.
+**E5.5 — LOCKED by the author in this hypothesis, 2026-12-30.** Option B
+uses the least fixed point of the effect requirements for a recursive
+function or mutually recursive group. Include each member's own work,
+reachable calls after argument substitution, callback dependencies and
+automatic cleanup on reachable exits. A recursive edge adds no effect
+of its own. Termination and [stack guarantees](../important/EXECUTION_CONTRACTS.md)
+remain separate questions.
+
+Suppose `a` can call `b`, and `b` can call `a` or write to a file.
+Assume no other effects or wider declared bounds.
+
+```text
+Required(a) = Required(b)
+Required(b) = {io} ∪ Required(a)
+Least solution: Required(a) = Required(b) = {io}
+```
+
+Check each member against its declarations and restrictions. Under E3,
+both functions must declare I/O. Reject a missing declaration on either
+member. A cycle with no effect source needs the empty set. If the file
+write is replaced by invoking a callback forwarded unchanged around the
+cycle, retain the callback's symbolic bound for both functions under E4.
+Include a file close reachable only in the base case. Exclude a call
+that E5.2 proves unreachable.
+
+If inference cannot produce a finite contract, require an explicit upper
+bound and check it against the recursive definitions. Reject a bound the
+checker cannot establish. This fallback preserves ordinary inference
+without silently dropping dependencies or widening to the module's
+permissions. Use published bounds for imports under [independent module
+checking](../../../../what/TYPE_SYSTEM.md#checking-a-program). The rule
+specifies the result of analysis and leaves the algorithm open.
+
+### Dispatch guarantees
+
+**E6.3 — open.** Compare a direct call to a fixed-storage iterator's
+`next`, a generic call through `first<I>` and a call through an erased
+[trait handle](../../../../what/concepts/TRAITS.md#static-vs-dynamic-dispatch).
+Which visible bound proves that a caller forbidding allocation can
+make the call? Test a handle that permits allocation and one that
+explicitly excludes it. Check both construction of the handle and use
+in a different module. Keep the [access contract](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility)
+intact and test that optional optimization cannot change admissibility.
 
 ### Review queue
 
@@ -368,10 +403,10 @@ separate from the effect set.
 | E5.3 | How does mutable captured state affect the contract? | LOCKED · C. Preserve environment access and classify the state independently. |
 | E5.4.1 | How do lazy chains and returned functions expose deferred effects? | LOCKED · B. Separate bounds for creation and later operations. |
 | E5.4.2 | Which scope accounts for automatic cleanup on normal and early exits? | LOCKED · B. Check destruction where the responsible owner releases the resource. |
-| E5.5 | How are recursive and mutually recursive calls checked? | Current |
+| E5.5 | How are recursive and mutually recursive calls checked? | LOCKED · B. Least fixed point with a checked explicit bound when needed. |
 | E6.1 | Which implementations satisfy an interface's effect bound? | LOCKED · Subset |
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
-| E6.3 | Which guarantees survive generic and dynamic dispatch? | Open |
+| E6.3 | Which guarantees survive generic and dynamic dispatch? | Current |
 | E7 | How do function effects interact with module limits and contract purity? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
