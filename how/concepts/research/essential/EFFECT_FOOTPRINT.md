@@ -527,14 +527,39 @@ remain in force pending acceptance of the effect model.
 
 ### Allocation in optional contract checks
 
-**E7.2.2 — open.** Compare the same satisfied condition with checks
-enabled and disabled under the [enforcement policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy).
-An exact product may need temporary storage. Test both [recoverable
-exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis) during
-the check and a successful check that leaves too little arena space for
-the body. What evidence about peak demand and the remaining program
-budget makes the check safe to omit? Distinguish recoverable failure
-from [platform failure](../../../../what/concepts/SYSTEM_ERROR.md#allocation-failure-classification-follows-the-allocation-policy).
+**E7.2.2 — LOCKED by the author in this hypothesis, 2026-12-30.** Option C
+permits temporary allocation in a pure optional condition only when the
+language rules and the selected implementation strategy establish that
+checking a satisfied condition preserves the program's resource guarantees
+under both `All` and `None` [enforcement](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy).
+
+Consider `requires x * y <= limit` with exact integers. Even when the
+inequality holds, computing the product can exhaust an arena. A successful
+check can also change the outcome. With 100 bytes available, a temporary
+that retains 40 bytes until the arena resets leaves only 60 for a body
+that needs 80. Eliding the check would let that body succeed.
+
+Require evidence that the check can meet its peak storage demand without
+introducing [recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
+and that it preserves the resources guaranteed to subsequent computation.
+Reject the condition if either guarantee is missing. A static proof of
+fixed storage, a sufficiently provisioned separate budget or temporary
+use with guaranteed restoration can supply the evidence. Include the
+cost of any reservation when establishing the application's budget.
+The strategy chooses the mechanism. Unrecoverable [platform failure](../../../../what/concepts/SYSTEM_ERROR.md#allocation-failure-classification-follows-the-allocation-policy)
+retains its existing classification.
+
+A blanket ban would exclude safe arithmetic. Purity alone would admit
+both arena failures. The `alloc` bound records a possibility and supplies
+no proof of capacity.
+
+**E7.2.2.1 — open.** Should resources used only by optional checks
+contribute to the [public effect bound](#public-effect-contracts)?
+Compare an allocation-free body with a condition that can allocate
+under `All`. Test a client with a strict allocation ban under E7.1
+and an implementation that [adds a postcondition](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
+to an operation whose trait bound excludes allocation. Can the client
+rely on the same guarantee across builds without reading the body?
 
 **E7.2.3 — open.** What guarantees about termination and other failures
 does an optional check need even when it allocates nothing? Keep the
@@ -563,7 +588,8 @@ separate.
 | E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | LOCKED · C. Infer per operation, preserve dependencies and check explicit limits. |
 | E7.1 | How do module limits constrain fixed and dependent effects? | LOCKED · C. Bound fixed effects by default. Apply explicit strict limits to the whole computation. |
 | E7.2.1 | Which visible guarantees establish purity in a condition? | LOCKED · B. Derive observational purity and check resource limits separately. |
-| E7.2.2 | When may an optional contract check allocate? | Current |
+| E7.2.2 | When may an optional contract check allocate? | LOCKED · C. Require sufficient storage and preserve the program's resource guarantees. |
+| E7.2.2.1 | Do optional checks contribute to the public effect bound? | Current |
 | E7.2.3 | How do other failures and nontermination affect optional checks? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
