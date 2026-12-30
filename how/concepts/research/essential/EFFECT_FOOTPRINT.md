@@ -553,18 +553,47 @@ A blanket ban would exclude safe arithmetic. Purity alone would admit
 both arena failures. The `alloc` bound records a possibility and supplies
 no proof of capacity.
 
-**E7.2.2.1 — open.** Should resources used only by optional checks
-contribute to the [public effect bound](#public-effect-contracts)?
-Compare an allocation-free body with a condition that can allocate
-under `All`. Test a client with a strict allocation ban under E7.1
-and an implementation that [adds a postcondition](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
-to an operation whose trait bound excludes allocation. Can the client
-rely on the same guarantee across builds without reading the body?
+### Public effects of contract checks
 
-**E7.2.3 — open.** What guarantees about termination and other failures
-does an optional check need even when it allocates nothing? Keep the
-mandatory admission decision in [Checked Application](CHECKED_APPLICATION.md#hypothesis-for-orthon)
-separate.
+**E7.2.2.1 — LOCKED by the author in this hypothesis, 2026-12-30.**
+Option B uses one [public effect bound](#public-effect-contracts) across
+enforcement policies. Include resource effects of every potentially
+executed condition, including inherited clauses and temporary cleanup.
+
+```text
+Required(f) = Effects(body) ∪ Effects(requires)
+            ∪ Effects(ensures) ∪ Effects(applicable invariants)
+```
+
+If only `requires x * y > 0` may allocate, the inferred bound includes
+`alloc` under both `All` and `None`. Only mandatory static evidence under
+E5.2 can exclude that contribution. Disabling checks or optimizing the
+product away cannot narrow the public contract. Resource isolation under
+E7.2.2 still permits actual allocation, so a strict ban under E7.1 rules
+out this call even with a separate budget for checks.
+
+An implementation that [adds a postcondition](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
+must still satisfy E6.1. Reject an added check that may allocate when
+the trait operation excludes allocation. For an inferred public bound,
+check any widening for compatibility under E4.
+
+A policy-dependent bound could change which clients compile. Separate
+public bounds would require tracking both through indirect calls.
+Diagnostics can still identify the clause and operation responsible for
+each effect within the single bound.
+
+### Failure and termination of contract checks
+
+**E7.2.3 — open.** Must an optional condition produce a Boolean for
+every reachable input, including those on which it should be false?
+Compare [guarded division](INTEGER_SEMANTICS.md#nonzero-evidence), a
+helper whose precondition may fail and a recursive predicate with an
+empty effect bound under [E5.5](#recursive-calls). Include a cycle
+through a helper's own contract. Which cases require static rejection?
+Compare a false condition with failure to evaluate it under decision 22
+of [proposed EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md#decision).
+Keep [mandatory admission and optional assertions](CHECKED_APPLICATION.md#boundaries-with-accepted-rules)
+distinct.
 
 ### Review queue
 
@@ -589,8 +618,8 @@ separate.
 | E7.1 | How do module limits constrain fixed and dependent effects? | LOCKED · C. Bound fixed effects by default. Apply explicit strict limits to the whole computation. |
 | E7.2.1 | Which visible guarantees establish purity in a condition? | LOCKED · B. Derive observational purity and check resource limits separately. |
 | E7.2.2 | When may an optional contract check allocate? | LOCKED · C. Require sufficient storage and preserve the program's resource guarantees. |
-| E7.2.2.1 | Do optional checks contribute to the public effect bound? | Current |
-| E7.2.3 | How do other failures and nontermination affect optional checks? | Open |
+| E7.2.2.1 | Do optional checks contribute to the public effect bound? | LOCKED · B. Include potential resource effects under every enforcement policy. |
+| E7.2.3 | How do other failures and nontermination affect optional checks? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
