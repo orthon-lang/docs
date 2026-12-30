@@ -327,8 +327,32 @@ requires its own range check or proof. For example, `128.0` converts
 exactly to `Int`, but 128 lies outside `Int<8>`.
 
 Converting a previously rounded binary64 value of `2^53` yields `2^53`
-even if the original integer was `2^53 + 1`. The result types of explicit
-rounding operations and the rules for mixed arithmetic remain open.
+even if the original integer was `2^53 + 1`. Mixed arithmetic remains open.
+
+### Rounding a Float before integer conversion
+
+**Option B — LOCKED in this hypothesis.** For a `Float` input, `trunc`,
+`floor`, `ceil` and `round` each return `Float`. Compose the chosen
+operation with [exact integer conversion](#float-to-int-conversion)
+when an `Int` is required. The following examples are pseudocode.
+
+```text
+floor(-3.75)          // -4.0 as Float
+Int(floor(-3.75))     // -4 as Int
+Int(trunc(-3.75))     // -3 as Int
+
+if x.is_finite() {
+    let n = Int(ceil(x))   // Int, even if x has a fractional part
+}
+```
+
+For each operation, a finite input guarantees a finite, integral result.
+The compiler propagates this fact automatically from the operation's
+contract under the [static evidence rules](CHECKED_APPLICATION.md#minimum-static-evidence).
+It needs no proof that `x` itself is integral. For example, the guard
+above alone would not justify `Int(x)`. If the rounded result lacks proof
+of finiteness, request checked application of the outer `Int` constructor.
+The expected result type never changes the rounding operation's return type.
 
 ### Word reinterpretation
 
