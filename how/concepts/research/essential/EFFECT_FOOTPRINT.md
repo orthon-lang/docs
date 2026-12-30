@@ -497,20 +497,49 @@ unchanged.
 
 ### Contract purity
 
-**E7.2.1 — open.** What must the visible effect and access contracts
-establish for a [condition](../../../../what/concepts/CONTRACTS.md#what-a-condition-may-call)?
-Compare a read-only predicate, a clock read and a call to `next(~self)`
-that advances the caller's iterator with an empty effect bound. Repeat
-through a callback, a generic bound and a dynamic handle. Test cleanup
-of temporaries and distinguish local computation from changes to caller
-state. The v0.1 check remains in force pending acceptance.
+**E7.2.1 — LOCKED by the author in this hypothesis, 2026-12-30.** Option B
+derives observational purity from the visible guarantees of the entire
+expression in `requires`, `ensures` or `invariant`.
 
-**E7.2.2 — open.** Can an otherwise pure predicate that may allocate
-run as an optional assertion? Compare a successful check with an elided
-one under the [enforcement policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy).
-Test [recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
-and nontermination separately. Keep the mandatory admission decision in
-[Checked Application](CHECKED_APPLICATION.md#hypothesis-for-orthon) separate.
+| Operation in a condition | Purity check |
+|---|---|
+| Read a stored length through a deterministic read-only member | Pass if the member excludes external effects. |
+| Call `next(~self)` on the caller's iterator | Reject advancement even when the effect bound is empty. |
+| Invoke a closure that increments its captured counter | Reject the change to the environment under E5.3. |
+| Read a clock through a read-only handle | Reject observation of external state under E2.1. |
+| Sum the inputs using a local accumulator and exact arithmetic | Local mutation and possible `alloc` are compatible with purity. Check resources separately. |
+| Release a temporary that flushes a file | Reject the I/O during cleanup under E5.4.2. |
+
+A pure condition is deterministic for the same inputs, has no external
+effects and preserves caller state, caller ownership and captured state.
+It may create, modify and consume its own temporaries. Check every
+potentially executed operation transitively, including argument
+evaluation and cleanup. Apply the same test to callbacks, generic calls
+and dynamic dispatch after substituting the visible bounds. Reject a
+use when the guarantees cannot be established.
+
+An empty effect bound alone misses changes through exclusive access.
+Requiring an empty resource bound would also exclude ordinary arithmetic.
+Deriving purity avoids a separate `pure` declaration. Resource limits,
+failure and termination remain independent obligations. The [v0.1
+rules for conditions](../../../../what/concepts/CONTRACTS.md#what-a-condition-may-call)
+remain in force pending acceptance of the effect model.
+
+### Allocation in optional contract checks
+
+**E7.2.2 — open.** Compare the same satisfied condition with checks
+enabled and disabled under the [enforcement policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy).
+An exact product may need temporary storage. Test both [recoverable
+exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis) during
+the check and a successful check that leaves too little arena space for
+the body. What evidence about peak demand and the remaining program
+budget makes the check safe to omit? Distinguish recoverable failure
+from [platform failure](../../../../what/concepts/SYSTEM_ERROR.md#allocation-failure-classification-follows-the-allocation-policy).
+
+**E7.2.3 — open.** What guarantees about termination and other failures
+does an optional check need even when it allocates nothing? Keep the
+mandatory admission decision in [Checked Application](CHECKED_APPLICATION.md#hypothesis-for-orthon)
+separate.
 
 ### Review queue
 
@@ -533,8 +562,9 @@ and nontermination separately. Keep the mandatory admission decision in
 | E6.3.1 | Which guarantees survive generic and dynamic dispatch? | LOCKED · C. Preserve checked bounds per operation across type erasure. |
 | E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | LOCKED · C. Infer per operation, preserve dependencies and check explicit limits. |
 | E7.1 | How do module limits constrain fixed and dependent effects? | LOCKED · C. Bound fixed effects by default. Apply explicit strict limits to the whole computation. |
-| E7.2.1 | Which visible guarantees establish purity in a condition? | Current |
-| E7.2.2 | How do allocation, failure and termination affect optional contract checks? | Open |
+| E7.2.1 | Which visible guarantees establish purity in a condition? | LOCKED · B. Derive observational purity and check resource limits separately. |
+| E7.2.2 | When may an optional contract check allocate? | Current |
+| E7.2.3 | How do other failures and nontermination affect optional checks? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
