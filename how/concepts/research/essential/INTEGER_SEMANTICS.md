@@ -470,7 +470,7 @@ constrained type `T` must establish its predicate in every build. Ordinary
 construction requires proof. Without proof, apply the constructor in
 [checked mode](CHECKED_APPLICATION.md#one-call-form-under-review) to obtain
 `Result<T, E>`. A rejected input produces `Error(e)` before any instance
-of `T` exists. The constructor's error type and payload remain under review.
+of `T` exists. The [constructor contract](#constrained-type-errors) fixes `E`.
 
 | Input to `Age` (pseudocode) | Ordinary construction | Checked construction |
 |---|---|---|
@@ -491,6 +491,28 @@ that the same outcome is preserved, including the checked result type
 and error payload. [C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts)
 remains open for amendment of [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring)
 and reconciliation of the [literal diagnostic and build policies](../../../../what/concepts/CONSTRAINED_TYPES.md#construction).
+
+### Constrained type errors
+
+**Option C — LOCKED in this hypothesis.** The standard library supplies
+`ConstraintViolation<T>` as the default error type for checked construction
+of a constrained type `T`. The type author may explicitly select another
+`E` and specify how to produce its value on rejection. The constructor
+exposes one error type to all callers. Rewriting a predicate as a named
+function preserves that type.
+
+For example, the default checked result for `Age(x)` is
+`Result<Age, ConstraintViolation<Age>>`. An author who wants callers to
+receive the rejected integer and both bounds can instead declare
+[`OutOfRange`](#outofrange-payload) and supply `x`, `0` and `150` on rejection.
+Only that contract admits `Result<Age, OutOfRange>` as the
+[exact expected result](CHECKED_APPLICATION.md#one-call-form-under-review).
+
+The custom error follows the ordinary [`Result<T, E>` rules](../../../../what/concepts/ERROR_HANDLING.md#core-result-type).
+Its name must [resolve in scope](../../../architecture/NAME_RESOLUTION.md#name-resolution-invariants).
+An existing type can serve multiple constructors without a common error
+supertype. The default payload and [retention of rejected inputs](CHECKED_APPLICATION.md#ownership-on-rejection)
+remain open for review.
 
 ### Collection indices and lazy ranges
 
