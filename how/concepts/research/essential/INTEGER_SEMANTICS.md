@@ -439,14 +439,6 @@ wide register or a multiword operation, and avoid heap allocation. Storing
 the sum itself in the same bounded domain requires additional static
 evidence or checked application of the destination constructor.
 
-[Constrained Types](../../../../what/concepts/CONSTRAINED_TYPES.md) already
-places the predicate at entry to a nominal type such as Age (0 through 150).
-Open question: which arithmetic operations, if any, does Age expose and
-what type does each return? Adding two underlying integer values yields a
-range of 0 through 300. Constructing an Age from that result creates a
-boundary. Decide whether any operation should itself construct an Age and
-how failed construction is reported under the Contract Enforcement Policy.
-
 Under `Static`, an ordinary exact integer computation requires a proven
 memory budget before execution, including storage for intermediate values.
 If the compiler cannot prove that budget, reject the computation at compile
@@ -460,6 +452,23 @@ For recoverable exhaustion during representation growth, investigate
 [handling allocation failure at a computation or function boundary](ALLOCATION_FAILURE_BOUNDARY.md).
 The candidate preserves ordinary arithmetic inside the boundary and
 exposes a typed allocation error to its caller.
+
+### Arithmetic on constrained types
+
+**Option C — LOCKED in this hypothesis.** A [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md#type-identity)
+does not inherit arithmetic from its base type. The type author defines
+which operations exist, their operand types and their results.
+
+For example, let `a = Age(80)` and `b = Age(90)` with no addition defined
+for `Age`. Reject `a + b`. Using the [backing values](../../../../what/concepts/CONSTRAINED_TYPES.md#access),
+`a.value + b.value` yields the exact `Int` value 170. Dividing that sum by
+two yields 85. An operation returning an `Age` must establish the predicate
+at construction. Applying the age limit to the intermediate sum would
+reject this valid average.
+
+[C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts) remains open.
+Determine how every entry path establishes the predicate in every build
+before using `0 <= age.value <= 150` as evidence from the type alone.
 
 ### Collection indices and lazy ranges
 
