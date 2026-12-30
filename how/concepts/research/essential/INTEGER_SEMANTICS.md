@@ -511,8 +511,19 @@ Only that contract admits `Result<Age, OutOfRange>` as the
 The custom error follows the ordinary [`Result<T, E>` rules](../../../../what/concepts/ERROR_HANDLING.md#core-result-type).
 Its name must [resolve in scope](../../../architecture/NAME_RESOLUTION.md#name-resolution-invariants).
 An existing type can serve multiple constructors without a common error
-supertype. The default payload and [retention of rejected inputs](CHECKED_APPLICATION.md#ownership-on-rejection)
-remain open for review.
+supertype.
+
+**Default payload, option A — LOCKED in this hypothesis.**
+`ConstraintViolation<T>` carries no data. The type argument identifies
+the rejected destination. For example, checked construction of `Age`
+from 200 reports `ConstraintViolation<Age>` without storing 200 or the
+bounds. The default error neither owns nor borrows the rejected input.
+
+Apply the usual [ownership rules on rejection](CHECKED_APPLICATION.md#ownership-on-rejection).
+The caller retains ownership of a borrowed input. A moved input undergoes
+ordinary cleanup exactly once unless a custom error explicitly returns it.
+Propagating the default error therefore never extends the lifetime of
+a large input.
 
 ### Collection indices and lazy ranges
 
