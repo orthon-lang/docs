@@ -450,22 +450,67 @@ Defaulting to the empty set or requiring explicit bounds burdens ordinary
 effectful iterators. The [syntax queue](../../../syntax/README.md#decision-queue)
 tracks the spelling of explicit bounds.
 
-### Module limits and contract purity
+### Module limits
 
-**E7.1 — open.** Under [module isolation](../../../decision_records/architecture/EDR-072-context-limited-modules.md),
-compare a module that permits I/O and exports both `size` and `save` with
-a client that forbids I/O. Which calls can the client justify from the
-published bounds? Then let a caller that permits I/O supply a file logger
-to a helper in a module that forbids I/O. Compare forwarding the logger
-with invoking it. Which module limits constrain the dependency?
+**E7.1 — LOCKED by the author in this hypothesis, 2026-12-30.** Option C
+distinguishes the module's ordinary effect declaration from an explicit
+restriction on the entire computation.
 
-**E7.2 — open.** Which visible guarantees suffice for [contract
-expressions](../../../../what/concepts/CONTRACTS.md#what-a-condition-may-call)
-when the effect model replaces the v0.1 check? Compare a read-only
-predicate, an operation that changes caller state without external
-effects and a deterministic predicate that may allocate. Test the same
-condition through a generic bound and a dynamic handle. Check whether
-eliding the condition can change observable behavior.
+Suppose `storage` permits I/O and publishes `size` with bound `∅` and
+`save` with bound `{io}`. A client without I/O permission can import
+`storage` and call `size`. A fixed call to `save` requires I/O permission
+in the client module and an I/O declaration on the calling function
+under E3. Adding a fixed call to `save` inside `size` violates its contract
+even though `storage` permits I/O.
+
+Check each function's own effects and the effects of fixed calls against
+its module declaration. An import grants no permissions. Preserve
+dependencies on supplied operations in the function contract under E4.
+Substitute their visible bounds at each call. Charge any effects that
+become fixed there to the calling context. Forward dependencies that
+still refer to its parameters.
+
+Consider an `algorithms` module that omits I/O. Assume traversal itself
+has an empty bound and the application supplies a file logger.
+
+| Operation in `algorithms` | Effect check |
+|---|---|
+| Forward the logger without invoking it | Preserve its invocation bound. Check any transfer and cleanup separately. |
+| Invoke the supplied action in `for_each` | Export `Effects(for_each) = Effects(action)`. The application needs I/O permission for the file logger. |
+| Call a fixed file logger inside `for_each` | Reject the helper's own I/O even when the supplied action also logs. |
+| Invoke the supplied action under an explicit prohibition of I/O | Expose the restriction on the action and reject the file logger at the call site. |
+
+A strict restriction on a function or module applies to the full bound
+after substitution, including callbacks, iterator advancement, dynamic
+dispatch and automatic cleanup. Check it statically for every permitted
+substitution. A dependent call must carry enough evidence to satisfy it.
+Deferred operations are checked when invoked under E5.4.1.
+
+Applying every module limit transitively would force general algorithms
+to anticipate their clients' effects. Checking only fixed effects would
+leave no way to exclude I/O through callbacks. The distinction above
+requires a [syntax decision](../../../syntax/README.md#decision-queue)
+and clarification of [EDR-072](../../../decision_records/architecture/EDR-072-context-limited-modules.md)
+before acceptance. Under this hypothesis, omitting I/O alone cannot
+guarantee that an invocation performs no I/O. The accepted record remains
+unchanged.
+
+### Contract purity
+
+**E7.2.1 — open.** What must the visible effect and access contracts
+establish for a [condition](../../../../what/concepts/CONTRACTS.md#what-a-condition-may-call)?
+Compare a read-only predicate, a clock read and a call to `next(~self)`
+that advances the caller's iterator with an empty effect bound. Repeat
+through a callback, a generic bound and a dynamic handle. Test cleanup
+of temporaries and distinguish local computation from changes to caller
+state. The v0.1 check remains in force pending acceptance.
+
+**E7.2.2 — open.** Can an otherwise pure predicate that may allocate
+run as an optional assertion? Compare a successful check with an elided
+one under the [enforcement policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy).
+Test [recoverable exhaustion](ALLOCATION_FAILURE_BOUNDARY.md#working-hypothesis)
+and nontermination separately. Keep the mandatory admission decision in
+[Checked Application](CHECKED_APPLICATION.md#hypothesis-for-orthon) separate.
 
 ### Review queue
 
@@ -487,8 +532,9 @@ eliding the condition can change observable behavior.
 | E6.2 | How does a trait operation carry its effect bound? | LOCKED · C. Automatic association per operation. |
 | E6.3.1 | Which guarantees survive generic and dynamic dispatch? | LOCKED · C. Preserve checked bounds per operation across type erasure. |
 | E6.3.2 | How are operation bounds inferred or constrained, and what does bare `dyn Trait` mean? | LOCKED · C. Infer per operation, preserve dependencies and check explicit limits. |
-| E7.1 | How do module limits constrain fixed and dependent effects? | Current |
-| E7.2 | Which operation contracts establish purity in a condition? | Open |
+| E7.1 | How do module limits constrain fixed and dependent effects? | LOCKED · C. Bound fixed effects by default. Apply explicit strict limits to the whole computation. |
+| E7.2.1 | Which visible guarantees establish purity in a condition? | Current |
+| E7.2.2 | How do allocation, failure and termination affect optional contract checks? | Open |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
