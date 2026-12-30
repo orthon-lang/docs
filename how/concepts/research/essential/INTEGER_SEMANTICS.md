@@ -113,12 +113,12 @@ bit width (if any), operation rules, and physical storage size.
    neither range contains the other, require an explicit conversion to
    `Int` for both operands. Do not infer a third bounded operand type.
    The arithmetic result is exact `Int` regardless of operand alignment.
-   Numeric equality (`==`) and ordering (`<`, `<=`, `>`, `>=`) compare
+   [Integer equality](#integer-equality) (`===`, `==`) and ordering (`<`, `<=`, `>`, `>=`) compare
    exact integer values directly across integer types, including signed
    and unsigned operands whose ranges are incomparable. Comparison does
    not require arithmetic operand alignment or a narrowing conversion.
-   This rule also applies to any width-constrained `Nat<n>` form if
-   selected. Structural equality (`===`) remains a separate question.
+   The numeric comparison rule would also apply to a width-constrained
+   `Nat<n>` spelling if selected.
 3. Preserve singleton literal types and the accepted `var` widening rule.
    Without a specific expected type, an integer literal has `Int` as its
    base type. An unambiguous expected `Int<n>` admits the literal directly
@@ -377,6 +377,23 @@ Without either proof, request checked application of the constructor. A system-l
 unchecked FFI constructor is an explicit operation whose caller must
 establish the same invariant from the external contract. The spelling
 and exposure of that operation belong to FFI review.
+
+### Integer equality
+
+**Option A — LOCKED in this hypothesis.** For any pair of built-in
+integers (`Int`, `Int<n>`, `Uint<n>`), structural equality (`===`) and
+semantic equality (`==`) both compare exact mathematical values.
+The [named forms](../../../../what/concepts/EQUALITY.md#named-function-equivalents)
+follow their respective operators. Signedness, width and storage strategy
+cannot change the result for the same two numbers.
+
+For example, 5 as `Int<8>` equals 5 as `Int<16>` under both operators.
+Lossless widening preserves both comparisons. The two types remain
+distinct for overload resolution and word operations. Compare
+[type identity](../../../../what/TYPE_SYSTEM.md) separately.
+Conversely, `Int<8>(-1)` and `Uint<8>(255)` compare unequal even though
+their eight-bit patterns coincide. A nominal constrained type such as
+`Age` remains outside this built-in integer rule.
 
 ### Byte identity
 
@@ -714,7 +731,7 @@ contracts and do not establish surface syntax.
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. Numeric equality and ordering compare integer values directly across integer types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Structural equality, bit reinterpretation, and integer-to-float and float-to-integer conversions remain open. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Bit reinterpretation and integer-to-float and float-to-integer conversions remain open. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
@@ -728,6 +745,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 | Probe | What the review must establish |
 |---|---|
 | `const b: Byte = 255` and `const b: Byte = 256` | Accept the first and reject the second at compile time. Substituting `Uint<8>` for `Byte` preserves both outcomes. |
+| Compare `Int<8>(5)`, `Byte(5)` and `Int(5)` pairwise, then compare `Int<8>(-1)` with `Uint<8>(255)` | Both `===` and `==` return true for every pair of fives and false for the last pair in either operand order. |
 | `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
 | Typed `(MAX + 1) - 1` versus typed `MAX + (1 - 1)` | Whether reassociation removes a failure. Optional folding preserves the observable failure and its position relative to earlier effects. |
