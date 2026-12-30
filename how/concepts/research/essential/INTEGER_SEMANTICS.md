@@ -156,13 +156,10 @@ Keep two questions for separate review.
 
 - **Standard library.** Would a public nonzero integer type help callers
   store a validated divisor in a configuration and reuse it across calls?
-- **Type system.** When may a consumer use a predicate from a
-  [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md)
-  as evidence about its backing value? Check whether every construction
-  path establishes the predicate in every build under
-  [C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts).
-  An optional assertion alone cannot supply
-  [mandatory evidence](CHECKED_APPLICATION.md#minimum-static-evidence).
+- **Type system.** Given [mandatory enforcement](#constrained-type-construction),
+  which facts may a consumer derive from the predicate under the
+  [minimum evidence rules](CHECKED_APPLICATION.md#minimum-static-evidence)?
+  Compare a visible `value != 0` condition with a call to an opaque predicate.
 
 ### Checked application of integer operations
 
@@ -466,9 +463,34 @@ two yields 85. An operation returning an `Age` must establish the predicate
 at construction. Applying the age limit to the intermediate sum would
 reject this valid average.
 
-[C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts) remains open.
-Determine how every entry path establishes the predicate in every build
-before using `0 <= age.value <= 150` as evidence from the type alone.
+### Constrained type construction
+
+**C-008, option C — LOCKED in this hypothesis.** Every construction of a
+constrained type `T` must establish its predicate in every build. Ordinary
+construction requires proof. Without proof, apply the constructor in
+[checked mode](CHECKED_APPLICATION.md#one-call-form-under-review) to obtain
+`Result<T, E>`. A rejected input produces `Error(e)` before any instance
+of `T` exists. The constructor's error type and payload remain under review.
+
+| Input to `Age` (pseudocode) | Ordinary construction | Checked construction |
+|---|---|---|
+| `42` or a stable `x` proven to be in `0..150` | Produce an `Age`. | Produce `Ok` with that `Age`. |
+| `200` | Reject at compile time. | Produce `Error`, including in a required constant context. |
+| An unknown `x: Int` | Reject for lack of proof. | Check the value and return `Ok` or `Error`. |
+
+Apply the same rule wherever a raw value enters `T`, including assignment,
+argument passing, return, decoding and ABI adaptation. An unproven raw
+assignment cannot implicitly select checked construction. Passing an
+existing valid `Age` preserves its invariant without another check.
+Violation of an established invariant by the program remains a
+[`PROGRAM_ERROR`](../../../../what/concepts/SYSTEM_ERROR.md#the-system_error-family).
+
+The [Contract Enforcement Policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy)
+cannot disable this admission rule. Eliminate a check only with proof
+that the same outcome is preserved, including the checked result type
+and error payload. [C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts)
+remains open for amendment of [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring)
+and reconciliation of the [literal diagnostic and build policies](../../../../what/concepts/CONSTRAINED_TYPES.md#construction).
 
 ### Collection indices and lazy ranges
 
