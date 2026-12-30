@@ -342,8 +342,40 @@ selects a unique candidate. If several bounded alternatives remain,
 report ambiguity and request a type annotation. If no candidate remains,
 report an incompatible call. For example, `f(5)` prefers `f(Int)` over
 `f(Int<8>)`, but `f(Int<8>)` and `f(Int<16>)` alone are ambiguous.
-Distinct preferences across multiple argument positions still require
-general overload resolution. Literal suffixes remain a syntax question.
+Literal suffixes remain a syntax question.
+
+### Overload resolution across multiple arguments
+
+**Option C — LOCKED in this hypothesis.** First bind arguments to
+parameters and discard any candidate that fails at any position. Check
+the full type range for a typed integer argument and the exact value for
+an unannotated integer literal. Report an incompatible call if none
+remain. Select a sole applicable candidate directly.
+
+Compare the remaining signatures at each supplied argument. A typed
+argument prefers an exact match, then a narrower containing range by
+inclusion. Incomparable parameter ranges at a typed position prevent
+either candidate from dominating the other. A literal prefers `Int` and ranks all fitting
+bounded alternatives equally.
+
+Candidate A dominates B when A is at least as good at every position
+and strictly better at one or more. Select the candidate that dominates
+every other applicable candidate. Otherwise report ambiguity and ask for
+an explicit argument type. Neither declaration order nor the number of
+preferred positions breaks a conflict.
+
+For example, consider `f(Int, Int)` and `f(Int<8>, Int<8>)` with
+`x: Int<8>` in the following independent calls.
+
+| Call (pseudocode) | Outcome |
+|---|---|
+| `f(5, 10)` | Both literals prefer `f(Int, Int)`. |
+| `f(x, 10)` or `f(10, x)` | Ambiguous. The typed argument favors the bounded signature and the literal favors the other. |
+| `f(x, Int<8>(10))` | Both arguments match `f(Int<8>, Int<8>)` exactly. |
+| `f(x, 200)` | Only `f(Int, Int)` is applicable because 200 exceeds 127. |
+
+For `f(Int, Int<8>)` and `f(Int<8>, Int)`, the call `f(5, 10)` is
+ambiguous. Each literal prefers a different candidate.
 
 ### Width, signedness, and type identity
 
@@ -754,7 +786,7 @@ contracts and do not establish surface syntax.
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. [Byte](#byte-identity) is a transparent standard-library alias for `Uint<8>`. |
 | 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns `OutOfRange` with `value`, `min` and `max` on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
-| 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. Multiple argument preferences and lexical forms remain open. |
+| 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. [Compare all argument positions](#overload-resolution-across-multiple-arguments) for dominance. Lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Bit reinterpretation and integer-to-float and float-to-integer conversions remain open. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
