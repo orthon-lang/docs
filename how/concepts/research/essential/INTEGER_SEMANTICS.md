@@ -99,8 +99,9 @@ bit width (if any), operation rules, and physical storage size.
    never inserts a trapping runtime check. An out-of-range value required as a
    constant of the destination type is a compile-time error. Optimization
    does not change these rules. Explicit wrapping and saturation have
-   separate library contracts. Conversion spelling and the checked
-   constructor's error payload remain open.
+   separate library contracts. The checked constructor reports
+   `OutOfRange` with the rejected value and both inclusive bounds.
+   Conversion spelling remains open.
    For assignment, arguments, and return, a direct transition between
    integer types is value-preserving and requires inclusion of the proven
    source value set in the destination range. The source set can come
@@ -149,8 +150,8 @@ bit width (if any), operation rules, and physical storage size.
 [Checked Application selection rule](CHECKED_APPLICATION.md#one-call-form-under-review) to each integer
 operation with a recoverable input condition. Its named and symbolic
 forms share one contract. The following independent cases are pseudocode.
-`Int<8>(x)` denotes the destination constructor. `OutOfRange` is a
-placeholder for its admission error. Assume `x`, `a` and `b` have type `Int`.
+`Int<8>(x)` denotes the destination constructor. Assume `x`, `a` and `b`
+have type `Int`.
 
 ```text
 const q = 12 / 0                                     // Reject
@@ -177,6 +178,29 @@ constructor and request checked application. This also applies to
 leave the operation being checked implicit in a compound expression.
 Total arithmetic such as `a + b` remains exact `Int`. A checked constructor
 around that sum tests only the final value.
+
+### OutOfRange payload
+
+**Option B — LOCKED in this hypothesis.** The following pseudocode
+shows both directions of rejection.
+
+```text
+const a: Result<Int<8>, OutOfRange> = Int<8>(127 + 1)
+// Error(OutOfRange { value: 128, min: -128, max: 127 })
+
+let b: Result<Uint<8>, OutOfRange> = Uint<8>(-1)
+// Error(OutOfRange { value: -1, min: 0, max: 255 })
+```
+
+Checked constructors for `Int<n>` and `Uint<n>` share one error type.
+Its three fields have type `Int`. The field `value` holds the exact input
+to the constructor. The fields `min` and `max` hold the inclusive bounds
+of the destination. Exactly one of `value < min` and `value > max` holds.
+
+After propagation, a caller can recover the rejected value and the
+permitted range from the error alone. Replacing `value` with a direction
+tag would lose the exact input. Retaining it can extend the lifetime of multiword
+storage. Under `Static`, the memory budget must cover that lifetime.
 
 ### Explicit wrapping and saturation
 
@@ -586,7 +610,7 @@ contracts and do not establish surface syntax.
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
-| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. The `OutOfRange` payload remains open. |
+| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns `OutOfRange` with `value`, `min` and `max` on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. The public `NonZero` type remains open. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
