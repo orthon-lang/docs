@@ -134,8 +134,8 @@ bit width (if any), operation rules, and physical storage size.
    has the sign of the dividend. Consider `Nat` separately. Ordinary
    application of `/`, `%` and `div_rem_euclid` requires proof of a nonzero
    divisor. Checked application reports `DivisionByZero` for zero, even
-   when the divisor is a known constant. A public `NonZero`
-   type remains open. Dividing a bounded signed minimum by minus one
+   when the divisor is a known constant. The v0.1 hypothesis introduces
+   no built-in `NonZero` type. Dividing a bounded signed minimum by minus one
    returns the exact `Int` quotient and a zero remainder. Lowering must
    preserve these results even when a machine-width quotient would overflow.
    Destination fit is checked separately on entry to a bounded type.
@@ -143,6 +143,26 @@ bit width (if any), operation rules, and physical storage size.
    to native operations with overflow flags, wider temporaries with bounds
    checks, or software routines. Checks can be removed where proven redundant.
    Across all strategies, preserve the result and any observable failure.
+
+### Nonzero evidence
+
+**Option B — LOCKED in this hypothesis.** Ordinary division needs evidence
+that the divisor differs from zero. A [stable local fact](#boundary-checking-and-inferred-widths)
+such as `b != 0` suffices for both `a / b` and `a % b`. Without proof,
+request checked application of the operation. These cases require no
+built-in `NonZero` type in v0.1.
+
+Keep two questions for separate review.
+
+- **Standard library.** Would a public nonzero integer type help callers
+  store a validated divisor in a configuration and reuse it across calls?
+- **Type system.** When may a consumer use a predicate from a
+  [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md)
+  as evidence about its backing value? Check whether every construction
+  path establishes the predicate in every build under
+  [C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts).
+  An optional assertion alone cannot supply
+  [mandatory evidence](CHECKED_APPLICATION.md#minimum-static-evidence).
 
 ### Checked application of integer operations
 
@@ -611,7 +631,7 @@ contracts and do not establish surface syntax.
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
 | 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns `OutOfRange` with `value`, `min` and `max` on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. |
-| 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. The public `NonZero` type remains open. |
+| 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. Numeric equality and ordering compare integer values directly across integer types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Structural equality, bit reinterpretation, and integer-to-float and float-to-integer conversions remain open. |
