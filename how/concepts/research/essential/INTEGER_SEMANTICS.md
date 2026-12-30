@@ -98,8 +98,9 @@ bit width (if any), operation rules, and physical storage size.
    apply the destination constructor in checked mode. Ordinary assignment
    never inserts a trapping runtime check. An out-of-range value required as a
    constant of the destination type is a compile-time error. Optimization
-   does not change these rules. Wrapping and saturation require explicit
-   contracts. The conversion spelling and error payload remain open.
+   does not change these rules. Explicit wrapping and saturation have
+   separate library contracts. Conversion spelling and the checked
+   constructor's error payload remain open.
    For assignment, arguments, and return, a direct transition between
    integer types is value-preserving and requires inclusion of the proven
    source value set in the destination range. The source set can come
@@ -176,6 +177,48 @@ constructor and request checked application. This also applies to
 leave the operation being checked implicit in a compound expression.
 Total arithmetic such as `a + b` remains exact `Int`. A checked constructor
 around that sum tests only the final value.
+
+### Explicit wrapping and saturation
+
+**Option B — LOCKED in this hypothesis.** The following v0.1 standard
+library operations use provisional notation. Each line is independent
+pseudocode.
+
+```text
+Uint<8>.wrapping(255 + 1)             // 0
+Uint<8>.wrapping(-1)                  // 255
+Int<8>.wrapping(130)                  // -126
+Uint<8>.saturating(-1)                // 0
+Int<8>.saturating(100 + 50 - 50)      // 100
+Int<8>.saturating(100 + 50) - 50      // 77 as Int
+```
+
+For any supported destination `D` of type family `Int<n>` or `Uint<n>`,
+both conversions take an exact `Int` and return a value of type `D`.
+They preserve every value already in range. Both are total over integer
+values and require no proof of fit or `Result` for a range error.
+
+- `D.wrapping(x)` returns the unique value in the destination range
+  congruent to `x` modulo `2^n`. Equivalently, keep the low `n` bits and
+  interpret them with the destination's signedness. For negative inputs
+  use the Euclidean residue when computing the low bits.
+- `D.saturating(x)` returns `min(max(x, D.MIN), D.MAX)`.
+
+The caller chooses the conversion point. Ordinary arithmetic remains
+exact between conversions, including during constant evaluation. Applying
+saturation earlier can change the result, as the last two examples show.
+These two conversions cover arbitrary expressions without adding a family
+of methods per arithmetic operator. Nested operations retain their own
+preconditions and resource requirements. For example, ordinary division
+inside `Uint<8>.wrapping(a / b)` still requires proof that `b != 0`.
+
+**Open compatibility question.** For a failed checked constructor,
+compare propagating the error with `?` and asserting success with
+[`Result.unwrap()`](../../../../what/concepts/ERROR_HANDLING.md#result-combinators).
+The [canonical forms](../../../../what/concepts/ERROR_HANDLING.md#all-canonical-forms)
+currently present them as equivalent, but the combinator table specifies
+`PROGRAM_ERROR` on failed unwrapping. Resolve that discrepancy when
+reviewing the need for a dedicated asserting conversion.
 
 ### Required constant evaluation
 
@@ -524,7 +567,7 @@ contracts and do not establish surface syntax.
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
-| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Decide the error payload and the scope of explicit wrapping, saturation, and any asserting conversion. |
+| 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns a typed error on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Decide the error payload and whether an asserting conversion adds anything to checked construction followed by explicit unwrapping. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. The public `NonZero` type remains open. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
