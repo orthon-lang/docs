@@ -381,6 +381,22 @@ unchecked FFI constructor is an explicit operation whose caller must
 establish the same invariant from the external contract. The spelling
 and exposure of that operation belong to FFI review.
 
+### Byte identity
+
+**Option A — LOCKED in this hypothesis.** In v0.1 the standard library
+names an octet [`Byte`](BYTES.md). It is a transparent
+[alias](../important/TYPE_ALIAS.md) for `Uint<8>`. Both names denote the
+same static type with values 0 through 255 and the same conversions,
+arithmetic and word operations. A `Span<Byte>` can be passed directly
+where `Span<Uint<8>>` is expected with the same access and lifetime.
+Overloads differing only in these names have identical signatures.
+
+Adding bytes with values 255 and 1 yields the exact `Int` value 256.
+Ordinary entry back into `Byte` fails for that constant. The alias adds
+no allocation or conversion. The computation and its result retain
+the usual resource rules for `Int`. Physical packing remains a separate
+buffer, codec or ABI guarantee.
+
 ### Dialectical synthesis and its limit
 
 Ordinary calculations need exact results without a programmer-selected
@@ -629,7 +645,7 @@ contracts and do not establish surface syntax.
 | Order | Question to close | Alternatives and evidence to collect |
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
-| 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. Determine whether [Byte](BYTES.md) is an alias, a distinct scalar, or a binary library type. |
+| 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. [Byte](#byte-identity) is a transparent standard-library alias for `Uint<8>`. |
 | 3 | What does each operation do outside the destination range? | Ordinary entry requires proof of fit. Checked application of the explicit destination constructor returns `OutOfRange` with `value`, `min` and `max` on rejection, including in constants. Wrapping and saturation are total library conversions at a caller-selected boundary. Callers assert success with `Result.unwrap()` after checked construction. |
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | Preserve singleton typing and `var` widening. Default to the `Int` base type and admit an exact value into an unambiguous expected `Int<n>` when it fits. Keep overload resolution, generic fallback, and lexical forms open. |
@@ -647,6 +663,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 
 | Probe | What the review must establish |
 |---|---|
+| `const b: Byte = 255` and `const b: Byte = 256` | Accept the first and reject the second at compile time. Substituting `Uint<8>` for `Byte` preserves both outcomes. |
 | `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
 | Typed `(MAX + 1) - 1` versus typed `MAX + (1 - 1)` | Whether reassociation removes a failure. Optional folding preserves the observable failure and its position relative to earlier effects. |

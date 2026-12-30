@@ -6,7 +6,9 @@
 
 A network frame declares a payload length of three octets. The payload `41 00 FF` occupies all three positions, including the zero byte. A reader must be able to retain, slice, and forward those bytes unchanged.
 
-Use `Byte` as a standard-library alias for the candidate `Uint<8>`. Every octet is a valid value. The [integer hypothesis](INTEGER_SEMANTICS.md) measures widths in bits, so `Uint<1>` would have two values, and `Uint<16>` would also admit integers above 255. Conversion from a wider integer must check that the value fits. A distinct nominal byte would prevent mixing octets and small counts but would require conversions during binary parsing. The alias shares the underlying integer's operations.
+**Option A — LOCKED in this hypothesis.** For v0.1, `Byte` is a transparent standard-library alias for `Uint<8>` under the [integer identity rules](INTEGER_SEMANTICS.md#byte-identity). Every octet is valid. The name documents binary data in an API while preserving all integer operations and generic type arguments. A wider integer can enter directly with proof of fit. Otherwise, request checked application of the destination constructor.
+
+A count of type `Uint<8>` can pass wherever a `Byte` is expected. A distinct nominal byte would prevent that substitution at the cost of explicit conversions during binary parsing. An API that must distinguish a packet length from an opcode can give those fields distinct domain types.
 
 ## Standards and language evidence
 
