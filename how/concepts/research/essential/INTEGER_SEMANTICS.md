@@ -253,6 +253,30 @@ of methods per arithmetic operator. Nested operations retain their own
 preconditions and resource requirements. For example, ordinary division
 inside `Uint<8>.wrapping(a / b)` still requires proof that `b != 0`.
 
+### Word reinterpretation
+
+**Option C — LOCKED in this hypothesis.** The standard library provides
+two total, mutually inverse operations for each supported width
+(`8`, `16`, `32`, `64`). The names below are provisional pseudocode.
+
+| Operation | Result | Example |
+|---|---|---|
+| `as_unsigned(x: Int<n>)` | `Uint<n>` | `Int<8>(-1)` becomes `Uint<8>(255)`. |
+| `as_signed(x: Uint<n>)` | `Int<n>` | `Uint<8>(128)` becomes `Int<8>(-128)`. |
+
+The source word fixes `n`. Preserve all `n` bits and change only the
+signedness. Neither implicit operand widening nor the expected result
+type may change the width of the operation. An ordinary `Int` has no
+word width. First construct a bounded integer to select one. Each valid
+word has an interpretation in the other family, so no range check or
+`Result` is needed. Physical layout and byte order remain independent.
+
+At equal widths the result agrees with [wrapping](#explicit-wrapping-and-saturation)
+to the opposite signedness. Wrapping also permits a different destination
+width and can discard high bits. For example, given `x: Uint<16>` with
+value 511, `as_signed(x)` yields `Int<16>(511)` while `Int<8>.wrapping(x)`
+yields `Int<8>(-1)`. Any later narrowing follows the ordinary entry rules.
+
 ### Asserting conversion
 
 **Option B — LOCKED in this hypothesis.** The operation defines its
@@ -804,7 +828,7 @@ contracts and do not establish surface syntax.
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. [Compare all argument positions](#overload-resolution-across-multiple-arguments) for dominance. Lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. Bit reinterpretation and integer-to-float and float-to-integer conversions remain open. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. Conversions between integers and [Float](NON_INTEGER_NUMBERS.md#open-decisions-and-alternatives) remain open. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
@@ -819,6 +843,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 |---|---|
 | `const b: Byte = 255` and `const b: Byte = 256` | Accept the first and reject the second at compile time. Substituting `Uint<8>` for `Byte` preserves both outcomes. |
 | Compare `Int<8>(5)`, `Byte(5)` and `Int(5)` pairwise, then compare `Int<8>(-1)` with `Uint<8>(255)` | Both `===` and `==` return true for every pair of fives and false for the last pair in either operand order. |
+| Reinterpret each signed minimum and unsigned maximum twice at each supported width | Recover both the original value and its static type. For `b: Byte = 255`, `as_signed(b)` yields `Int<8>(-1)` even when the result is then widened to `Int<16>`. |
 | `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
 | Typed `(MAX + 1) - 1` versus typed `MAX + (1 - 1)` | Whether reassociation removes a failure. Optional folding preserves the observable failure and its position relative to earlier effects. |
