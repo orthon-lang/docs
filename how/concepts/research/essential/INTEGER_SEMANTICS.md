@@ -377,6 +377,22 @@ For example, consider `f(Int, Int)` and `f(Int<8>, Int<8>)` with
 For `f(Int, Int<8>)` and `f(Int<8>, Int)`, the call `f(5, 10)` is
 ambiguous. Each literal prefers a different candidate.
 
+### Public overload compatibility
+
+**Option C — LOCKED in this hypothesis.** Recompile unchanged client
+source against both versions of a public overload set under the same
+language rules. Every previously valid, unambiguous call must still
+select the same declaration. Selecting a different overload is a
+breaking API change even if both calls compile and return the same type.
+Losing the match or introducing ambiguity also breaks compatibility.
+Admitting a previously invalid call alone breaks no existing call.
+
+For example, adding `f(Int, Int)` alongside `f(Int<8>, Int<8>)` redirects
+`f(5, 10)` to the new overload and makes `f(x, 10)` ambiguous for
+`x: Int<8>`. Both outcomes break compatibility. The current overload
+set alone determines call resolution. Compare revisions separately under
+the [overload compatibility tooling requirement](../../../tooling/OVERLOAD_COMPATIBILITY.md).
+
 ### Width, signedness, and type identity
 
 The author confirmed widths 8, 16, 32, and 64 as sufficient for v0.1
