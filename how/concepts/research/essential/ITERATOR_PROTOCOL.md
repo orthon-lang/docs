@@ -262,13 +262,12 @@ applies the transform, and yields the result.
    policy — can an iterator be delegated?
 5. Should `for` accept owned collections directly (via `IntoIterator`) or
    only references?
-6. How should library and user-defined adapters expose the dependencies
-   of their results on sources, callbacks and arguments? [Effect Footprint
-   E7.2.3.2](EFFECT_FOOTPRINT.md#termination-of-lazy-traversal) distinguishes
-   cardinality bounds from step totality in research. [E7.2.3.2.1](EFFECT_FOOTPRINT.md#guarantees-of-lazy-combinators)
-   tests how a client can distinguish filtering before and after taking
-   ten elements, even through an erased interface. Revisit the proof of
-   finite traversal if an adapter can block a required request.
+6. Which verified dependencies must the iterator interface preserve
+   through type erasure? [Effect Footprint E7.2.3.2](EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
+   distinguishes cardinality bounds from step totality. [E7.2.3.2.1](EFFECT_FOOTPRINT.md#guarantees-of-lazy-combinators)
+   selects inference and checked explicit promises for all adapters in
+   research. Test what clients can still prove about filtering before
+   and after taking ten inputs when the concrete adapter is hidden.
 
 ## Decision History
 

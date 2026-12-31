@@ -690,15 +690,50 @@ the iterator's concrete representation.
 
 ### Guarantees of lazy combinators
 
-**E7.2.3.2.1 — open.** How can the [standard combinators](../../../../what/concepts/ITERATOR_PROTOCOL.md#standard-combinators-stdlib)
-and user-defined adapters express the same conditional guarantees
-without compiler rules keyed to their names? Compare a wrapper returning
-the first N matching elements with one filtering only the first N inputs.
-What can an [importing client](../../../../what/TYPE_SYSTEM.md#checking-a-program)
-derive without seeing either body? Test a hand-written adapter that
-promises a bound but fails to decrement its counter. Coordinate with
-[iterator guarantees](ITERATOR_PROTOCOL.md#open-questions) and
-[execution contracts](../important/EXECUTION_CONTRACTS.md#open-questions).
+**E7.2.3.2.1 — LOCKED by the author in this hypothesis, 2026-12-31.**
+Option C combines automatic inference with explicit, statically checked
+guarantees. Use the same rules for [standard combinators](../../../../what/concepts/ITERATOR_PROTOCOL.md#standard-combinators-stdlib)
+and user-defined adapters. No rule depends on a function's name or
+on which library declares it.
+
+Consider two wrappers over an infinite counter whose steps are total.
+Let N be a positive integer and P a total predicate.
+
+| Composition | Bound on outputs | Evidence for a request |
+|---|---|---|
+| Take N inputs, then filter by P | At most N | Each search finishes because at most N inputs remain to inspect. |
+| Filter by P, then take N matches | At most N | The bound alone cannot prove that the first search finishes. P may reject every input. |
+
+Infer the relationships between sources, arguments, callbacks and
+operations on the returned iterator by composing their visible
+guarantees. Export verified dependencies so an [importing client](../../../../what/TYPE_SYSTEM.md#checking-a-program)
+can derive these conclusions without either wrapper's body. Keep
+construction separate from future requests under E5.4.1.
+
+For a hand-written adapter promising at most N results, one proof uses
+a private counter initialized to N. Establish that every yield decreases
+the nonnegative counter, no other transition replenishes it and zero
+precludes another yield. A version that repeatedly yields from an
+infinite counter without decrementing its own counter breaks the promise.
+Reject the explicit claim at the definition. An assertion that the
+[enforcement policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy)
+can disable supplies no proof on its own.
+
+Inference alone may miss a stateful adapter's intended bound. Requiring
+declarations on every wrapper would duplicate composition. If evidence
+is missing and no promise was made, leave the property unknown. Reject
+uses that require it. Apply the mandatory proof rules in every build.
+
+### Static guarantees and existing contracts
+
+**E7.2.3.2.2 — open.** Can the type system, effect bounds and existing
+contract clauses carry these obligations? Test a relation on a successful
+return, termination of the call itself and a bound on future requests
+to a returned iterator. Compare the [execution contract hypothesis](../important/EXECUTION_CONTRACTS.md#alternatives-to-investigate)
+for a stack bound throughout a call. What must survive when runtime
+assertions are disabled? Keep the need for a semantic rule separate
+from its [spelling](../../../syntax/README.md#decision-queue). The
+minimum set of expressible relations remains open.
 
 ### Review queue
 
@@ -727,7 +762,8 @@ promises a bound but fails to decrement its counter. Coordinate with
 | E7.2.3 | How do other failures and nontermination affect optional checks? | LOCKED · B. Require static proof of totality on every reachable input. |
 | E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | LOCKED · C. Infer and export totality using T1–T7. Check explicit requirements. |
 | E7.2.3.2 | How can the checker establish progress and termination of lazy traversals? | LOCKED · C. Infer cardinality bounds and step totality independently and compose them. |
-| E7.2.3.2.1 | How do libraries express and verify conditional guarantees for lazy combinators? | Current |
+| E7.2.3.2.1 | How do libraries express and verify conditional guarantees for lazy combinators? | LOCKED · C. Infer and export dependencies. Verify explicit promises under the same rules for all libraries. |
+| E7.2.3.2.2 | Do static guarantees need a separate mechanism beyond contracts, effect bounds and types? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules

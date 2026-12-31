@@ -94,6 +94,13 @@ Initial application of the [Decision Pipeline](../../../process/DECISION_PIPELIN
 
 ## Related Hypotheses and Existing Models
 
+[Effect Footprint E7.2.3.2.1](../essential/EFFECT_FOOTPRINT.md#guarantees-of-lazy-combinators)
+selects inference and statically checked promises for lazy adapters in
+research. [E7.2.3.2.2](../essential/EFFECT_FOOTPRINT.md#static-guarantees-and-existing-contracts)
+asks whether a separate mechanism is necessary. Compare a bound on
+future iterator requests with a bound on stack use during a call.
+The adapter decision leaves stack guarantees and their syntax open.
+
 - [H1 — Tail Recursion Elimination (TRE)](TAIL_RECURSION_ELIMINATION.md)
 - [H2 — Proper Tail Calls (PTC)](PROPER_TAIL_CALLS.md)
 - [H3 — Control Transfer](CONTROL_TRANSFER.md)
