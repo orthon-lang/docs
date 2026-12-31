@@ -327,7 +327,7 @@ requires its own range check or proof. For example, `128.0` converts
 exactly to `Int`, but 128 lies outside `Int<8>`.
 
 Converting a previously rounded binary64 value of `2^53` yields `2^53`
-even if the original integer was `2^53 + 1`. Mixed arithmetic remains open.
+even if the original integer was `2^53 + 1`.
 
 ### Rounding a Float before integer conversion
 
@@ -353,6 +353,31 @@ It needs no proof that `x` itself is integral. For example, the guard
 above alone would not justify `Int(x)`. If the rounded result lacks proof
 of finiteness, request checked application of the outer `Int` constructor.
 The expected result type never changes the rounding operation's return type.
+
+### Mixed integer and Float arithmetic
+
+**Option C — LOCKED in this hypothesis.** When one operand is a `Float`
+and the other is an `Int`, `Int<n>` or `Uint<n>`, the compiler requires
+[proof of exact integer conversion](#integer-to-float-conversion) in
+either operand order. It then applies the corresponding `Float` operation
+and returns a `Float`. The operation itself may round its result.
+
+Assume binary64, `x: Float`, `i: Int<32>` and `n: Int` with no further
+evidence. These cases use mathematical notation.
+
+| Expression | Outcome |
+|---|---|
+| `x + i` or `i + x` | Both return `Float`. Every value of `Int<32>` fits exactly. |
+| `x + n` | Reject the direct operation because the value of `n` may lose precision or exceed the finite range. |
+| `x + (2^53 + 1)` | Reject the direct operation because the integer lies between two representable values. |
+
+Without proof, request checked application of `Float(n)` or choose
+[explicit rounding](#integer-to-float-errors-and-rounding). Handle any
+conversion error before applying the arithmetic operation. An expected
+`Result` on the outer operation cannot check a nested conversion.
+
+Whether an expected `Float` alone can select floating-point division
+for two integer literals remains open.
 
 ### Word reinterpretation
 
@@ -929,7 +954,7 @@ contracts and do not establish surface syntax.
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. [Compare all argument positions](#overload-resolution-across-multiple-arguments) for dominance. Lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across types. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
