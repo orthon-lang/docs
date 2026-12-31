@@ -723,9 +723,18 @@ formal amendment.
    guarantees they can express. This leaves no general way to demand
    proof-only admission for arbitrary relations between arguments.
    Postconditions and invariants retain their separate roles.
-2. **Next.** Determine the admission error type for multiple clauses under
-   the agreed [first-failure rule](#application-and-evaluation).
-3. Check error construction, ownership and trait compatibility. Verify
+2. **LOCKED for research.** All preconditions of one operation share one
+   admission error type `E`. The [first failed clause](#application-and-evaluation)
+   selects a value of `E`. Proving some clauses keeps the checked result
+   `Result<R, E>` unchanged. A shared sum type can distinguish causes.
+   A custom error type may be reused. Referenced names must
+   [resolve in scope](../../../architecture/NAME_RESOLUTION.md#name-resolution-invariants)
+   before type checking.
+3. **Next.** [Integer Semantics](INTEGER_SEMANTICS.md#constrained-type-errors)
+   proposes a payload-free `ConstraintViolation<T>` by default for checked
+   construction of a constrained type `T`, with an explicit custom error
+   option. Decide whether this default extends to other operations.
+4. Check error construction, ownership and trait compatibility. Verify
    explicit fallibility separately for admission and body failures.
 
 The review is complete when callers can determine the application type
