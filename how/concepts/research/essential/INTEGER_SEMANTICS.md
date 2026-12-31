@@ -737,15 +737,28 @@ and exposure of that operation belong to FFI review.
 
 ### JSON integer precision
 
-**Open — review item 8.3.** Which wire format
-should the [standard library JSON codec](../../../../what/concepts/DERIVE_SERIALIZATION.md)
-use when the recipient's numeric precision is unknown? Compare a JSON
-number restricted to the interoperable range, a decimal string fixed
-by the field schema and an exact number under an explicit agreement
-with the receiver. [RFC 7493 §2.2](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.2)
+**Option D — LOCKED in this hypothesis (8.3.1).** The
+[standard library JSON codec](../../../../what/concepts/DERIVE_SERIALIZATION.md)
+uses one encoding per integer field. The choice applies to `Int`,
+`Int<n>` and `Uint<n>`. The codec never switches between a JSON number
+and a string based on the value, and never silently rounds an integer.
+
+| Encoding | JSON for 42 | JSON for 9007199254740993 | Contract |
+|---|---|---|---|
+| `SafeNumber` (default) | `42` | Encoding error | Emit a number only in the inclusive range `[-9007199254740991, 9007199254740991]`. |
+| `DecimalString` (explicit) | `"42"` | `"9007199254740993"` | Emit the exact decimal integer as a string for every value. |
+| `ExactNumber` (explicit) | `42` | `9007199254740993` | Emit the exact integer as a number when the receiver agrees to preserve the required precision. |
+
+`SafeNumber` uses the interoperable interval from
+[RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6).
+It rejects both `2^53` and `-2^53` even though binary64 represents
+those individual values exactly. A static range proof can eliminate
+the check. Otherwise the encoder checks the value before emitting it.
+[RFC 7493 §2.2](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.2)
 recommends strings for exact interchange beyond the interoperable range.
-Check both small and large values of the same field. Review decoding
-and formatting limits next.
+
+**Next (8.3.2).** Which input forms should each decoder accept?
+Error details (8.3.3) and formatting limits (8.3.4) remain open.
 
 ### Integer equality
 
@@ -1103,7 +1116,7 @@ contracts and do not establish surface syntax.
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports [structural equality](#structural-equality-with-finite-float-values), semantic equality and ordering without rounding. An integer compares unequal to [NaN](#equality-between-an-integer-and-nan) and [both infinities](#equality-between-an-integer-and-infinity) under both equality operators. [Mixed ordering](#ordering-integers-and-float-values) requires proof of `!isNaN(x)` or checked application. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
-| 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
+| 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. [JSON encoding](#json-integer-precision) defaults to `SafeNumber`. Select `DecimalString` or `ExactNumber` explicitly. FFI constructor exposure, JSON decoding rules, error details and formatting limits remain open. |
 | 11 | Which guarantees apply to the embedded and high-performance strategies? | Under `Static`, ordinary exact computation requires a proven memory budget. A missing proof is a compile-time error. A fixed-workspace operation with `Result` remains a separate candidate. Keep cost promises separate from value semantics. |
 | 12 | What belongs in the core, standard library, and syntax pipeline? | Put type and evaluation guarantees at the language boundary. Compare library operations and type wrappers before adding primitive operations. For each future symbol, supply the equivalent named function and its full behavior. Review any `*` or other glyph collision through the [syntax pipeline](../../../SYNTAX_PIPELINE.md). |
 
@@ -1129,7 +1142,8 @@ These are semantic discriminators. The expressions below are pseudocode.
 | Shift with counts `-1`, `0`, `width - 1`, `width`, and `width + 1` | Count validation, sign extension, and handling of discarded bits. |
 | Traverse a singleton, then take three values from the full signed 64-bit range in descending order | Stop at the singleton endpoint. The prefix requires no preliminary length computation. A separate length query on the full range yields the exact `Int` value `2^64`. |
 | Pass `1..5` and a range with multiword bounds to the same generic consumer requiring `IntoIterator<Int>` | Both satisfy the trait bound. If a `Static` traversal lacks a proven budget, diagnose the missing resource proof separately from trait resolution. |
-| Decode a fixed-width field and round-trip `2^53 + 1` through a JSON boundary | Width, sign, byte order, and a documented exactness policy at external boundaries. |
+| Decode a fixed-width field | Verify width, sign and byte order against the codec contract. |
+| Encode both signs of `2^53 - 1`, `2^53` and `2^53 + 1` in the same field | `SafeNumber` accepts only the first magnitude. `DecimalString` preserves all six values as strings. `ExactNumber` preserves all six as numbers for an exact receiver. |
 
 Compare these cases on 32-bit and 64-bit targets and under every supported
 optimization profile. Benchmark a collection counter loop, a binary decode
