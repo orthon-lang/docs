@@ -710,6 +710,28 @@ without proof of `b != 0`. An exact expectation of
 is zero, the check returns `Error(DivisionByZero)` as a value and skips
 the division body. No exception is raised.
 
+## Recoverable preconditions amendment review
+
+This review prepares changes to [EDR-056](../../../decision_records/architecture/EDR-056-contracts.md)
+and [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md).
+The [accepted rules](#boundaries-with-accepted-rules) remain in force until
+formal amendment.
+
+1. **LOCKED for research — option C.** In the v0.1 proposal every operation
+   precondition specifies a typed rejection, illustrated by `requires P else e`.
+   Drop bare `requires P`, including mixed lists. Use parameter types for
+   guarantees they can express. This leaves no general way to demand
+   proof-only admission for arbitrary relations between arguments.
+   Postconditions and invariants retain their separate roles.
+2. **Next.** Determine the admission error type for multiple clauses under
+   the agreed [first-failure rule](#application-and-evaluation).
+3. Check error construction, ownership and trait compatibility. Verify
+   explicit fallibility separately for admission and body failures.
+
+The review is complete when callers can determine the application type
+and observable rejection from the public contract in every build, and
+the required amendments and compatibility cases are identified.
+
 ## Open questions
 
 The [research queue](#review-scope-and-progress) has no remaining design
