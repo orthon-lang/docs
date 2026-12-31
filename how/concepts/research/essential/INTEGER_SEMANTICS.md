@@ -128,6 +128,8 @@ bit width (if any), operation rules, and physical storage size.
    boundary.
 4. For nonzero divisors, integer `/` truncates the quotient toward zero
    and `%` returns the paired remainder. Both results are `Int`.
+   [Operand types select the arithmetic](#operand-types-and-expected-results)
+   even when the destination expects a `Float`.
    The explicit operation `div_rem_euclid` returns an `Int` pair whose
    remainder is nonnegative and strictly less than the absolute divisor.
    Both pairs satisfy `a = b * q + r`. A nonzero truncating remainder
@@ -376,8 +378,29 @@ Without proof, request checked application of `Float(n)` or choose
 conversion error before applying the arithmetic operation. An expected
 `Result` on the outer operation cannot check a nested conversion.
 
-Whether an expected `Float` alone can select floating-point division
-for two integer literals remains open.
+### Operand types and expected results
+
+```orthon
+let b: Float = 5 / 2       // 2.0
+let q = 5 / 2              // 2 as Int
+let c: Float = q           // 2.0
+let d: Float = 5.0 / 2     // 2.5
+let e: Float = 5 / 2.0     // 2.5
+```
+
+**Option A — LOCKED in this hypothesis.** The operands select the
+arithmetic operation. An expected result type applies to the result
+of that operation. In `5 / 2`, both literals default to `Int`, so
+integer division yields `2`. This known value proves that conversion
+to `Float` is exact. Introducing the local binding `q` preserves the
+answer. A quotient of unknown magnitude still needs the usual
+[conversion evidence](#integer-to-float-conversion).
+
+[Bidirectional inference](../../../../what/concepts/TYPE_INFERENCE.md#bidirectional-inference)
+can type a standalone literal such as `let x: Float = 5`. Propagating
+that expectation through `/` to both literals would change the answer
+when extracting the quotient into a local binding. To select floating-point
+division, supply a `Float` operand to `/` itself.
 
 ### Word reinterpretation
 
