@@ -114,7 +114,7 @@ language core.
 
 ## Provable Properties in Everyday Code
 
-**Proposed principle (Tier 1).** Making correctness properties provable is
+**[EDR-114](../how/decision_records/architecture/EDR-114-provable-properties-in-everyday-code.md) · Tier 1.** Making correctness properties provable is
 a design goal in its own right. Orthon draws on *proof-oriented programming*
 to let the compiler establish useful guarantees from ordinary code. Programmers
 should rarely need to write proofs for everyday tasks.

@@ -96,7 +96,7 @@ the language transfers to every other part. (Ten principles in
 in the syntax. There is no implicit behavior to discover — for the
 programmer, and for the LLM, this eliminates the hallucination surface.
 
-**[Proposed principle](VISION.md#provable-properties-in-everyday-code).**
+**[Provable properties in everyday code](VISION.md#provable-properties-in-everyday-code).**
 Orthon draws on *proof-oriented programming* where ordinary code gives the
 compiler enough evidence to rule out meaningful classes of errors. We favor
 static guarantees that pay for their cost in the intended domain. Requiring

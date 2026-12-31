@@ -6712,3 +6712,29 @@ syntax review check the [named equivalent criterion](../architecture/FITNESS_FUN
 if the marker is classified as an operator. No second spelling is approved
 here. This evidence records a design review, not compiler test results or
 author sign-off.
+
+---
+
+## Entry: Provable Properties in Everyday Code (EDR-114)
+
+**Date:** 2026-12-31 · [EDR-114](../decision_records/architecture/EDR-114-provable-properties-in-everyday-code.md)
+
+### Logical Consistency — Pass
+
+Could missing evidence silently change program behavior? A loop index
+can lose its bounds guarantee if the collection shrinks. A static contract
+then requires renewed evidence. Only a contract allowing an explicit check
+can let the programmer handle failure at runtime.
+
+### Architectural Integrity — Pass
+
+The goal guides the choice of properties. EDR-030 still governs compiler
+responsibilities. The decision selects no proof engine and gives an
+implementation strategy no authority to relax a static requirement.
+
+### Conceptual Simplicity — Pass
+
+Inspect the loop and input cases for additional concepts. Both can be
+explained in terms of existing evidence and contract requirements. The
+principle introduces no proof syntax. Whether a specific analysis can
+handle these examples economically remains a question for that proposal.

@@ -51,7 +51,7 @@ flowchart LR
 ```
 > Engineering discipline enables orthogonality, which produces semantically clear abstractions; clarity makes verification tractable; verifiable designs yield lower complexity; and low complexity - finally - serves all three audiences equally: humans who read code, compilers that process it, and LLMs that generate it.
 
-Orthon’s [proposed approach to proof-oriented programming](why/VISION.md#provable-properties-in-everyday-code)
+Orthon’s [approach to proof-oriented programming](why/VISION.md#provable-properties-in-everyday-code)
 aims to let the compiler prove useful properties from everyday code without
 requiring programmers to write proofs. For example, a loop over valid indices
 can establish that an access is in bounds. An index from user input may need
