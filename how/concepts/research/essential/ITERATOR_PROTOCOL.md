@@ -6,7 +6,7 @@
 > lazily; a generator describes *how to produce* one. They are orthogonal
 > concepts that compose freely.
 >
-> **Last updated:** 2026-07-26
+> **Last updated:** 2026-12-31
 >
 > **⚠️ Syntax note:** Code examples use abstract syntax. Final syntax is subject
 > to language-wide agreement and will be specified in Phase 5 (Syntax).
@@ -262,6 +262,12 @@ applies the transform, and yields the result.
    policy — can an iterator be delegated?
 5. Should `for` accept owned collections directly (via `IntoIterator`) or
    only references?
+6. What guarantees about output count, completion of each `next` and
+   eventual exhaustion survive lazy composition and type erasure?
+   Compare filtering an infinite counter with an always-false predicate
+   before and after `take(10)`. [Effect Footprint E7.2.3.2](EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
+   needs evidence for finite traversal under T3. Revisit that evidence
+   if an adapter can block a request or lose a required guarantee.
 
 ## Decision History
 

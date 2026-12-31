@@ -616,15 +616,54 @@ before acceptance.
 
 ### Minimum evidence for termination
 
-**E7.2.3.1 — open.** Which proofs must every compiler recognize, and
-when does an author need to state a guarantee? Compare a finite array
-traversal with an iterator whose individual steps terminate but which
-may yield forever. Test structural recursion, a guarded decreasing
-integer and a cycle with no progress. Check what an [importing client](../../../../what/TYPE_SYSTEM.md#checking-a-program)
-can establish through a public helper, callback or trait operation.
-Keep [local evidence](CHECKED_APPLICATION.md#minimum-static-evidence)
-distinct from optional optimization. The [syntax queue](../../../syntax/README.md#decision-queue)
-tracks the provisional spelling if an explicit guarantee is needed.
+**E7.2.3.1 — LOCKED by the author in this hypothesis, 2026-12-31.**
+Option C infers totality and lets authors explicitly require it. Every
+compiler must recognize the following minimum proof rules. Apply them
+transitively with E7.2.3, including nested conditions and cleanup.
+
+| Rule | Required evidence |
+|---|---|
+| T1. Elementary operations | Each operation terminates on its domain. Establish its input requirements with [stable local evidence](CHECKED_APPLICATION.md#minimum-static-evidence). |
+| T2. Composition | A finite sequence of calls and every reachable branch terminate. Outputs satisfy the next operation's input requirements. |
+| T3. Finite traversal | The source is finite, each step terminates and advances toward exhaustion, and each iteration body terminates. The exact length may be unknown at compile time. |
+| T4. Monotone loops | A bounded-below integer measure decreases strictly on every path that repeats the loop, including `continue`. |
+| T5. Structural recursion | Every recursive call takes a strict substructure of a finite acyclic value. Each branch of a tree may be visited. |
+| T6. Numeric recursion | Each recursive call strictly decreases a simple integer measure with an established lower bound. |
+| T7. Mutual recursion | Every internal call in the recursive group strictly decreases a common well-founded measure. |
+
+For example, decrementing a positive unsigned counter until zero satisfies
+T6. Decrementing an arbitrary signed integer until zero lacks a lower
+bound on the negative path. T7 covers mutually recursive even and odd
+predicates that both decrement the same positive counter. The minimum
+leaves lexicographic measures and synthesis of complex loop invariants
+for later review.
+
+Proof checking must terminate and use language-defined rules. Optional
+analysis cannot change which programs are admitted. Export inferred
+guarantees for [independent module checking](../../../../what/TYPE_SYSTEM.md#checking-a-program).
+Preserve dependencies on supplied callbacks, generic operations and
+trait members. A dynamic call can rely only on the visible guarantee,
+which every implementation must satisfy. For example, a total finite
+array traversal can depend on totality of its supplied predicate.
+
+An explicit requirement obliges the compiler to check the definition.
+Without it, insufficient evidence leaves an ordinary function available
+but precludes uses requiring totality. Mandatory annotations on every
+helper would duplicate inference. Inference alone would leave authors
+unable to protect a public guarantee against changes to the body.
+Keep purity, stack bounds and other resource guarantees separate. The
+[syntax queue](../../../syntax/README.md#decision-queue) tracks spelling.
+
+### Termination of lazy traversal
+
+**E7.2.3.2 — open.** Which facts about a [Sequence](../../../../what/GLOSSARY.md#sequence)
+and its [iterator](../../../../what/concepts/ITERATOR_PROTOCOL.md#model-what)
+establish T3? Compare an infinite counter filtered by an always-false
+predicate before and after taking ten values. Can the first request
+return? Can the entire traversal reach its first `None`? Test zero
+demand, callbacks, early exit and cleanup. Track the general question
+of [iterator guarantees](ITERATOR_PROTOCOL.md#open-questions) separately
+from the evidence required by a particular contract expression.
 
 ### Review queue
 
@@ -651,7 +690,8 @@ tracks the provisional spelling if an explicit guarantee is needed.
 | E7.2.2 | When may an optional contract check allocate? | LOCKED · C. Require sufficient storage and preserve the program's resource guarantees. |
 | E7.2.2.1 | Do optional checks contribute to the public effect bound? | LOCKED · B. Include potential resource effects under every enforcement policy. |
 | E7.2.3 | How do other failures and nontermination affect optional checks? | LOCKED · B. Require static proof of totality on every reachable input. |
-| E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | Current |
+| E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | LOCKED · C. Infer and export totality using T1–T7. Check explicit requirements. |
+| E7.2.3.2 | How can the checker establish progress and termination of lazy traversals? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
