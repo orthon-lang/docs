@@ -102,17 +102,30 @@ must preserve the independent structural rule for `===`.
 
 ### Equality and hashing for collection keys
 
-**Open.** [Generic bounds](../../../../what/concepts/GENERICS.md) make
-`==` and hashing available through `Eq` and `Hash`. [Dataclasses](../../../../what/concepts/DATACLASSES.md)
-illustrate structural equality and derived hashing for a point with
-`Float` fields. Which relation should a hash collection use for lookup,
-and how should it select a compatible hash?
+**Option C — LOCKED in this hypothesis.** Hash collections use structural
+equality (`===`) on keys by default. A custom `==` on the stored type
+does not change lookup. For domain-specific equivalence, the caller
+explicitly selects the key used for insertion, lookup and removal.
+For example, two people with the same identifier and different names
+are distinct structural keys. Choosing the identifier as the key makes
+both refer to the same entry.
 
-Test lookup with the original NaN, a different NaN encoding and a point
-containing NaN. Repeat with opposite signs of zero and with two records
-whose custom `==` compares only an identifier. If the collection treats
-two keys as equal, their hashes must agree under the same hashing policy.
-Also test a collision between unequal keys.
+Hash the selected key consistently with its structural equality. Equal
+keys must have equal hashes under the same hashing policy. Resolve hash
+collisions by comparing the keys. Using numerical `==` for lookup would
+prevent retrieving even the original NaN key.
+
+| Insert a key | Look up with | Expected result |
+|---|---|---|
+| A NaN | The original NaN or a different encoding | Same entry |
+| `-0.0` | `0.0` | Same entry |
+| A [point](../../../../what/concepts/DATACLASSES.md) containing NaN | A point differing only in NaN payload | Same entry |
+| An integer | A structurally unequal integer with the same hash | No match for the inserted key |
+
+**Open for collection review.** [Generic bounds](../../../../what/concepts/GENERICS.md)
+make `==` and hashing available through `Eq` and `Hash`. How should the
+library express and enforce a hash compatible with the selected key's
+`===`, including for derived and user-defined implementations?
 
 ## Implementation alternatives and review evidence
 

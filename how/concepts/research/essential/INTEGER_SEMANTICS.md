@@ -472,7 +472,13 @@ that the `Float` operand excludes NaN nor a `Result`. In particular,
 This proposal requires amending [EDR-017, compliance rule 5](../../../decision_records/architecture/EDR-017-equality.md#compliance)
 before acceptance. The [Float hypothesis](NON_INTEGER_NUMBERS.md#equality-of-two-nans)
 distinguishes structural and numerical equality for a NaN compared with itself.
-Equality involving infinities remains open.
+
+**Review resume point.** Decide how `==`, `===` and `!=` compare an
+integer with either infinity. [Ordering](#ordering-integers-and-float-values)
+already covers both infinities. The [collection key contract](NON_INTEGER_NUMBERS.md#equality-and-hashing-for-collection-keys)
+uses structural equality. Its `Eq` and `Hash` requirements belong to
+collection review. Revisit integer equality if that review requires
+a different equivalence for built-in numbers.
 
 ### Ordering integers and Float values
 
