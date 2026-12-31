@@ -427,8 +427,31 @@ rounding `i` to the nearest binary64 value with ties to even would make
 the operands compare equal. Truncating a fractional `Float` would likewise
 give the wrong answer for `3 < 3.5`.
 
-[Structural equality](../../../../what/concepts/EQUALITY.md#model-what)
-across these domains and comparisons involving nonfinite values remain open.
+### Structural equality with finite Float values
+
+```orthon
+let i: Int = 5
+let f: Float = 5.0
+
+i === f          // true
+5 === 5.0        // true
+5 === 5.5        // false
+-0.0 === 0.0     // true
+```
+
+**Option A — LOCKED in this hypothesis.** Extend
+[integer equality](#integer-equality) to finite `Float` values.
+For these built-in numbers, `===` compares exact mathematical values
+in either operand order. Type identity and bit patterns remain separate.
+Both floating-point zeros are structurally equal to integer zero.
+[Transitivity](../../../../what/concepts/EQUALITY.md#transitivity-invariant)
+therefore requires them to be structurally equal to each other.
+
+**Review dependency.** [EDR-017](../../../decision_records/architecture/EDR-017-equality.md#consequences)
+describes floating-point equality broadly as unavailable through core
+operators. Its [compliance rule 5](../../../decision_records/architecture/EDR-017-equality.md#compliance)
+specifically excludes NaN equality. Reconcile these scopes before accepting
+the finite rule. Comparisons involving infinities or NaN remain open.
 
 ### Word reinterpretation
 
@@ -1005,7 +1028,7 @@ contracts and do not establish surface syntax.
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. [Compare all argument positions](#overload-resolution-across-multiple-arguments) for dominance. Lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports semantic equality and ordering without rounding. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports [structural equality](#structural-equality-with-finite-float-values), semantic equality and ordering without rounding. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
@@ -1020,6 +1043,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 |---|---|
 | `const b: Byte = 255` and `const b: Byte = 256` | Accept the first and reject the second at compile time. Substituting `Uint<8>` for `Byte` preserves both outcomes. |
 | Compare `Int<8>(5)`, `Byte(5)` and `Int(5)` pairwise, then compare `Int<8>(-1)` with `Uint<8>(255)` | Both `===` and `==` return true for every pair of fives and false for the last pair in either operand order. |
+| Compare `-0.0`, integer `0` and `0.0` pairwise, then compare integer `9007199254740993` with binary64 `9007199254740992.0` | Every pair of zeros is structurally equal. The last pair is structurally unequal in either order. |
 | Reinterpret each signed minimum and unsigned maximum twice at each supported width | Recover both the original value and its static type. For `b: Byte = 255`, `as_signed(b)` yields `Int<8>(-1)` even when the result is then widened to `Int<16>`. |
 | `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
