@@ -656,14 +656,49 @@ Keep purity, stack bounds and other resource guarantees separate. The
 
 ### Termination of lazy traversal
 
-**E7.2.3.2 — open.** Which facts about a [Sequence](../../../../what/GLOSSARY.md#sequence)
-and its [iterator](../../../../what/concepts/ITERATOR_PROTOCOL.md#model-what)
-establish T3? Compare an infinite counter filtered by an always-false
-predicate before and after taking ten values. Can the first request
-return? Can the entire traversal reach its first `None`? Test zero
-demand, callbacks, early exit and cleanup. Track the general question
-of [iterator guarantees](ITERATOR_PROTOCOL.md#open-questions) separately
-from the evidence required by a particular contract expression.
+**E7.2.3.2 — LOCKED by the author in this hypothesis, 2026-12-31.**
+Option C infers two independent guarantees and combines them to prove
+finite traversal under T3. A [Sequence](../../../../what/GLOSSARY.md#sequence)
+may be infinite. For a prepared [iterator](../../../../what/concepts/ITERATOR_PROTOCOL.md#model-what),
+consider requests from its current state through the first `None`.
+
+| Guarantee | Meaning |
+|---|---|
+| [Cardinality bound](../../../../what/GLOSSARY.md#cardinality-bound) | At most N more requests can yield `Some`. N may depend on the inputs. |
+| [Step totality](../../../../what/GLOSSARY.md#step-totality) | Every valid request in a reachable state terminates with `Some` or `None`. |
+| [Finite traversal](../../../../what/GLOSSARY.md#finite-traversal) | Repeated requests reach `None` in finitely many steps. A finite bound N and step totality suffice, since at most N + 1 requests are needed. |
+
+An infinite counter can answer every request. Filtering it with an
+always-false predicate can produce no elements and still search forever
+on the first request. Taking ten results after that filter cannot make
+the search finish. Taking ten inputs before filtering lets the filter
+return `None` after inspecting ten inputs. Taking zero results makes no
+source request. Construction and cleanup still require separate checks.
+
+Infer guarantees from the source, operation, arguments and reachable
+callbacks. A consumer requesting only the first item needs evidence for
+that request. A full traversal needs evidence of exhaustion. Check
+preparation, the consumer's work, early exits and cleanup under E5.4.
+Preserve the dependencies in public interfaces and rely only on visible
+guarantees after type erasure. Missing evidence leaves ordinary use
+available but cannot establish a required guarantee of totality.
+
+A single finite or infinite classification loses the distinction between
+output count and progress. Separate iterator types would complicate
+composition. Keep the evidence independent of optional optimization and
+the iterator's concrete representation.
+
+### Guarantees of lazy combinators
+
+**E7.2.3.2.1 — open.** How can the [standard combinators](../../../../what/concepts/ITERATOR_PROTOCOL.md#standard-combinators-stdlib)
+and user-defined adapters express the same conditional guarantees
+without compiler rules keyed to their names? Compare a wrapper returning
+the first N matching elements with one filtering only the first N inputs.
+What can an [importing client](../../../../what/TYPE_SYSTEM.md#checking-a-program)
+derive without seeing either body? Test a hand-written adapter that
+promises a bound but fails to decrement its counter. Coordinate with
+[iterator guarantees](ITERATOR_PROTOCOL.md#open-questions) and
+[execution contracts](../important/EXECUTION_CONTRACTS.md#open-questions).
 
 ### Review queue
 
@@ -691,7 +726,8 @@ from the evidence required by a particular contract expression.
 | E7.2.2.1 | Do optional checks contribute to the public effect bound? | LOCKED · B. Include potential resource effects under every enforcement policy. |
 | E7.2.3 | How do other failures and nontermination affect optional checks? | LOCKED · B. Require static proof of totality on every reachable input. |
 | E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | LOCKED · C. Infer and export totality using T1–T7. Check explicit requirements. |
-| E7.2.3.2 | How can the checker establish progress and termination of lazy traversals? | Current |
+| E7.2.3.2 | How can the checker establish progress and termination of lazy traversals? | LOCKED · C. Infer cardinality bounds and step totality independently and compose them. |
+| E7.2.3.2.1 | How do libraries express and verify conditional guarantees for lazy combinators? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules

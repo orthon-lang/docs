@@ -262,12 +262,13 @@ applies the transform, and yields the result.
    policy — can an iterator be delegated?
 5. Should `for` accept owned collections directly (via `IntoIterator`) or
    only references?
-6. What guarantees about output count, completion of each `next` and
-   eventual exhaustion survive lazy composition and type erasure?
-   Compare filtering an infinite counter with an always-false predicate
-   before and after `take(10)`. [Effect Footprint E7.2.3.2](EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
-   needs evidence for finite traversal under T3. Revisit that evidence
-   if an adapter can block a request or lose a required guarantee.
+6. How should library and user-defined adapters expose the dependencies
+   of their results on sources, callbacks and arguments? [Effect Footprint
+   E7.2.3.2](EFFECT_FOOTPRINT.md#termination-of-lazy-traversal) distinguishes
+   cardinality bounds from step totality in research. [E7.2.3.2.1](EFFECT_FOOTPRINT.md#guarantees-of-lazy-combinators)
+   tests how a client can distinguish filtering before and after taking
+   ten elements, even through an erased interface. Revisit the proof of
+   finite traversal if an adapter can block a required request.
 
 ## Decision History
 

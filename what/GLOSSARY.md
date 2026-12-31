@@ -172,6 +172,15 @@ One of the equivalent syntactic ways to express a language construct. All canoni
 - **Source:** `../how/DESIGN_PRINCIPLES.md` § Documentation Principle
 - **See also:** [Operator Equivalence](#operator-equivalence)
 
+### Cardinality Bound
+
+**Research hypothesis.** An upper bound on how many more elements a
+traversal can yield. It can depend on the inputs. Even a bound of zero
+leaves open whether the next request will return.
+
+- **Source:** [Effect Footprint E7.2.3.2](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
+- **See also:** [Step Totality](#step-totality), [Finite Traversal](#finite-traversal)
+
 ### Checked Application
 
 In the proposed call model, an application that tests a declared
@@ -844,6 +853,15 @@ value of type `T` that may not be available yet.
 - **Source:** `../what/concepts/ASYNC_AWAIT.md` (EDR-047, superseded by EDR-085)
 - **See also:** [Deferred Invocation](#deferred-invocation), [Await](#await), [Async](#async)
 
+### Finite Traversal
+
+**Research hypothesis.** Repeated requests from the current iterator
+state reach the first `None` after finitely many calls. A finite
+cardinality bound together with step totality establishes this property.
+
+- **Source:** [Effect Footprint E7.2.3.2](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
+- **See also:** [Cardinality Bound](#cardinality-bound), [Step Totality](#step-totality)
+
 ### Flow-Sensitive Narrowing
 
 The compiler's ability to track type information across control flow
@@ -1253,8 +1271,9 @@ intermediate collections. Materialisation is explicit via
 `.collect()`.
 
 Lazy by default is established by Phase 3 D-06: the `emit` keyword
-guarantees lazy evaluation. Infinite sequences are valid — the
-consumer controls termination via combinators like `.take(n)`.
+guarantees lazy evaluation. Infinite sequences are valid. A consumer can
+limit the number of results with `.take(n)`. Each requested step still
+has to finish for the traversal to complete.
 
 - **Source:** `../what/concepts/LAZY_SEQUENCE_GENERATORS.md` § Principles
 - **See also:** [Generator](#generator), [Iterator Protocol](#iterator-protocol)
@@ -1967,6 +1986,15 @@ The layer that defines public abstractions exposed by the language. It specifies
 
 - **Source:** `../how/architecture/ARCHITECTURE.md` § Standard Library
 - **See also:** [Architecture](#architecture), [Core Language](#core-language), [Implementation Strategy](#implementation-strategy)
+
+### Step Totality
+
+**Research hypothesis.** Every valid `next()` call on a reachable
+iterator state terminates with `Some(value)` or `None`. An infinite
+counter can satisfy this guarantee.
+
+- **Source:** [Effect Footprint E7.2.3.2](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
+- **See also:** [Totality](#totality), [Finite Traversal](#finite-traversal)
 
 ### Structural Equality
 
