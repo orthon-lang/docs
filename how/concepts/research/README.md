@@ -146,6 +146,9 @@ proposals:
 
 ## Types and Semantics Review Priorities for v0.1
 
+The [Boolean Semantics](essential/BOOLEAN_SEMANTICS.md) hypothesis examines
+the two values of Bool, strict conditions, short-circuit evaluation and
+the facts available on each control-flow path.
 The [Integer Semantics](essential/INTEGER_SEMANTICS.md) hypothesis compares
 portable fixed-width and arbitrary-precision models for `Int`, with review
 questions for overflow, division, conversions, and inclusive range cardinality.
