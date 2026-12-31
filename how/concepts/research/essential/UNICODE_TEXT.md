@@ -6,7 +6,9 @@
 
 A parser consumes one Unicode scalar at a time. A network frame prefixes its payload with an octet count. An editor deletes a whole accent-bearing letter in one keystroke. For the letter formed by U+0065 followed by U+0301, the three answers are **two scalars, three UTF-8 bytes, and one extended grapheme cluster**. An integer position obtained for one operation cannot be passed unchanged to the other two.
 
-Use scalars as the elements of immutable `String`. Make `Char` the checked scalar type and extended grapheme clusters a standard-library view of text. Let the receiver determine the element unit for length, indexing, slicing, and iteration together. Parsers can traverse scalars directly and editors can select the segmentation rule. The [bytes hypothesis](BYTES.md) defines the octets at the encoding boundary.
+**Grapheme view — LOCKED for this hypothesis.** Expose extended grapheme clusters through a standard-library view of `String`. Editors can select whole clusters without adding a primitive `Grapheme` type.
+
+The candidate scalar model uses immutable `String` with checked `Char` elements. The receiver determines the element unit for length, indexing, slicing, and iteration together. Parsers can traverse scalars directly. The [bytes hypothesis](BYTES.md) defines the octets at the encoding boundary.
 
 ## Standards and their boundaries
 
