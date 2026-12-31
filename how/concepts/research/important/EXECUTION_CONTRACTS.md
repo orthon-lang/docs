@@ -32,7 +32,12 @@ count(n, acc) -> result
 | `effects` | Permitted observable actions or computational effects |
 | `guarantees` | Properties maintained during execution, including resource bounds |
 
-The accepted Contracts model already provides `requires` and `ensures`. A separate `guarantees` category and a unified declaration system remain hypotheses. `effects none` illustrates a category, not an accepted effect vocabulary; reconcile it with Effect Footprint before adding a declaration mechanism.
+The accepted Contracts model already provides `requires` and `ensures`.
+The [Effect Footprint review](../essential/EFFECT_FOOTPRINT.md#static-guarantees-and-existing-contracts)
+places verified properties in the type system. Under that research
+decision, `guarantees` could group explicit requirements. The spelling
+and the meaning of a stack bound remain open. The example uses
+`effects none` provisionally.
 
 Compare a dedicated `@tailrec`, inference only, `ensures stack: constant`, and `guarantees stack: constant`. A stack bound concerns execution throughout the call, rather than an ordinary exit predicate. Tail position is a structural property, not itself a side effect.
 
@@ -96,10 +101,9 @@ Initial application of the [Decision Pipeline](../../../process/DECISION_PIPELIN
 
 [Effect Footprint E7.2.3.2.1](../essential/EFFECT_FOOTPRINT.md#guarantees-of-lazy-combinators)
 selects inference and statically checked promises for lazy adapters in
-research. [E7.2.3.2.2](../essential/EFFECT_FOOTPRINT.md#static-guarantees-and-existing-contracts)
-asks whether a separate mechanism is necessary. Compare a bound on
-future iterator requests with a bound on stack use during a call.
-The adapter decision leaves stack guarantees and their syntax open.
+research. Compare a bound on future iterator requests with a bound on
+stack use during a call. Before exposing a stack guarantee through a
+signature, establish its scope, verification and substitution rules.
 
 - [H1 — Tail Recursion Elimination (TRE)](TAIL_RECURSION_ELIMINATION.md)
 - [H2 — Proper Tail Calls (PTC)](PROPER_TAIL_CALLS.md)

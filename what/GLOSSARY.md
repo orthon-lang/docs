@@ -1987,6 +1987,16 @@ The layer that defines public abstractions exposed by the language. It specifies
 - **Source:** `../how/architecture/ARCHITECTURE.md` § Standard Library
 - **See also:** [Architecture](#architecture), [Core Language](#core-language), [Implementation Strategy](#implementation-strategy)
 
+### Static Guarantee
+
+**Research hypothesis.** A property of an operation or value that the
+type system verifies and makes available to clients independently of
+the runtime assertion policy. The compiler can infer the property or
+check an explicit requirement against the implementation.
+
+- **Source:** [Effect Footprint E7.2.3.2.2](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#static-guarantees-and-existing-contracts)
+- **See also:** [Type System](#type-system), [Totality](#totality), [Contract (Design by Contract)](#contract-design-by-contract)
+
 ### Step Totality
 
 **Research hypothesis.** Every valid `next()` call on a reachable

@@ -726,14 +726,43 @@ uses that require it. Apply the mandatory proof rules in every build.
 
 ### Static guarantees and existing contracts
 
-**E7.2.3.2.2 — open.** Can the type system, effect bounds and existing
-contract clauses carry these obligations? Test a relation on a successful
-return, termination of the call itself and a bound on future requests
-to a returned iterator. Compare the [execution contract hypothesis](../important/EXECUTION_CONTRACTS.md#alternatives-to-investigate)
-for a stack bound throughout a call. What must survive when runtime
-assertions are disabled? Keep the need for a semantic rule separate
-from its [spelling](../../../syntax/README.md#decision-queue). The
-minimum set of expressible relations remains open.
+**E7.2.3.2.2 — LOCKED by the author in this hypothesis, 2026-12-31.**
+Option C integrates [static guarantees](../../../../what/GLOSSARY.md#static-guarantee)
+about operations and values into the type system. Include verified
+properties and their dependencies in the public interface. Each property
+retains its own meaning and rules for inference, verification, composition
+and substitution. Authors can require a guarantee explicitly. Reject an
+unproved promise at its definition.
+
+| Obligation | Evidence available to a client |
+|---|---|
+| A result is nonnegative on successful return | An `ensures` clause describes the relation. Using it as mandatory static evidence requires an independent proof that holds in every build. |
+| A call returns a defined result for each input in its domain | Check totality under E7.2.3. A postcondition alone says nothing about a call that never returns. |
+| A returned iterator can yield at most N values | Carry the verified bound on the result. Checking it by draining the iterator would consume the value. |
+| An operation excludes dynamic allocation | Use its effect bound, including checks under E7.2.2.1. |
+
+Keep [preconditions, postconditions](../../../../what/concepts/CONTRACTS.md#function-contracts)
+and [invariants](../../../../what/concepts/CONTRACTS.md#type-invariants) in
+their existing roles. The compiler checks their admissibility. An
+assertion that the build can omit cannot by itself justify a mandatory
+static conclusion. Access and ownership retain their own checks.
+
+Extending postconditions alone would miss termination. A second
+universal specification language would duplicate existing obligations.
+`guarantees` remains a possible [spelling](../../../syntax/README.md#decision-queue)
+for grouping requirements. This choice leaves the feasibility of
+[stack and other resource bounds](../important/EXECUTION_CONTRACTS.md#open-questions)
+open.
+
+### Extensibility of static properties
+
+**E7.2.3.2.3 — open.** Can a library give a name to the combination
+of step totality and an output bound of 100? Compare that definition
+with introducing a new fact about element ordering and a new rule for
+proving it. What may users and the standard library define while
+preserving independent checking and termination of the checker? Check
+the boundary with [type-level computation](../../../decision_records/architecture/EDR-046-type-level-computation.md#decision).
+The minimum set of expressible relations remains open.
 
 ### Review queue
 
@@ -763,7 +792,8 @@ minimum set of expressible relations remains open.
 | E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | LOCKED · C. Infer and export totality using T1–T7. Check explicit requirements. |
 | E7.2.3.2 | How can the checker establish progress and termination of lazy traversals? | LOCKED · C. Infer cardinality bounds and step totality independently and compose them. |
 | E7.2.3.2.1 | How do libraries express and verify conditional guarantees for lazy combinators? | LOCKED · C. Infer and export dependencies. Verify explicit promises under the same rules for all libraries. |
-| E7.2.3.2.2 | Do static guarantees need a separate mechanism beyond contracts, effect bounds and types? | Current |
+| E7.2.3.2.2 | Do static guarantees need a separate mechanism beyond contracts, effect bounds and types? | LOCKED · C. Integrate verified properties into the type system. Spelling remains open. |
+| E7.2.3.2.3 | Which static properties and proof rules can libraries and users define? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules
