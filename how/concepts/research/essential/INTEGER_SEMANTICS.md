@@ -470,8 +470,8 @@ that the `Float` operand excludes NaN nor a `Result`. In particular,
 [ordering precondition](#ordering-integers-and-float-values).
 
 This proposal requires amending [EDR-017, compliance rule 5](../../../decision_records/architecture/EDR-017-equality.md#compliance)
-before acceptance. Equality between two NaNs belongs to the
-[Float review](NON_INTEGER_NUMBERS.md#equality-of-two-nans).
+before acceptance. The [Float hypothesis](NON_INTEGER_NUMBERS.md#equality-of-two-nans)
+distinguishes structural and numerical equality for a NaN compared with itself.
 Equality involving infinities remains open.
 
 ### Ordering integers and Float values

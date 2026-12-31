@@ -64,19 +64,35 @@ The notation below illustrates values and operations in pseudocode. All surface 
 
 ### Equality of two NaNs
 
-**Open.** Should `NaN === NaN` return `true` while `NaN == NaN` returns
-`false`? Compare this split with a single rule for both operators and
-with the current [exclusion of NaN equality](../../../decision_records/architecture/EDR-017-equality.md#compliance).
-Test a value against itself, two NaNs with different payloads, a record
-containing NaN and lookup of a previously inserted NaN key. Compare
-bit equality with treating all NaNs as one class for keys.
+Given a single stored `Float` value `x` that is NaN, consider these
+comparisons in pseudocode.
 
-NaN self-inequality breaks reflexivity. It does not by itself violate
+```text
+x === x              // true
+x == x               // false
+(42, x) === (42, x)  // true
+```
+
+**Option C — LOCKED in this hypothesis.** `NaN === NaN` returns `true`
+for the same NaN value. Structural equality remains reflexive, including
+when a compound value contains NaN. Numerical equality for `Float` returns
+`false` whenever either operand is NaN, so `NaN == NaN` returns `false`.
+Using one answer for both operators would sacrifice either structural
+reflexivity or numerical self-inequality. The [mixed integer rule](INTEGER_SEMANTICS.md#equality-between-an-integer-and-nan)
+still gives `false` for both equality operators.
+
+**Open.** Do distinct NaN encodings form one structural equivalence class?
+Vary the sign, diagnostic payload and quiet or signaling status independently.
+Check the effect on record comparison and on lookup of a previously
+inserted key. Review key equality and hashing separately.
+
+**Review dependency.** Amend the [exclusion of NaN equality](../../../decision_records/architecture/EDR-017-equality.md#compliance)
+before acceptance. Numerical self-inequality breaks reflexivity. It does not by itself violate
 transitivity. Reconcile the rationale in [Equality](../../../../what/concepts/EQUALITY.md#nan)
 before acceptance. Also reconcile the [operator fallback](../../../../what/concepts/EQUALITY.md#model-what)
 with the [glossary entry](../../../../what/GLOSSARY.md#value-equality),
-which describes the reverse direction. The distinction matters if
-`Float` defines `==` separately from structural equality.
+which describes the reverse direction. The `Float` definition of `==`
+must preserve the independent structural rule for `===`.
 
 ## Implementation alternatives and review evidence
 
