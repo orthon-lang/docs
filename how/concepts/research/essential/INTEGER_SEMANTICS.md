@@ -451,7 +451,28 @@ therefore requires them to be structurally equal to each other.
 describes floating-point equality broadly as unavailable through core
 operators. Its [compliance rule 5](../../../decision_records/architecture/EDR-017-equality.md#compliance)
 specifically excludes NaN equality. Reconcile these scopes before accepting
-the finite rule. Equality involving infinities or NaN remains open.
+the finite rule.
+
+### Equality between an integer and NaN
+
+**Option B — LOCKED in this hypothesis.** For any `i` of type `Int`,
+`Int<n>` or `Uint<n>`, the following comparisons return `Bool` directly.
+
+| Expression | Reversed operands | Result |
+|---|---|---|
+| `i == NaN` | `NaN == i` | `false` |
+| `i === NaN` | `NaN === i` | `false` |
+| `i != NaN` | `NaN != i` | `true` |
+
+NaN represents no integer. These comparisons require neither proof
+that the `Float` operand excludes NaN nor a `Result`. In particular,
+`i != x` can hold when `x` is NaN, so it cannot discharge the
+[ordering precondition](#ordering-integers-and-float-values).
+
+This proposal requires amending [EDR-017, compliance rule 5](../../../decision_records/architecture/EDR-017-equality.md#compliance)
+before acceptance. Equality between two NaNs belongs to the
+[Float review](NON_INTEGER_NUMBERS.md#equality-of-two-nans).
+Equality involving infinities remains open.
 
 ### Ordering integers and Float values
 
@@ -1052,7 +1073,7 @@ contracts and do not establish surface syntax.
 | 4 | How does integer division establish a nonzero divisor? | Ordinary division requires static proof, including flow-sensitive evidence. Checked application of the same operation reports `DivisionByZero` on rejection. v0.1 omits a built-in `NonZero` type. Review the [library type and predicate reuse](#nonzero-evidence) separately. |
 | 5 | When are literals assigned a base type and checked for fit? | [Infer the contextual type](#integer-literals-in-generic-calls) when unambiguous, otherwise default an unconstrained integer literal to `Int`. Check representability and track the known value separately. [Compare all argument positions](#overload-resolution-across-multiple-arguments) for dominance. Lexical forms remain open. |
 | 6 | How do required constants and optional folding differ? | Both preserve ordinary integer semantics and check fit at entry to a bounded type. A checked constructor application can produce a constant error value of type `Result`. Exhausting the budget for a required constant produces a separate compile-time diagnostic. Optional folding may be skipped. |
-| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports [structural equality](#structural-equality-with-finite-float-values), semantic equality and ordering without rounding. [Mixed ordering](#ordering-integers-and-float-values) requires proof of `!isNaN(x)` or checked application. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
+| 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports [structural equality](#structural-equality-with-finite-float-values), semantic equality and ordering without rounding. [An integer and NaN](#equality-between-an-integer-and-nan) compare unequal under both equality operators. [Mixed ordering](#ordering-integers-and-float-values) requires proof of `!isNaN(x)` or checked application. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
 | 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. FFI constructor exposure, formatting limits, and JSON exactness remain open. RFC 8259 identifies a widely interoperable integer range of `[-(2^53)+1, (2^53)-1]`. [RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6) |
@@ -1069,6 +1090,7 @@ These are semantic discriminators. The expressions below are pseudocode.
 | Compare `Int<8>(5)`, `Byte(5)` and `Int(5)` pairwise, then compare `Int<8>(-1)` with `Uint<8>(255)` | Both `===` and `==` return true for every pair of fives and false for the last pair in either operand order. |
 | Compare `-0.0`, integer `0` and `0.0` pairwise, then compare integer `9007199254740993` with binary64 `9007199254740992.0` | Every pair of zeros is structurally equal. The last pair is structurally unequal in either order. |
 | Check `i < x` and `x > i` for any integer `i` | Both checked forms return `Ok(true)` for positive infinity, `Ok(false)` for negative infinity and `Error(Unordered)` for NaN. Both ordinary forms accept known infinities and reject known NaN. |
+| Enter a branch guarded only by `i != x` for integer `i` and unknown `x: Float` | Accept the guard as `Bool`. Reject ordinary `i < x` inside the branch because `x` may still be NaN. |
 | Reinterpret each signed minimum and unsigned maximum twice at each supported width | Recover both the original value and its static type. For `b: Byte = 255`, `as_signed(b)` yields `Int<8>(-1)` even when the result is then widened to `Int<16>`. |
 | `x * x - (x - 1) * (x + 1)` for `x: Int` equal to `10^12` | Both products exceed 64 bits. Every intermediate has type `Int`, and the exact result is `1` without a cast. |
 | `MAX + 1`, `MIN - 1`, `-MIN`, `abs(MIN)` | Default and explicit variants, diagnostics in required constant contexts, and invariant runtime behavior across strategies. |
