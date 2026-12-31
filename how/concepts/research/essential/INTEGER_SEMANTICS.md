@@ -4,7 +4,7 @@
 >
 > Candidate semantics for `Int` and related integer types in Orthon v0.1.
 > **Review status:** Research complete. The author confirmed the
-> [decision summary](#decision-summary). [Teach-back](#teach-back) is pending.
+> [decision summary](#decision-summary) and completed the [teach-back](#teach-back).
 > Formal acceptance and human sign-off remain pending.
 > Use the [concept template](../../../templates/_concept.md) for formal design review.
 
@@ -60,11 +60,17 @@ The author confirmed that the [Decision Summary Check](../../../process/ONE_QUES
 matches the intended design. The [review dependencies](#decision-pipeline-and-review-dependencies)
 remain open for formal design review.
 
-**Awaiting the author's explanation.** A counter sums a stream of
-`Uint<8>` values and writes the total to a `Uint<16>` field. Explain
-the roles of the programmer and compiler when the stream has at most
-100 elements and when its length has no known upper bound. Include
-the effect of the `Static` strategy.
+**Teach-back completed.** The author distinguished the exact `Int` sum
+from the proof needed to store it in `Uint<16>`. At most 100 `Uint<8>`
+values sum to at most 25,500. A proof of this bound permits direct entry.
+Without proof of fit, the caller explicitly requests Checked Application
+of the destination constructor.
+
+The author confirmed that an unproven memory budget under `Static` is a
+compile-time error. For an unbounded stream, checking the final conversion
+cannot bound the memory needed to accumulate the sum. Actual memory
+exhaustion is a [separate resource failure](ALLOCATION_FAILURE_BOUNDARY.md)
+distinct from `PROGRAM_ERROR`.
 
 ## Evidence from other languages
 
