@@ -3,6 +3,8 @@
 > **Status: RESEARCH HYPOTHESIS** · 2026-12-19 · Essential tier
 >
 > Candidate semantics for `Int` and related integer types in Orthon v0.1.
+> **Review status:** [Decision summary](#decision-summary) ready for author
+> review. Formal acceptance and human sign-off remain pending.
 > Use the [concept template](../../../templates/_concept.md) for formal design review.
 
 ## Problem
@@ -20,6 +22,40 @@ Integer semantics is therefore foundational. This research covers the integer
 value model, operations, literals, conversions, and their boundaries. Operator
 spelling, general floating-point semantics, and full ABI design are separate
 review topics.
+
+## Decision summary
+
+The v0.1 integer review covers the following contracts.
+
+- **Values.** Signed `Int` has arbitrary precision. The implementation
+  may use one or more words. `Int<n>` and `Uint<n>` are distinct static
+  types for 8, 16, 32 and 64 bits. `Byte` aliases `Uint<8>`. Width
+  determines a range and word operations. Codecs and ABIs define layout.
+- **Operations.** Ordinary integer arithmetic returns exact `Int`.
+  Division truncates toward zero with a matching remainder. Euclidean
+  division, wrapping, saturation and finite-word operations are explicit.
+  Ordinary right shift rounds down. Constants follow the same rules.
+- **Admission.** Prove the operation's condition from the type, known
+  value or stable local facts. Otherwise request Checked Application
+  on that operation. Narrowing uses the destination constructor.
+  Constrained types preserve their invariants in every build and define
+  their own arithmetic.
+- **Typing.** An unambiguous context can type a literal. Otherwise it
+  defaults to `Int`. Track its known value separately. Resolve overloads
+  across all arguments and diagnose ambiguity. Operand types determine
+  arithmetic before result conversion.
+- **Numeric boundaries.** Compare integer values exactly. Mixed arithmetic
+  requires exact conversion of the integer to `Float`. Mixed equality is
+  total. Mixed ordering requires a non-NaN operand or checked application.
+  External input must establish the destination invariant.
+- **Collections and resources.** Prove one-based access bounds or check
+  the same operation. Preserve view lifetimes. Lazy ranges have exact
+  lengths and add no allocation beyond the equivalent arithmetic.
+  Under `Static`, a missing memory bound rejects ordinary computation.
+
+The next step is the [Decision Summary Check](../../../process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check).
+The [review dependencies](#decision-pipeline-and-review-dependencies)
+remain visible for formal design review.
 
 ## Evidence from other languages
 
@@ -737,59 +773,23 @@ and exposure of that operation belong to FFI review.
 
 ### JSON integer precision
 
-**Option D — LOCKED in this hypothesis (8.3.1).** The
-[standard library JSON codec](../../../../what/concepts/DERIVE_SERIALIZATION.md)
-uses one encoding per integer field. The choice applies to `Int`,
-`Int<n>` and `Uint<n>`. The codec never switches between a JSON number
-and a string based on the value, and never silently rounds an integer.
-
-| Encoding | JSON for 42 | JSON for 9007199254740993 | Contract |
-|---|---|---|---|
-| `SafeNumber` (default) | `42` | Encoding error | Emit a number only in the inclusive range `[-9007199254740991, 9007199254740991]`. |
-| `DecimalString` (explicit) | `"42"` | `"9007199254740993"` | Emit the exact decimal integer as a string for every value. |
-| `ExactNumber` (explicit) | `42` | `9007199254740993` | Emit the exact integer as a number when the receiver agrees to preserve the required precision. |
-
-`SafeNumber` uses the interoperable interval from
-[RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6).
-It rejects both `2^53` and `-2^53` even though binary64 represents
-those individual values exactly. A static range proof can eliminate
-the check. Otherwise the encoder checks the value before emitting it.
-[RFC 7493 §2.2](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.2)
-recommends strings for exact interchange beyond the interoperable range.
+**Option D — LOCKED in this hypothesis (8.3.1).** Preserve the exact
+integer or report failure. The [JSON codec](../important/DERIVE_SERIALIZATION.md#json-integer-precision)
+defaults to `SafeNumber` within ±(2^53 − 1). A field may explicitly use
+`DecimalString` or `ExactNumber`. Its representation stays fixed across values.
 
 ### Decoding JSON integers
 
-**Option B — LOCKED in this hypothesis (8.3.2).** The field's encoding
-determines which JSON token the decoder accepts. The following cases
-target `Int` and assume sufficient parsing resources.
+**Option B — LOCKED in this hypothesis (8.3.2).** [Numeric fields](../important/DERIVE_SERIALIZATION.md#decoding-json-integers)
+require an exactly integral value without intermediate rounding.
+`DecimalString` requires decimal integer text. Enforce the codec and
+destination ranges independently.
 
-| JSON input | `SafeNumber` | `ExactNumber` | `DecimalString` |
-|---|---|---|---|
-| `42`, `42.0`, `4.2e1`, `420e-1` | 42 | 42 | Reject |
-| `"42"` | Reject | Reject | 42 |
-| `"42.0"`, `"4.2e1"` | Reject | Reject | Reject |
-| `42.0000000000000001` | Reject | Reject | Reject |
-| `9007199254740993` | Reject | 9007199254740993 | Reject |
-| `"9007199254740993"` | Reject | Reject | 9007199254740993 |
-
-`SafeNumber` and `ExactNumber` accept JSON numbers whose exact decimal
-value is integral after applying the exponent. Determine this from the
-input digits and exponent without rounding through `Float`. `SafeNumber`
-also enforces the [interoperable range](#json-integer-precision).
-
-`DecimalString` accepts only JSON strings containing a decimal integer
-written directly in digits, with a minus sign for negative values.
-A decimal point or exponent lies outside this field format. For example,
-`"4.2e1"` could be evaluated exactly, but accepting it would require
-readers of an integer string to support scientific notation.
-
-All modes enforce the destination range for `Int<n>` and `Uint<n>`
-and the configured parsing limits. Keep the input token kind intact.
-The decoder never falls back to another mode on rejection.
-
-**Next (8.3.3).** Which failures should callers be able to distinguish
-in the [standard library deserialization result](../../../../what/concepts/DERIVE_SERIALIZATION.md#model-what)?
-Review resource and formatting limits in 8.3.4.
+**Option C — LOCKED in this hypothesis (8.3.3).** Deserialization returns
+`Result<T, SerializeError>`. Compose general and integer-specific failures
+through Error Union. The [serialization review](../important/DERIVE_SERIALIZATION.md#deserialization-errors)
+owns the error representation, payloads and resource limits. Preserve the
+distinction between exceeding a resource limit and exceeding a type's range.
 
 ### Integer equality
 
@@ -1132,11 +1132,10 @@ On an explicit word, one-bit count counts only its `n` bits.
 
 ## Decision questions and alternatives
 
-Resolve the value model and failure contract first. The remaining choices use
-those two decisions as inputs. The operation names below describe candidate
-contracts and do not establish surface syntax.
+The table records the working decisions and the checks for formal review.
+Operation names are provisional.
 
-| Order | Question to close | Alternatives and evidence to collect |
+| Order | Design question | Research decision and review evidence |
 |---|---|---|
 | 1 | What range and identity does default `Int` have? | One signed arbitrary-precision `Int` covers both single-word and multiword values in the v0.1 hypothesis. Compare implementation costs on 32-bit and 64-bit targets. |
 | 2 | Which bounded integer types belong in v0.1? | Signed `Int<n>` and unsigned `Uint<n>` are distinct static types at widths 8, 16, 32, and 64. [Byte](#byte-identity) is a transparent standard-library alias for `Uint<8>`. |
@@ -1147,7 +1146,7 @@ contracts and do not establish surface syntax.
 | 7 | Which conversions and comparisons are legal? | Assignment, arguments, and return allow direct integer conversion when the proven source value set fits the destination range. Otherwise require checked application of the explicit destination constructor. Integer arithmetic aligns typed operands only by containment or explicit conversion to `Int`. [Both equality operators](#integer-equality) and ordering compare exact integer values across integer types. [Comparison with a finite Float](#comparing-integers-with-finite-float-values) supports [structural equality](#structural-equality-with-finite-float-values), semantic equality and ordering without rounding. An integer compares unequal to [NaN](#equality-between-an-integer-and-nan) and [both infinities](#equality-between-an-integer-and-infinity) under both equality operators. [Mixed ordering](#ordering-integers-and-float-values) requires proof of `!isNaN(x)` or checked application. Typed integer overloads prefer exact matches and then a unique most specific applicable candidate. Literal overloads filter by fit and prefer `Int` when it selects a unique candidate. [Word reinterpretation](#word-reinterpretation) changes signedness at the source width. [Integer to Float](#integer-to-float-conversion) and [Float to Int](#float-to-int-conversion) conversions require proof of exactness or checked construction. Rounding is explicit. [Mixed arithmetic](#mixed-integer-and-float-arithmetic) requires proof of exact integer conversion and returns `Float`. |
 | 8 | How do bit operations handle width and counts? | Ordinary masks and complement use infinite sign extension. Explicit word complement inverts all bits and preserves the word type. Ordinary shifts return `Int` and require `k >= 0`. Explicit word shifts require `0 <= k < n`, discard bits beyond the word boundary, and preserve the operand type. Logical right shift of negative values and rotation require explicit width. Rotation requires `k >= 0` and uses `k mod n`. Leading-zero count requires width. On `Int`, trailing-zero count requires a nonzero value and one-bit count requires a nonnegative value. Without the relevant proof, request checked application of that operation. |
 | 9 | What do `len`, indexing, and range iteration guarantee? | Direct indexing uses `Int` and requires proof of one-based bounds for the specific collection. Otherwise request checked application of the same `@get` member. Length and termination use exact `Int` arithmetic, and negative steps start at the upper bound. Lazy iteration adds no dynamic allocations beyond equivalent `Int` arithmetic. Under `Static`, prove the memory budget before execution. Amend the accepted Range guarantee during concept review. |
-| 10 | What crosses a binary, FFI, or serialization boundary? | Explicit decoders and ABI adapters establish the destination invariant. Codecs define byte counts and byte order. The applicable ABI defines external layout and alignment. External text parsing requires a finite input limit and distinguishes limit exhaustion from a destination range error. [JSON encoding](#json-integer-precision) defaults to `SafeNumber`. Select `DecimalString` or `ExactNumber` explicitly. [Decoding](#decoding-json-integers) checks exact integrality for numbers and decimal integer syntax for strings. FFI constructor exposure, error details and formatting limits remain open. |
+| 10 | What crosses a binary, FFI, or serialization boundary? | Decoders and ABI adapters establish destination invariants. The codec or ABI determines the external layout. Preserve exact values or report failure. [Deserialization](#decoding-json-integers) distinguishes resource limits from range errors. Review unchecked FFI access and codec details separately. |
 | 11 | Which guarantees apply to the embedded and high-performance strategies? | Under `Static`, ordinary exact computation requires a proven memory budget. A missing proof is a compile-time error. A fixed-workspace operation with `Result` remains a separate candidate. Keep cost promises separate from value semantics. |
 | 12 | What belongs in the core, standard library, and syntax pipeline? | Put type and evaluation guarantees at the language boundary. Compare library operations and type wrappers before adding primitive operations. For each future symbol, supply the equivalent named function and its full behavior. Review any `*` or other glyph collision through the [syntax pipeline](../../../SYNTAX_PIPELINE.md). |
 
@@ -1186,10 +1185,29 @@ prototype.
 ## Decision Pipeline and review dependencies
 
 The [Decision Pipeline entry](../../../gates/DECISION_LOG.md#entry-integer-semantics-decision-pipeline)
-records all ten answers. Continue the v0.1 concept review with exact `Int`
-and separately typed bounded integers. The language design gate remains
-open. The following dependencies concern accepted contracts and must be
-resolved before convergence.
+records all ten answers. The [language design gate](../../../gates/_language-design.md)
+remains open. Reconcile the accepted rules for [literal inference](#integer-literals-in-generic-calls)
+(C-005), [constrained construction](#constrained-type-construction) (C-008),
+[mixed equality](#structural-equality-with-finite-float-values) (EDR-017),
+indexing, views and ranges before formal acceptance.
+
+### Separate reviews
+
+Keep the following work outside the integer decision queue. Reopen an
+integer decision only when a dependent contract changes an observable
+value, a proof obligation, a failure outcome or a resource guarantee.
+
+- [Serialization](../important/DERIVE_SERIALIZATION.md#deserialization-errors)
+  owns codec errors and parsing and formatting budgets. Review unchecked
+  FFI construction against [C-010](../../../../what/CONFLICT_REGISTRY.md#open-conflicts)
+  and [EDR-077](../../../decision_records/architecture/EDR-077-reject-dynamic-typing.md)
+  before exposing it. The adapter must establish the destination invariant.
+- [Natural numbers](../important/NATURAL_NUMBERS.md), [non-integer numbers](NON_INTEGER_NUMBERS.md)
+  and [key equality and hashing](NON_INTEGER_NUMBERS.md#equality-and-hashing-for-collection-keys)
+  own their wider type and library contracts.
+- [Allocation failure](ALLOCATION_FAILURE_BOUNDARY.md) and [effects](EFFECT_FOOTPRINT.md)
+  own resource failure handling and effect propagation. Keep concrete
+  spellings in the [syntax queue](../../../syntax/README.md#decision-queue).
 
 ### Indexing compatibility
 
