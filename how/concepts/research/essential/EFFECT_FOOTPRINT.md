@@ -4,7 +4,7 @@
 > Home: `how/concepts/research/essential/` — semantic bedrock tier.
 > Registered in the `how/concepts/research/README.md` tier table (2026-08-17).
 >
-> **Last updated:** 2026-12-30
+> **Last updated:** 2026-12-31
 >
 > **Related:** `EXCLUSIVE_DECLARATIONS.md`, `CLOSURE_CAPTURE.md` (EDR-081),
 > `FRAME_CONDITIONS.md`, `IDENTITY_BASED_SAFETY.md`,
@@ -584,16 +584,47 @@ each effect within the single bound.
 
 ### Failure and termination of contract checks
 
-**E7.2.3 — open.** Must an optional condition produce a Boolean for
-every reachable input, including those on which it should be false?
-Compare [guarded division](INTEGER_SEMANTICS.md#nonzero-evidence), a
-helper whose precondition may fail and a recursive predicate with an
-empty effect bound under [E5.5](#recursive-calls). Include a cycle
-through a helper's own contract. Which cases require static rejection?
-Compare a false condition with failure to evaluate it under decision 22
-of [proposed EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md#decision).
-Keep [mandatory admission and optional assertions](CHECKED_APPLICATION.md#boundaries-with-accepted-rules)
-distinct.
+**E7.2.3 — LOCKED by the author in this hypothesis, 2026-12-31.** Option B
+requires static proof of [totality](../../../../what/GLOSSARY.md#totality)
+for every `requires`, `ensures` and `invariant` expression under every
+enforcement policy. On each input that can reach the check, evaluation
+must be defined, terminate and yield a `Bool`. This includes inputs that
+violate the condition. Purity and resource safety remain separate checks.
+
+| Condition or operation | Required evidence |
+|---|---|
+| `x / y > 0` | Establish a [nonzero divisor](INTEGER_SEMANTICS.md#nonzero-evidence) on every path reaching the division. |
+| `y != 0 and x / y > 0` | With short-circuit evaluation and stable inputs, the guard proves the division safe. Zero yields `false`. |
+| A helper with a precondition | Establish the precondition at the call. An optional assertion alone supplies no mandatory guarantee. |
+| A checked operation returning a recoverable error | Handle every reachable outcome within the predicate. The author decides what each outcome means for the condition. |
+| A loop or recursive call | Prove termination, including cycles through nested checks. An empty [recursive effect bound](#recursive-calls) gives no such proof. |
+
+Check all potentially executed operations transitively, including
+callbacks and cleanup. A predicate that calls itself with unchanged
+arguments through its own precondition fails this check even if its body
+immediately returns. Ordinary functions outside this use retain their
+existing rules. Keep [mandatory admission and optional assertions](CHECKED_APPLICATION.md#boundaries-with-accepted-rules)
+distinct. Platform failures retain their existing classification.
+
+A predicate returning `false` has successfully evaluated a violated
+condition. Reject a predicate whose evaluation cannot be proved total,
+even if it would finish in practice. Runtime diagnostics cannot prevent
+divergence, and a timeout can interrupt a valid computation. Reconcile
+this static rejection with the separate runtime diagnostic for a failed
+evaluation in decision 22 of [proposed EDR-098](../../../decision_records/architecture/EDR-098-trait-contract-unification.md#decision)
+before acceptance.
+
+### Minimum evidence for termination
+
+**E7.2.3.1 — open.** Which proofs must every compiler recognize, and
+when does an author need to state a guarantee? Compare a finite array
+traversal with an iterator whose individual steps terminate but which
+may yield forever. Test structural recursion, a guarded decreasing
+integer and a cycle with no progress. Check what an [importing client](../../../../what/TYPE_SYSTEM.md#checking-a-program)
+can establish through a public helper, callback or trait operation.
+Keep [local evidence](CHECKED_APPLICATION.md#minimum-static-evidence)
+distinct from optional optimization. The [syntax queue](../../../syntax/README.md#decision-queue)
+tracks the provisional spelling if an explicit guarantee is needed.
 
 ### Review queue
 
@@ -619,7 +650,8 @@ distinct.
 | E7.2.1 | Which visible guarantees establish purity in a condition? | LOCKED · B. Derive observational purity and check resource limits separately. |
 | E7.2.2 | When may an optional contract check allocate? | LOCKED · C. Require sufficient storage and preserve the program's resource guarantees. |
 | E7.2.2.1 | Do optional checks contribute to the public effect bound? | LOCKED · B. Include potential resource effects under every enforcement policy. |
-| E7.2.3 | How do other failures and nontermination affect optional checks? | Current |
+| E7.2.3 | How do other failures and nontermination affect optional checks? | LOCKED · B. Require static proof of totality on every reachable input. |
+| E7.2.3.1 | Which termination proofs are mandatory and when must authors state a guarantee? | Current |
 
 **Exit criteria.** A client can determine permitted external effects from
 the visible contract across direct and indirect calls. Check the rules

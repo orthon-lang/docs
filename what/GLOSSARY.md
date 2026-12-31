@@ -2085,6 +2085,16 @@ let state = take(counter)   # move the owned state out
 - **Source:** `../how/concepts/research/essential/EXECUTION_CONTEXT_INVOCATION.md` (EDR-085)
 - **See also:** [Execution Context](#execution-context), [Delegate](#delegate), [Await](#await)
 
+### Totality
+
+**Research hypothesis.** A computation is total on a given input domain
+if it is defined and terminates with a result for every input in that
+domain. A contract condition must yield a `Bool` on every input that can
+reach it. Both `true` and `false` are results.
+
+- **Source:** [Effect Footprint E7.2.3](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#failure-and-termination-of-contract-checks)
+- **See also:** [Contract (Design by Contract)](#contract-design-by-contract), [Checked Application](#checked-application)
+
 ### Trait
 
 A behavioural contract that types can implement. Traits define method signatures, associated types, and optionally provide default implementations. Traits support both static dispatch (via generics with `where T as Trait` bounds, monomorphised at compile time) and dynamic dispatch (via `dyn Trait`, vtable-based, opt-in).
