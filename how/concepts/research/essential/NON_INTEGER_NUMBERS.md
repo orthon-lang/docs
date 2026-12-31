@@ -81,10 +81,16 @@ Using one answer for both operators would sacrifice either structural
 reflexivity or numerical self-inequality. The [mixed integer rule](INTEGER_SEMANTICS.md#equality-between-an-integer-and-nan)
 still gives `false` for both equality operators.
 
-**Open.** Do distinct NaN encodings form one structural equivalence class?
-Vary the sign, diagnostic payload and quiet or signaling status independently.
-Check the effect on record comparison and on lookup of a previously
-inserted key. Review key equality and hashing separately.
+**Option A — LOCKED in this hypothesis.** All NaN encodings form one
+structural equivalence class. For any two NaNs `a` and `b`, `a === b`
+returns `true` regardless of sign, diagnostic payload or quiet versus
+signaling status. The rule applies recursively to fields, so
+`(42, a) === (42, b)` also returns `true`.
+
+Structural equality requires no physical normalization. An implementation
+may retain distinct encodings and compare by classification. Bitwise
+comparison would make record equality depend on diagnostic bits.
+Whether an operation preserves those bits is a separate contract.
 
 **Review dependency.** Amend the [exclusion of NaN equality](../../../decision_records/architecture/EDR-017-equality.md#compliance)
 before acceptance. Numerical self-inequality breaks reflexivity. It does not by itself violate
@@ -93,6 +99,20 @@ before acceptance. Also reconcile the [operator fallback](../../../../what/conce
 with the [glossary entry](../../../../what/GLOSSARY.md#value-equality),
 which describes the reverse direction. The `Float` definition of `==`
 must preserve the independent structural rule for `===`.
+
+### Equality and hashing for collection keys
+
+**Open.** [Generic bounds](../../../../what/concepts/GENERICS.md) make
+`==` and hashing available through `Eq` and `Hash`. [Dataclasses](../../../../what/concepts/DATACLASSES.md)
+illustrate structural equality and derived hashing for a point with
+`Float` fields. Which relation should a hash collection use for lookup,
+and how should it select a compatible hash?
+
+Test lookup with the original NaN, a different NaN encoding and a point
+containing NaN. Repeat with opposite signs of zero and with two records
+whose custom `==` compares only an identifier. If the collection treats
+two keys as equal, their hashes must agree under the same hashing policy.
+Also test a collision between unequal keys.
 
 ## Implementation alternatives and review evidence
 
