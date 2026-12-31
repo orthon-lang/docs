@@ -3,8 +3,9 @@
 > **Status: RESEARCH HYPOTHESIS** · 2026-12-19 · Essential tier
 >
 > Candidate semantics for `Int` and related integer types in Orthon v0.1.
-> **Review status:** [Decision summary](#decision-summary) ready for author
-> review. Formal acceptance and human sign-off remain pending.
+> **Review status:** Research complete. The author confirmed the
+> [decision summary](#decision-summary). [Teach-back](#teach-back) is pending.
+> Formal acceptance and human sign-off remain pending.
 > Use the [concept template](../../../templates/_concept.md) for formal design review.
 
 ## Problem
@@ -53,9 +54,17 @@ The v0.1 integer review covers the following contracts.
   lengths and add no allocation beyond the equivalent arithmetic.
   Under `Static`, a missing memory bound rejects ordinary computation.
 
-The next step is the [Decision Summary Check](../../../process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check).
-The [review dependencies](#decision-pipeline-and-review-dependencies)
-remain visible for formal design review.
+### Teach-back
+
+The author confirmed that the [Decision Summary Check](../../../process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
+matches the intended design. The [review dependencies](#decision-pipeline-and-review-dependencies)
+remain open for formal design review.
+
+**Awaiting the author's explanation.** A counter sums a stream of
+`Uint<8>` values and writes the total to a `Uint<16>` field. Explain
+the roles of the programmer and compiler when the stream has at most
+100 elements and when its length has no known upper bound. Include
+the effect of the `Static` strategy.
 
 ## Evidence from other languages
 
