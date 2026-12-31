@@ -96,6 +96,14 @@ the language transfers to every other part. (Ten principles in
 in the syntax. There is no implicit behavior to discover — for the
 programmer, and for the LLM, this eliminates the hallucination surface.
 
+**[Proposed principle](VISION.md#provable-properties-in-everyday-code).**
+Orthon draws on *proof-oriented programming* where ordinary code gives the
+compiler enough evidence to rule out meaningful classes of errors. We favor
+static guarantees that pay for their cost in the intended domain. Requiring
+every caller to supply a proof can make a simple input check needlessly
+expensive to express. Conversely, a runtime check cannot satisfy a contract
+that requires a static guarantee.
+
 **4. Intent over implementation.** The language expresses *what* the
 program does; the Implementation Strategy chooses *how* it executes.
 Both are explicit, at different layers.

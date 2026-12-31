@@ -112,6 +112,25 @@ language core.
 > executes. Both are explicit — at different layers. Intent without
 > control is aspiration; control without intent is ceremony.
 
+## Provable Properties in Everyday Code
+
+**Proposed principle (Tier 1).** Making correctness properties provable is
+a design goal in its own right. Orthon draws on *proof-oriented programming*
+to let the compiler establish useful guarantees from ordinary code. Programmers
+should rarely need to write proofs for everyday tasks.
+
+For example, iterating over the valid indices of a collection should give
+the compiler enough evidence to prove that each access is in bounds while
+the collection's size stays fixed. An index supplied by a user may require
+a runtime check. Where the contract allows that check, the programmer should
+be able to request it explicitly and handle failure. Where the contract
+requires static proof, missing evidence must remain a compile-time error.
+
+Choose which properties to prove by weighing the frequency and consequences
+of errors in the target domain against the cost of annotations, analysis time
+and rejection of valid programs. A stronger guarantee may justify extra work
+in a critical component. Keep that work local to the code that needs it.
+
 ## Semantic Abstraction of Computations
 
 Orthon aims to let programmers primarily express intent, the semantics
