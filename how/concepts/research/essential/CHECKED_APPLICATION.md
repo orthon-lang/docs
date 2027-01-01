@@ -548,8 +548,8 @@ ambiguities by the existing local inference rules before proving admission.
   survive every build policy. Postcondition and invariant failures remain
   outside this rule.
 - [Error handling](../../../../what/concepts/ERROR_HANDLING.md) exposes
-  failures of the body in its result. Review whether EDR-020 needs an
-  amendment to expose an admission error separately in the signature.
+  failures of the body in its result. The proposed [EDR-020 amendment](#explicit-fallibility)
+  exposes admission separately in the signature.
   A valid file path cannot prove that
   a read will succeed. Compare [nested results](#nested-results) with
   explicit composition at the caller's boundary.
@@ -760,11 +760,33 @@ formal amendment.
    [remains open](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration).
 5. **LOCKED for research — option A.** Apply the seven rules for
    [trait members](#trait-members). Keep the admission error fixed.
-6. **Next.** Verify explicit fallibility separately for admission and body failures.
+6. **LOCKED for research — option C.** Distinguish admission failure
+   from execution failure under [explicit fallibility](#explicit-fallibility).
+
+**Next.** Confirm the six decisions in the Decision Summary Check.
 
 The review is complete when callers can determine the application type
 and observable rejection from the public contract in every build, and
 the required amendments and compatibility cases are identified.
+
+### Explicit fallibility
+
+Proposed amendment to EDR-020. Every expected failure crossing an
+operation boundary must be visible in its public contract.
+
+- **Admission failure.** Recoverable preconditions declare the rejection
+  type `E` and how to construct it before body entry. Ordinary application
+  requires proof and yields the declared `R`. Checked application yields
+  `Result<R, E>` even with proof. No rejection executes the body.
+- **Execution failure.** The declared return type `R` exposes expected
+  failures of the admitted body. Admission proof never discharges them.
+  When `R` is `Result<T, F>`, checked application preserves
+  [both layers](#nested-results) as `Result<Result<T, F>, E>`, even if
+  `E` and `F` coincide. Only explicit composition may combine them.
+
+Keep compiler-enforced handling and the existing system error boundary.
+Checked application neither catches system errors nor turns invariant
+violations into recoverable rejections.
 
 ### Rejection expressions
 
@@ -797,7 +819,7 @@ If an accepted rule must change, pause the affected variant for amendment.
 
 | Area | What still needs agreement or evidence |
 |---|---|
-| [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md) and [contracts](#boundaries-with-accepted-rules) | Determine whether a visible rejection clause on `-> R` satisfies explicit fallibility or requires an amendment. Keep admission mandatory in every build and distinguish assertion violations and body failures. |
+| [EDR-020](../../../decision_records/architecture/EDR-020-error-handling.md) and [contracts](#boundaries-with-accepted-rules) | Validate the proposed amendments and obtain human sign-off. Verify mandatory admission across build policies and preserve handling of body failures. |
 | [Call typing](#one-call-form-under-review) and [traits](#function-values-and-traits) | Check ambiguous generic calls, overloads and exact nested result expectations. Verify inheritance of the entire clause, including payload and access obligations, through generic and dynamic dispatch across modules. |
 | [Evaluation](#application-and-evaluation) | Settle the order of omitted argument defaults relative to supplied arguments and admission. Check effects and early exits. |
 | [Integer Semantics](INTEGER_SEMANTICS.md#indexing-compatibility) | Reconcile separate fallible entry points with a single member. Check explicit result expectations on named and symbolic division, remainder, indexing and slices. Preserve diagnostics on ordinary calls and error payloads on checked calls. |
