@@ -4,11 +4,11 @@ milestone: v0.1
 current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
-stopped_at: Phase 04.1 — Q2.3 CONTEXT_LIMITED_MODULES context window budget, Q1 teach-back outstanding, UAT test 24 pending
-last_updated: "2027-01-01T20:33:02Z"
+stopped_at: Phase 04.1 — Q2 CONTEXT_LIMITED_MODULES summary check before teach-back, Q1 teach-back outstanding, UAT test 24 pending
+last_updated: "2027-01-01T20:37:58Z"
 last_activity: 2027-01-01
-last_activity_desc: "Author confirmed module and function responsibilities in Q2.2, including ordinary permissions and strict limits."
-state_head: 2be631e4fbcc9b3280a8a5e571fff98b51b1b795
+last_activity_desc: "Author confirmed the context window budget is a tooling metric only. Q2 has a scoped outcome."
+state_head: 816afbbf6fd7b3d30f1061da2625ee972fa07fde
 progress:
   total_phases: 15
   completed_phases: 4
@@ -31,14 +31,14 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
 Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
-Last activity: 2027-01-01 - Q2.2 confirmed. Q2 remains open. 11 of 55 IDs have scoped outcomes.
+Last activity: 2027-01-01 - Q2.3 confirmed. 12 of 55 IDs have scoped outcomes.
 
 Progress: [█████████░] 94%
 
 **Resume 04.1 explicitly.** Plan 17 governance follow-up. Use the
 [manual queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#how-to-resume-in-gsd)
-to verify the scope of prior author decisions. Resume Q2.3 to determine
-whether exceeding a tool's context window budget affects program validity.
+to verify the scope of prior author decisions. Resume at the Q2 summary
+check, then the separate teach-back. Q3 COMPILER_AS_STATIC_ANALYZER is next.
 The author confirmed the Q1 summary. Its separate teach-back remains open.
 The [five criteria](ROADMAP.md#phase-041-concepts-humans-verification-inserted)
 govern completion. Test 24 stays pending until the inventory is ready.
@@ -226,7 +226,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2027-01-01T20:33:02Z
-Stopped at: Phase 04.1 — Q2.3 CONTEXT_LIMITED_MODULES context window budget, Q1 teach-back outstanding, UAT test 24 pending
+Last session: 2027-01-01T20:37:58Z
+Stopped at: Phase 04.1 — Q2 CONTEXT_LIMITED_MODULES summary check before teach-back, Q1 teach-back outstanding, UAT test 24 pending
 Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
 Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1
