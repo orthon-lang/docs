@@ -740,14 +740,39 @@ formal amendment.
    the default by expecting a different result. For checked construction
    of a constrained type, [Integer Semantics](INTEGER_SEMANTICS.md#constrained-type-errors)
    retains the separate default `ConstraintViolation<T>`.
-4. **Next.** Determine which expressions can construct a rejection in
-   `else`, including [resource recovery](#ownership-on-rejection).
-5. Check trait compatibility. Verify
-   explicit fallibility separately for admission and body failures.
+4. **LOCKED for research — option B.** Apply the six rules for
+   [rejection expressions](#rejection-expressions). The spelling
+   [remains open](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration).
+5. **Next.** Check inheritance of [trait members](#trait-members) and
+   whether implementations may specialize the admission error.
+6. Verify explicit fallibility separately for admission and body failures.
 
 The review is complete when callers can determine the application type
 and observable rejection from the public contract in every build, and
 the required amendments and compatibility cases are identified.
+
+### Rejection expressions
+
+In `requires P else e`, the following rules govern `e` regardless of
+the eventual keyword.
+
+1. **Type.** Construct a value of the shared `E`. Checked application
+   supplies the outer `Error` variant.
+2. **Purity.** Compute deterministically without external mutation,
+   I/O or other observable side effects.
+3. **Totality.** Construction must terminate without a secondary failure.
+   In v0.1 compose literals, constants, accessible inputs and fields,
+   direct product and sum construction, and operations with guaranteed
+   termination and proven admissibility. Purity alone cannot justify an
+   arbitrary helper call. Exclude propagation, traps and unproven recursion.
+4. **Context.** For clause i, assume all earlier predicates hold and
+   predicate i is false. Later predicates, body locals and the successful
+   result supply no evidence or values.
+5. **Ownership.** Allow explicit [resource recovery](#ownership-on-rejection)
+   into the selected payload. Preserve ordinary move and
+   [borrow restrictions](#borrowed-results). The predicate only observes.
+6. **Evaluation.** Evaluate only the first failed clause's expression,
+   exactly once. Successful admission evaluates none.
 
 ## Open questions
 

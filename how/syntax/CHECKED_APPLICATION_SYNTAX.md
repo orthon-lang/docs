@@ -29,6 +29,13 @@ the error value. Test whether readers recognize the short form as
 recoverable and distinguish rejection from a failure inside the body.
 The contract review owns compatibility with EDR-056 and EDR-020.
 
+**Open keyword choice.** [Review the overlap](../SYNTAX_EXCEPTIONS.md#active-entries)
+with `if/else`. Test whether both uses consistently introduce the branch
+selected when a predicate is false. Check nested conditionals in the
+predicate and payload for unambiguous attachment without type information.
+Compare a distinct rejection marker if one rule cannot explain both uses.
+The approved research semantics do not select a keyword.
+
 ## Candidates
 
 | Form | Reading | Issue |
