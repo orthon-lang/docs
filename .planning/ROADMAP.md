@@ -194,7 +194,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
 
   1. All 55 distinct registry IDs have exactly one evidence row with the applicable decision and a scoped author outcome or attributable prior disposition. Zero uncovered IDs or duplicate counts.
-  2. All 45 outstanding rows have dispositions across 9 targeted checks, 17 scope checks, 7 evidence checks and 12 library boundaries. The 10 reused outcomes retain their original scope. The reference check stays within the existing Copy-on-Write finding.
+  2. All 45 rows flagged by the audit have dispositions across 9 targeted checks, 17 scope checks, 7 evidence checks and 12 library boundaries. The 10 reused outcomes retain their original scope. The reference check stays within the existing Copy-on-Write finding.
   3. Every outstanding dispute or warning has a resolution or an author-confirmed destination, owner and reopening example. Zero unresolved blockers to identifying the reviewed baseline.
   4. Reconcile all four historical file failures, four UAT findings, 12 G4 inputs, G1–G6, the G7/G8 ambiguity and the listed registry discrepancies. Zero unexplained differences between the corrected inventory and its sources.
   5. The author explicitly passes UAT test 24 on the reconciled inventory. Zero pending UAT tests. Preserve open amendments for their owners.
@@ -202,8 +202,8 @@ Plans:
 **Verification remains open.** The 49 files were the historical input.
 See the [manual verification queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) for the
 55 registry IDs. The [evidence table](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#evidence-for-all-55-entries)
-identifies 10 outcomes to reuse and 45 remaining evidence or disposition
-checks, including nine targeted questions. UAT test 24 remains open.
+identifies 10 reusable outcomes and 45 checks at the audit baseline.
+Use the live queue for remaining counts. UAT test 24 remains open.
 Use the [exit checks](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#exit-criterion)
 before presenting test 24. The [v0.1 research and checks](#v01-research-and-checks)
 stay outside 04.1.
