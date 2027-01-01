@@ -763,7 +763,14 @@ formal amendment.
 6. **LOCKED for research — option C.** Distinguish admission failure
    from execution failure under [explicit fallibility](#explicit-fallibility).
 
-**Next.** Confirm the six decisions in the Decision Summary Check.
+**Decision Summary Check confirmed. Teach-back completed.** The author
+confirmed all six decisions and explained why a nonempty path permits
+a read attempt while an I/O failure remains possible. With admission
+proven, ordinary division yields `Int` and ordinary file reading yields
+`Result<Bytes, IOError>`. A `let` binding preserves the declared result.
+
+**Next.** Validate the proposed amendments to EDR-056 and EDR-020
+before requesting formal human sign-off.
 
 The review is complete when callers can determine the application type
 and observable rejection from the public contract in every build, and
