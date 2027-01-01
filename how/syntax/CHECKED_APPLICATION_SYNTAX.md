@@ -16,11 +16,18 @@ same check without relying on the match arms.
 ## Declaration
 
 How should the signature expose a recoverable condition, its error type
-and the error payload? The [research example](../concepts/research/essential/CHECKED_APPLICATION.md#hypothesis-for-orthon)
-uses `requires P else E` as pseudocode. Test that a reader can distinguish
-it from an ordinary assertion and from an error returned by the body.
-The [contract review](../concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
-owns enforcement and compatibility with EDR-020.
+and the error payload? The [contract review](../concepts/research/essential/CHECKED_APPLICATION.md#recoverable-preconditions-amendment-review)
+proposes two equivalent forms for the default rejection.
+
+```text
+requires P
+requires P else PreconditionViolation
+```
+
+In the general form `requires P else e`, the expression `e` supplies
+the error value. Test whether readers recognize the short form as
+recoverable and distinguish rejection from a failure inside the body.
+The contract review owns compatibility with EDR-056 and EDR-020.
 
 ## Candidates
 

@@ -86,7 +86,8 @@ Leave general proof search, library redesign and final grammar to the
 
 The operation declares its input domain and how to construct an expected
 error outside it. In this pseudocode, `requires ... else` illustrates the
-recoverable condition. Its spelling remains open. The labels below the
+recoverable condition. See the [default error rule](#recoverable-preconditions-amendment-review)
+for the proposed shorthand. The labels below the
 declaration distinguish the two application rules.
 
 ```text
@@ -719,7 +720,7 @@ formal amendment.
 
 1. **LOCKED for research — option C.** In the v0.1 proposal every operation
    precondition specifies a typed rejection, illustrated by `requires P else e`.
-   Drop bare `requires P`, including mixed lists. Use parameter types for
+   Drop assertion-only preconditions. Use parameter types for
    guarantees they can express. This leaves no general way to demand
    proof-only admission for arbitrary relations between arguments.
    Postconditions and invariants retain their separate roles.
@@ -730,11 +731,18 @@ formal amendment.
    A custom error type may be reused. Referenced names must
    [resolve in scope](../../../architecture/NAME_RESOLUTION.md#name-resolution-invariants)
    before type checking.
-3. **Next.** [Integer Semantics](INTEGER_SEMANTICS.md#constrained-type-errors)
-   proposes a payload-free `ConstraintViolation<T>` by default for checked
-   construction of a constrained type `T`, with an explicit custom error
-   option. Decide whether this default extends to other operations.
-4. Check error construction, ownership and trait compatibility. Verify
+3. **LOCKED for research — option C.** Restore the short spelling only as
+   [shorthand](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration).
+   Expand `requires P` to `requires P else PreconditionViolation` before
+   checking the shared error type. This standard library error carries
+   no payload. An omitted error and an explicit error of another type
+   therefore conflict at declaration time. The caller cannot override
+   the default by expecting a different result. For checked construction
+   of a constrained type, [Integer Semantics](INTEGER_SEMANTICS.md#constrained-type-errors)
+   retains the separate default `ConstraintViolation<T>`.
+4. **Next.** Determine which expressions can construct a rejection in
+   `else`, including [resource recovery](#ownership-on-rejection).
+5. Check trait compatibility. Verify
    explicit fallibility separately for admission and body failures.
 
 The review is complete when callers can determine the application type
