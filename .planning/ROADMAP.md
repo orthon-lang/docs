@@ -40,7 +40,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Semantic Model** - Define identity, ownership, mutation, evaluation, visibility, and lifetime as one unified model (completed 2026-07-27)
 - [x] **Phase 3: Primitive Blocks** - Identify the minimal orthogonal set of primitive building blocks
 - [x] **Phase 4: Derived Features & Decision Pipeline** - Design every outstanding concept through the Decision Pipeline and accept via EDR
-- [ ] **Phase 04.1: Concepts Human's Verification** (INSERTED) - Verify every accepted concept in `what/concepts/` (49 files) against a 5-point checklist and close governance gaps G1-G8, producing a clean, confirmed concept inventory for Phase 5
+- [ ] **Phase 04.1: Concepts Human's Verification** (INSERTED) - Verify author evidence for 55 registry IDs, reconcile governance and obtain the author's verdict on UAT 24 before 04.2.
 - [ ] **Phase 04.2: Classical PLT Problem Mapping** (INSERTED) - Bind every accepted concept in `what/concepts/` to the classical programming-language theory (PLT) problem it solves, establish its scientific grounding, and register each problem in `what/LANGUAGE_PROBLEMS.md` before Phase 5
 - [ ] **Phase 04.3: Specification Integrity Infrastructure** (INSERTED) - Make the specification's own growth controllable before syntax work: executable integrity checks, one normative home per concept, controlled glossary, machine-readable dependency and traceability metadata
 - [ ] **Phase 04.4: Primitive Closure Audit** (INSERTED) - Verify layer by layer (dynamic core, static semantics, staging) that each layer has a closed kernel set and every accepted concept is derivable from it, before concepts are graded
@@ -186,18 +186,27 @@ Plans:
 
 ### Phase 04.1: Concepts Human's Verification (INSERTED)
 
-**Goal:** Verify every accepted concept in `what/concepts/` (49 files) against a 5-point checklist (Primitive Block decomposition, intra-batch consistency, cross-batch references, EDR Alternatives quality, DESIGN_PRINCIPLES alignment), close governance gaps G1-G8, and produce a clean, confirmed concept inventory for Phase 5.
+**Goal:** Verify the scope of human review of existing semantics for 55 registry IDs. Resume from the current row in the manual queue. Reconcile the historical five-check findings and governance before handing the inventory to 04.2. Exclude new language design, syntax, derivation, release grading and pairwise review.
 **Requirements**: CONCEPT-ESS-01, CONCEPT-IMP-01, DERIV-02, DERIV-03
 **Depends on:** Phase 4
 **Plans:** 18/18 plans executed
+
+**Success Criteria** (what must be TRUE):
+
+  1. All 55 distinct registry IDs have exactly one evidence row with the applicable decision and a scoped author outcome or attributable prior disposition. Zero uncovered IDs or duplicate counts.
+  2. All 45 outstanding rows have dispositions across 9 targeted checks, 17 scope checks, 7 evidence checks and 12 library boundaries. The 10 reused outcomes retain their original scope. The reference check stays within the existing Copy-on-Write finding.
+  3. Every outstanding dispute or warning has a resolution or an author-confirmed destination, owner and reopening example. Zero unresolved blockers to identifying the reviewed baseline.
+  4. Reconcile all four historical file failures, four UAT findings, 12 G4 inputs, G1–G6, the G7/G8 ambiguity and the listed registry discrepancies. Zero unexplained differences between the corrected inventory and its sources.
+  5. The author explicitly passes UAT test 24 on the reconciled inventory. Zero pending UAT tests. Preserve open amendments for their owners.
 
 **Verification remains open.** The 49 files were the historical input.
 See the [manual verification queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) for the
 55 registry IDs. The [evidence table](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#evidence-for-all-55-entries)
 identifies 10 outcomes to reuse and 45 remaining evidence or disposition
 checks, including nine targeted questions. UAT test 24 remains open.
-The [candidate review](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#candidate-coverage-for-v01)
-routes release questions to later phases without assigning grades.
+Use the [exit checks](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#exit-criterion)
+before presenting test 24. The [v0.1 research and checks](#v01-research-and-checks)
+stay outside 04.1.
 
 Plans:
 
@@ -394,10 +403,19 @@ Plans:
 
 **Plans**: TBD
 
+## v0.1 research and checks
+
+After 04.1, use the [research handoff](notes/2027-01-01-v01-review-scope.md)
+to prepare candidate contracts before 04.4. The timing of the seven
+research topics is proposed. Keep this work separate from the 04.2 and
+04.3 deliverables. The 13 requested scenario checks feed v0.1 evaluation.
+They grant no release grade or language acceptance. The goals and success
+criteria of 04.4 and 04.5 remain unchanged.
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 → 6 → 7 → 8 → 9
+Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 4.5 → 5 → 6 → 7 → 8 → 9
 
 | Phase | Plans Complete | Status | Completed |
 |-------|-----------------|--------|-----------|
@@ -408,6 +426,9 @@ Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 4.1 → 4.2 →
 | 4. Derived Features & Decision Pipeline | 0/TBD | Not started | - |
 | 4.1. Concepts Human's Verification (INSERTED) | 18/18 | Verifying (UAT 24 pending) | - |
 | 4.2. Classical PLT Problem Mapping (INSERTED) | 0/TBD | Not started | - |
+| 4.3. Specification Integrity Infrastructure (INSERTED) | 0/TBD | Not started | - |
+| 4.4. Primitive Closure Audit (INSERTED) | 0/TBD | Not started | - |
+| 4.5. Concept Grading and MVP Slice (INSERTED) | 0/TBD | Not started | - |
 | 5. Syntax Design | 0/TBD | Not started | - |
 | 6. Cross-Cutting Review | 0/TBD | Not started | - |
 | 7. Execution & Optimization Model | 0/TBD | Not started | - |

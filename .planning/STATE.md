@@ -5,10 +5,10 @@ current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
 stopped_at: Phase 04.1 — 18/18 plans executed, resume at Q1 SMART_CAST, UAT test 24 pending
-last_updated: "2027-01-01T07:29:15Z"
+last_updated: "2027-01-01T17:07:08Z"
 last_activity: 2027-01-01
-last_activity_desc: "Checked author evidence for 55 registry entries and screened v0.1 research needs"
-state_head: 866f192ea0fb10d8ba081507b67dfc5602db755d
+last_activity_desc: "Bound 04.1 to manual verification of 55 IDs. Q1 SMART_CAST is pending."
+state_head: 740c0c306fc83b2b4c95752df68f39a3b6324a74
 progress:
   total_phases: 15
   completed_phases: 4
@@ -31,9 +31,20 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
 Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
-Last activity: 2027-01-01 - Audited 55 registry entries. Resume at Q1 on unchecked assertions.
+Last activity: 2027-01-01 - Defined five exit criteria and checked the reference boundary under G-04.1-1d.
 
 Progress: [█████████░] 94%
+
+**Resume 04.1 explicitly.** Plan 17 governance follow-up. Use the
+[manual queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#how-to-resume-in-gsd)
+to verify the scope of prior author decisions. Q1 SMART_CAST compares a
+proven narrowing with a false assertion. Record the author's disposition
+before moving to Q2. The [five criteria](ROADMAP.md#phase-041-concepts-humans-verification-inserted)
+govern completion. Test 24 stays pending until the inventory is ready.
+Legacy plan and summary names in Phases 1 and 2 can cause automatic
+discovery to select an earlier phase. Check the explicit phase and queue
+before resuming. The [v0.1 research handoff](notes/2027-01-01-v01-review-scope.md)
+is outside 04.1.
 
 ## Performance Metrics
 
@@ -197,7 +208,7 @@ Recent decisions affecting current work:
 - Phase 04.1 inserted after Phase 4: Concepts Human's Verification (URGENT)
 - Phase 04.3 inserted after Phase 04.2: Specification Integrity Infrastructure (spec-level complexity control: T1-T5, T7, T8; T6 moved to Phase 6 inputs, T9 after Phase 5)
 - Phase 04.4 inserted after Phase 04.3: Primitive Closure Audit
-- Phase 04.5 inserted after Phase 04.3: Concept Grading and MVP Slice
+- Phase 04.5 inserted after Phase 04.4: Concept Grading and MVP Slice
 
 ## Deferred Items
 
@@ -212,7 +223,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2027-01-01T07:29:15Z
+Last session: 2027-01-01T17:07:08Z
 Stopped at: Phase 04.1 — 18/18 plans executed, resume at Q1 SMART_CAST, UAT test 24 pending
 Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
 Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1
