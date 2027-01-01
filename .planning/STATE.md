@@ -4,11 +4,11 @@ milestone: v0.1
 current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
-stopped_at: Phase 04.1 — Q1 SMART_CAST decision locked, resume at summary check before teach-back, UAT test 24 pending
-last_updated: "2027-01-01T17:52:22Z"
+stopped_at: Phase 04.1 — Q2 CONTEXT_LIMITED_MODULES awaiting author review, Q1 teach-back outstanding, UAT test 24 pending
+last_updated: "2027-01-01T17:59:00Z"
 last_activity: 2027-01-01
-last_activity_desc: "Author confirmed proven narrowing and routed unchecked assertions to C-010 in 04.4."
-state_head: 58901de776a8bde3a63c1d059cd8e744965881fc
+last_activity_desc: "Author confirmed the Q1 summary and selected Q2 CONTEXT_LIMITED_MODULES."
+state_head: 635cf61e824888be571c99feb31632cd7d69bd6d
 progress:
   total_phases: 15
   completed_phases: 4
@@ -31,15 +31,16 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
 Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
-Last activity: 2027-01-01 - Recorded the Q1 SMART_CAST disposition. 11 of 55 IDs have scoped outcomes.
+Last activity: 2027-01-01 - Started Q2 CONTEXT_LIMITED_MODULES. 11 of 55 IDs have scoped outcomes.
 
 Progress: [█████████░] 94%
 
 **Resume 04.1 explicitly.** Plan 17 governance follow-up. Use the
 [manual queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#how-to-resume-in-gsd)
-to verify the scope of prior author decisions. Q1 SMART_CAST has a scoped
-author decision. Complete the decision summary check and separate
-teach-back before Q2 CONTEXT_LIMITED_MODULES. The [five criteria](ROADMAP.md#phase-041-concepts-humans-verification-inserted)
+to verify the scope of prior author decisions. Resume Q2 at the boundary
+between compiler checks and tooling diagnostics. The author confirmed
+the Q1 summary. Its separate teach-back remains open.
+The [five criteria](ROADMAP.md#phase-041-concepts-humans-verification-inserted)
 govern completion. Test 24 stays pending until the inventory is ready.
 Legacy plan and summary names in Phases 1 and 2 can cause automatic
 discovery to select an earlier phase. Check the explicit phase and queue
@@ -225,7 +226,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2027-01-01T17:52:22Z
-Stopped at: Phase 04.1 — Q1 SMART_CAST decision locked, resume at summary check before teach-back, UAT test 24 pending
+Last session: 2027-01-01T17:59:00Z
+Stopped at: Phase 04.1 — Q2 CONTEXT_LIMITED_MODULES awaiting author review, Q1 teach-back outstanding, UAT test 24 pending
 Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
 Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1
