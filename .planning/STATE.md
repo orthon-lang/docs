@@ -4,10 +4,10 @@ milestone: v0.1
 current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
-stopped_at: Phase 04.1 execution complete — 18/18 plans, all 16 VB batches verified, governance sign-off approved
-last_updated: "2026-11-30T15:55:41.482Z"
-last_activity: 2026-11-06
-last_activity_desc: "Completed quick task 261021-ir3: accept EDR-097, apply Stage A"
+stopped_at: Phase 04.1 — 18/18 plans executed, manual inventory verification open, UAT test 24 pending
+last_updated: "2027-01-01T07:04:44Z"
+last_activity: 2027-01-01
+last_activity_desc: "Reconciled 04.1 inventory and prepared the manual review queue"
 state_head: 866f192ea0fb10d8ba081507b67dfc5602db755d
 progress:
   total_phases: 15
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 
 ## Current Position
 
-Phase: 04.1 (concepts-human-s-verification) — EXECUTING
+Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
-Status: Phase complete — ready for verification
-Last activity: 2026-11-06 - Completed quick task 261106-3ja: dialectical axis tree and tradeoff ledger
+Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
+Last activity: 2027-01-01 - Reconciled inventory and prepared the manual review queue
 
 Progress: [█████████░] 94%
 
@@ -212,7 +212,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-08-04T10:56:12.550Z
-Stopped at: Phase 04.1 execution complete — 18/18 plans, all 16 VB batches verified, governance sign-off approved
-Resume file: None
-Next phase: Phase 04 — Derived Features & Decision Pipeline (requires discussion/planning)
+Last session: 2027-01-01T07:04:44Z
+Stopped at: Phase 04.1 — 18/18 plans executed, manual inventory verification open, UAT test 24 pending
+Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
+Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1

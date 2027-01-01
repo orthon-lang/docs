@@ -40,7 +40,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Semantic Model** - Define identity, ownership, mutation, evaluation, visibility, and lifetime as one unified model (completed 2026-07-27)
 - [x] **Phase 3: Primitive Blocks** - Identify the minimal orthogonal set of primitive building blocks
 - [x] **Phase 4: Derived Features & Decision Pipeline** - Design every outstanding concept through the Decision Pipeline and accept via EDR
-- [x] **Phase 04.1: Concepts Human's Verification** (INSERTED) - Verify every accepted concept in `what/concepts/` (49 files) against a 5-point checklist and close governance gaps G1-G8, producing a clean, confirmed concept inventory for Phase 5
+- [ ] **Phase 04.1: Concepts Human's Verification** (INSERTED) - Verify every accepted concept in `what/concepts/` (49 files) against a 5-point checklist and close governance gaps G1-G8, producing a clean, confirmed concept inventory for Phase 5
 - [ ] **Phase 04.2: Classical PLT Problem Mapping** (INSERTED) - Bind every accepted concept in `what/concepts/` to the classical programming-language theory (PLT) problem it solves, establish its scientific grounding, and register each problem in `what/LANGUAGE_PROBLEMS.md` before Phase 5
 - [ ] **Phase 04.3: Specification Integrity Infrastructure** (INSERTED) - Make the specification's own growth controllable before syntax work: executable integrity checks, one normative home per concept, controlled glossary, machine-readable dependency and traceability metadata
 - [ ] **Phase 04.4: Primitive Closure Audit** (INSERTED) - Verify layer by layer (dynamic core, static semantics, staging) that each layer has a closed kernel set and every accepted concept is derivable from it, before concepts are graded
@@ -190,6 +190,11 @@ Plans:
 **Requirements**: CONCEPT-ESS-01, CONCEPT-IMP-01, DERIV-02, DERIV-03
 **Depends on:** Phase 4
 **Plans:** 18/18 plans executed
+
+**Verification remains open.** The 49 files were the historical input.
+See the [manual verification queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) for the
+reconciled 55 active IDs and outstanding evidence. UAT test 24 awaits
+the author before handoff to 04.2.
 
 Plans:
 
@@ -398,7 +403,7 @@ Phases execute in numeric order: 1 → 1.1 → 2 → 3 → 4 → 4.1 → 4.2 →
 | 2. Semantic Model | 1/1 | Complete    | 2026-07-27 |
 | 3. Primitive Blocks | 0/TBD | Not started | - |
 | 4. Derived Features & Decision Pipeline | 0/TBD | Not started | - |
-| 4.1. Concepts Human's Verification (INSERTED) | 18/18 | Complete | 2026-08-04 |
+| 4.1. Concepts Human's Verification (INSERTED) | 18/18 | Verifying (UAT 24 pending) | - |
 | 4.2. Classical PLT Problem Mapping (INSERTED) | 0/TBD | Not started | - |
 | 5. Syntax Design | 0/TBD | Not started | - |
 | 6. Cross-Cutting Review | 0/TBD | Not started | - |
