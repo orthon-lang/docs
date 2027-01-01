@@ -398,12 +398,27 @@ if b != 0 {
 let bad: Int = d.divide(a, 0)                            // reject
 ```
 
-Extend [unchanged precondition inheritance](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
-to the entire recoverable clause, including clause order, error type,
-payload construction and resource recovery. The implementation supplies
-the body once. It cannot add a private restriction, replace the rejection
-or attach a recoverable failure to a member promising an unconditional R.
+**Amendment review, option A — LOCKED for research.** Extend
+[unchanged precondition inheritance](../../../../what/concepts/CONTRACTS.md#inheritance-of-conditions)
+to the full recoverable contract in v0.1.
+
+1. The trait alone declares admission for its member.
+2. Implementations inherit the clauses automatically without restating them.
+3. Implementations cannot strengthen, weaken, add or remove conditions.
+   Even weakening can turn a promised rejection into success.
+4. Preserve clause order, the fixed error type and the construction of
+   each error value. An implementation cannot replace the default
+   `PreconditionViolation` with a more specific error.
+5. Preserve ownership, resource recovery and borrowing guarantees.
+6. After type substitution, concrete, generic and supported dynamic calls
+   expose the same contract.
+7. Implementations supply the body and may add postconditions under the
+   existing inheritance rules.
+
 There is no second trait member. The value of b never changes conformance.
+Defer using an associated type to vary admission errors until the trait
+can guarantee payload construction and a known checked type across dispatch.
+These rules apply independently of the [open keyword choice](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration).
 
 Check the three calls above with a concrete receiver implementing the
 member, a generic receiver bounded by `Divider` and a `dyn Divider`
@@ -743,9 +758,9 @@ formal amendment.
 4. **LOCKED for research — option B.** Apply the six rules for
    [rejection expressions](#rejection-expressions). The spelling
    [remains open](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration).
-5. **Next.** Check inheritance of [trait members](#trait-members) and
-   whether implementations may specialize the admission error.
-6. Verify explicit fallibility separately for admission and body failures.
+5. **LOCKED for research — option A.** Apply the seven rules for
+   [trait members](#trait-members). Keep the admission error fixed.
+6. **Next.** Verify explicit fallibility separately for admission and body failures.
 
 The review is complete when callers can determine the application type
 and observable rejection from the public contract in every build, and
