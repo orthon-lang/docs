@@ -4,6 +4,11 @@ This directory contains raw research and analysis of language concepts
 from various programming languages. Files here are **input material**,
 not Orthon specification.
 
+The [Data Model](essential/DATA_MODEL.md) source has been reviewed.
+Use the [Data Representation map](../../../what/DATA_REPRESENTATION.md)
+to find the governing contracts. [String Interning](deferrable/STRING_INTERNING.md)
+retains the open question of scoped name sharing.
+
 ## Directory Structure
 
 Research files are triaged by importance into tier directories.

@@ -81,8 +81,8 @@ false and 42                            # reject even though the right side is s
 
 ## Compatibility and cost
 
-- **Language boundary.** The [data model](DATA_MODEL.md) lists Bool as
-  primitive. Test whether a predefined scalar with ordinary sum behavior
+- **Language boundary.** The [proposed minimum](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+  includes Bool. Test whether a predefined scalar with ordinary sum behavior
   suffices. Defining both branching and sum elimination solely through
   each other would be circular. Identify the existing elimination rule
   in [Primitive Blocks](../../../../what/PRIMITIVE_BLOCKS.md) before closure.

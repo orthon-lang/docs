@@ -133,6 +133,14 @@ strategy.
 
 ## B
 
+### Base Type
+
+A domain taken as a starting point for type formation in the proposed
+minimum. Its implementation can use other data structures.
+
+- **Source:** [Type formation review](TYPE_SYSTEM.md#type-formation-and-data-representation)
+- **See also:** [Type Constructor](#type-constructor), [Derived Type](#derived-type)
+
 ### Binding Identity
 
 Whether two *names* currently refer to the same storage location — a
@@ -284,14 +292,14 @@ The primary abstraction in Orthon. Values viewed without imposed semantic meanin
 tuple(1, 2, 3) → the same data, now explicitly a Tuple
 ```
 
-- **Source:** `how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md` § Data, `how/concepts/research/DATA_MODEL.md`
+- **Source:** [Data First](../how/DESIGN_PRINCIPLES.md#data-first), [Data Representation](DATA_REPRESENTATION.md)
 - **See also:** [Data Modifier](#data-modifier), [Representation](#representation), [Data-Oriented Programming](#data-oriented-programming)
 
 ### Data Modifier
 
 A construct that transforms data from one representation to another. Modifiers express programmer intent; the compiler determines the most efficient implementation.
 
-- **Source:** `how/concepts/research/FOUNDATIONAL_ABSTRACTIONS.md` § Data Modifiers
+- **Source:** [Foundational Abstractions](../how/concepts/research/essential/FOUNDATIONAL_ABSTRACTIONS.md), [Transformations and boundaries](DATA_REPRESENTATION.md#transformations-and-boundaries)
 - **See also:** [Data](#data), [Representation](#representation)
 
 ### Data-Oriented Programming
@@ -517,6 +525,14 @@ print(x)            # OK: assigned on all paths
 
 - **Source:** `../what/concepts/DECLARATION_BY_ASSIGNMENT.md` (EDR-074)
 - **See also:** [Declaration by Assignment](#declaration-by-assignment), [Flow-Sensitive Narrowing](#flow-sensitive-narrowing)
+
+### Derived Type
+
+In the minimum review, a type formed from other types using existing rules.
+A transparent alias for a type preserves its identity.
+
+- **Source:** [Type formation review](TYPE_SYSTEM.md#type-formation-and-data-representation)
+- **See also:** [Base Type](#base-type), [Type Constructor](#type-constructor)
 
 ### Derive Serialization
 
@@ -1730,18 +1746,11 @@ and delegate semantics.
 
 ### Representation
 
-A specific view of data. Orthon provides several fundamental representations:
+The visible shape of data. Two representations can use the same type
+constructor, as Option and Result do with Sum.
 
-- **Value** — A single, immutable value.
-- **Tuple** — A fixed-size ordered collection.
-- **Reference** — A handle to data (`&x` / `ref&`).
-- **Sequence** — Values produced over time (see [Sequence](#sequence)).
-- **Set** — An unordered collection of unique values.
-- **Option** — A value that may be absent.
-- **Result** — A value that may be an error.
-
-- **Source:** `how/concepts/research/DATA_MODEL.md` § Model (What)
-- **See also:** [Data](#data), [Data Modifier](#data-modifier)
+- **Source:** [Schema Separate from Representation](../how/DESIGN_PRINCIPLES.md#schema-separate-from-representation)
+- **See also:** [Seven representations](DATA_REPRESENTATION.md#seven-representations), [Data Modifier](#data-modifier), [Type Constructor](#type-constructor)
 
 ### Representation Symmetry
 
@@ -2006,6 +2015,14 @@ counter can satisfy this guarantee.
 - **Source:** [Effect Footprint E7.2.3.2](../how/concepts/research/essential/EFFECT_FOOTPRINT.md#termination-of-lazy-traversal)
 - **See also:** [Totality](#totality), [Finite Traversal](#finite-traversal)
 
+### String Interning
+
+Reusing a canonical entry for equal strings within a pool. The spelling
+can be shared by names that resolve to different declarations.
+
+- **Source:** [String Interning research](../how/concepts/research/deferrable/STRING_INTERNING.md)
+- **See also:** [Structural Equality](#structural-equality)
+
 ### Structural Equality
 
 The `==` comparison semantics for value-typed data: two values are
@@ -2208,6 +2225,14 @@ operations are available on them.
 
 - **Source:** [Type system review](TYPE_SYSTEM.md#proposed-minimum-for-v01)
 - **See also:** [Representation](#representation), [Schema](#schema), [TypeInfo](#typeinfo)
+
+### Type Constructor
+
+A rule that forms a type from components, alternatives or a callable
+signature. A value constructor instead produces a value of a type.
+
+- **Source:** [Type formation review](TYPE_SYSTEM.md#type-formation-and-data-representation)
+- **See also:** [Type](#type), [Representation](#representation)
 
 ### Type Inference
 

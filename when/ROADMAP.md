@@ -153,7 +153,8 @@ is extremely costly.
 **Steps:**
 
 1. **Inventory existing semantic research:**
-   - `DATA_MODEL.md` — types, representations (Value, Tuple, Reference, etc.)
+   - [Data Model](../how/concepts/research/essential/DATA_MODEL.md) — reviewed input.
+     Follow the [Data Representation map](../what/DATA_REPRESENTATION.md) for current sources.
    - `OWNERSHIP.md` — ownership semantics
    - `MUTABILITY.md` — mutation model
    - `ALLOCATION.md` — memory allocation
@@ -287,7 +288,7 @@ classified as language/stdlib/external, and accepted via EDR.
 > go through a parallel track with lighter gates:
 > `ARCHITECTURAL_INTEGRITY_GATE`, `USER_VALUE_GATE`, `LLM_GENERABILITY_GATE`.
 
-> **Existing partial concept docs** (`FOUNDATIONAL_ABSTRACTIONS.md`, `DATA_MODEL.md`,
+> **Existing partial concept docs** (`FOUNDATIONAL_ABSTRACTIONS.md`,
 > `EQUALITY.md`, etc.) are considered **drafts / examples**. They will be
 > formally reviewed through this Phase's process. A concept is
 > registered only after acceptance via EDR (Architecture category).

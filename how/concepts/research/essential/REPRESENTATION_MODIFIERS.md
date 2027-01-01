@@ -121,10 +121,9 @@ let obj   = boxed(data) // re-inflate to runtime object
 
 ### Relationship to Existing Data Modifiers
 
-Orthon already defines data-level representation modifiers in
-[`DATA_MODEL.md`](DATA_MODEL.md) § Model: Value, Tuple, Reference,
-Sequence, Set, Option, Result. These operate on **data values** — they
-describe the shape of a single value.
+The [Data Representation map](../../../../what/DATA_REPRESENTATION.md#seven-representations)
+describes the visible views of **data values**. A Data Modifier can
+transform one view into another.
 
 Representation modifiers operate on **types** — they describe the storage
 strategy for values of a given type. They are orthogonal to data-level
@@ -295,6 +294,12 @@ a no-op, not an error).
    implications (conversion costs, method dispatch, equality) may be
    subtle. Does this pass the LLM Generability Gate from
    [`DECISION_VALIDATION.md`](../../gates/DECISION_VALIDATION.md)?
+
+8. **FFI layout.** Which types can cross a C boundary directly, which
+   need an adapter and what alignment and layout guarantees must callers
+   supply? This question comes from [Data Model](DATA_MODEL.md#open-questions).
+   [EDR-038](../../../decision_records/architecture/EDR-038-representation-modifiers.md)
+   leaves the detailed annotation contract deferred.
 
 ## Implications for Orthon
 

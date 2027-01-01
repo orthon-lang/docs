@@ -37,6 +37,6 @@ A single `FF` is valid in any position. When a caller requests text, the [Unicod
 |---|---|
 | 1–3. Problem, layer, primitives | Preserve arbitrary octets in buffers and binary interfaces. Compose the standard-library alias with existing collections. |
 | 4–7. Principles, semantics, composition, syntax | The alias names the full unsigned eight-bit domain. Ordinary integer conversions, indexing, and slicing suffice. |
-| 8–10. Optimization, compatibility, scope | Storage choices must preserve octet values at the binary boundary. The [data model](DATA_MODEL.md) already lists Byte. Reconsider nominal typing if representative binary parsers regularly confuse octets with counts. |
+| 8–10. Optimization, compatibility, scope | Storage choices must preserve octet values at the binary boundary. The [original candidate list](DATA_MODEL.md#original-type-candidates) no longer determines type identity. Reconsider nominal typing if representative binary parsers regularly confuse octets with counts. |
 
 For the [language design gate](../../../gates/_language-design.md), check integer construction at -1, 0, 255, and 256. Only 0 and 255 fit. Round-trip the three-octet frame above and a Unix filename containing FF. Verify that the empty slice has length zero and that the pathname adapter rejects a component containing NUL.

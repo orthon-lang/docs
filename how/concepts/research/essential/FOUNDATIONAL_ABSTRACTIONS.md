@@ -10,7 +10,7 @@
 > **Last updated:** 2026-07-21
 >
 > **See also:**
-> - [`DATA_MODEL.md`](DATA_MODEL.md) — Detailed data model research (representations, default strategy)
+> - [Data Model](DATA_MODEL.md) — Reviewed findings and remaining research
 > - [`GENERATORS.md`](GENERATORS.md) — Generator/yield research (alternative to `emit`)
 > - [`FUNCTIONS.md`](FUNCTIONS.md) — Function model research (operator equivalence)
 > - [`ARCHITECTURE.md`](../../architecture/ARCHITECTURE.md) § Semantic Dependency Architecture
@@ -109,24 +109,9 @@ efficient implementation.
 
 ### Fundamental Data Representations
 
-> **Note:** The seven data representations below are already detailed in
-> [`DATA_MODEL.md`](DATA_MODEL.md) § Model (What) and § Decision History.
-> This section summarises the hypothesis; see `DATA_MODEL.md` for the
-> full treatment including default strategy and alternatives.
-
-Orthon provides several fundamental data representations, each created
-by a Data Modifier:
-
-- **Value** — A single, self-contained value
-- **Tuple** — An ordered, fixed-size collection
-- **Reference** — A handle to data elsewhere in memory
-- **Sequence** — An ordered, variable-size collection (lazy or eager)
-- **Set** — An unordered collection with uniqueness
-- **Option** — A value that may be absent
-- **Result** — A value that may be an error
-
-These are not special language mechanisms. They are simply different
-representations of data, accessed through Data Modifiers.
+The [Data Representation map](../../../../what/DATA_REPRESENTATION.md#seven-representations)
+links each view to its governing contracts. This hypothesis investigates
+the role of Data Modifiers in producing or changing those views.
 
 ### Sequence and the `emit` Keyword
 
@@ -240,10 +225,10 @@ Operators are syntactic sugar over ordinary functions.
    (e.g., indexing, attribute access)? What is the rule for drawing the
    boundary?
 
-4. **Seven representations — complete set?** The seven representations
-   listed in § Model are a hypothesis. Are there missing representations
-   (e.g., sum types, maps/dictionaries)? Are there redundant ones?
-   See [`DATA_MODEL.md`](DATA_MODEL.md) § Open Questions.
+4. **Seven representations — complete set?** Does a map or dictionary
+   expose a view that the current vocabulary cannot describe? A sum
+   constructor already serves multiple views. See the [reviewed Data
+   Model](DATA_MODEL.md#open-questions).
 
 5. **Relationship to Semantic Dependency Architecture.** The claim that
    Data and Data Modifiers form Level 0 (Data Model) of the Semantic

@@ -16,7 +16,8 @@ need different guarantees about range, failure, and representation. Define
 what programmers can infer from the type and operation alone when a result
 exceeds its range, crosses a type boundary, or runs on a different target.
 
-[Data Model](DATA_MODEL.md) lists `Int` and `Byte` as candidates.
+The [proposed minimum](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+includes `Int`. The [Bytes hypothesis](BYTES.md) uses `Uint<8>` for `Byte`.
 [Literal Types](../../../../what/concepts/LITERAL_TYPES.md) already uses `Int`
 as a base type, and [Range](../../../../what/concepts/RANGE.md) uses `Range<Int>`.
 Integer semantics is therefore foundational. This research covers the integer
