@@ -6738,3 +6738,37 @@ Inspect the loop and input cases for additional concepts. Both can be
 explained in terms of existing evidence and contract requirements. The
 principle introduces no proof syntax. Whether a specific analysis can
 handle these examples economically remains a question for that proposal.
+
+---
+
+## Entry: Data Representation Map (EDR-115)
+
+**Date:** 2027-01-01
+
+**Process:** [EDR-115](../decision_records/process/EDR-115-data-representation-map.md)
+amends EDR-107. The [map](../../what/DATA_REPRESENTATION.md) is a derived
+reference. This review changes document responsibilities only.
+
+### User value — Working Backwards
+
+**Pass.** A reader starting with Result can follow the map to the sum rule
+and to exhaustive error handling without treating Result as another primitive.
+
+### Logical consistency — Socratic Method
+
+**Pass.** Does listing Reference settle shared identity? The reference
+operation has access obligations. EDR-106 leaves separate shared identity
+open. The map exposes both boundaries and cannot change either.
+
+### Conceptual simplicity — Scientific Method
+
+**Pass.** Test whether adding a library alias needs a new base type entry.
+The Byte hypothesis links to its integer basis. The base set stays in the
+minimum review and the alias requires no additional fundamental constructor.
+
+### Long-term maintainability — Einstein's Method
+
+**Pass.** Follow the value-copy claim from the original hypothesis to
+EDR-013 and EDR-106. A future storage change can preserve both the
+independence guarantee and the map's links. An actual contract change
+still requires an amendment to the owning source.

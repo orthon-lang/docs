@@ -78,7 +78,7 @@ explicit, opt-in exception marked with `mut`, and — per Explicitness — a
 mutation that does occur must be visible in the surface form of the code.
 The compiler may use copy-on-write, structural sharing, or another
 implementation as long as observable behaviour matches immutability
-([EDR-061](../how/decision_records/architecture/EDR-061-copy-on-write.md),
+([EDR-106](../how/decision_records/architecture/EDR-106-copy-on-write-scope-and-reference-boundary.md),
 [EDR-069](../how/decision_records/architecture/EDR-069-persistent-data-structures.md)).
 
 Consequences: equality can be structural by default
@@ -97,8 +97,7 @@ Two orthogonal axes must not be conflated:
 - **Representation** — the structural shape of data (Value, Tuple,
   Reference, Sequence, Set, Option, Result). Representation is always
   present and transparent: it is part of the type and visible in the type
-  signature ([`DATA_MODEL.md`](../how/concepts/research/essential/DATA_MODEL.md)
-  § Transparent representation).
+  signature (see the [Data Representation map](../what/DATA_REPRESENTATION.md#seven-representations)).
 - **Schema** — the nominal or constraint label imposed on data (an ADT
   variant, a trait bound, a Constrained Type). Schema is optional and is
   applied at the boundary — construction, assignment, parameter passing —

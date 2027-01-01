@@ -72,6 +72,7 @@ This repository contains the language design documentation — the *why*,
 | [Architecture](how/architecture/ARCHITECTURE.md) | The layered design — Language Core, Execution Environment, LLM Toolchain |
 | [Core Concepts](what/CORE_CONCEPTS.md) | Accepted concepts and their decisions, with [research](how/concepts/research/) tracked separately |
 | [Type System](what/TYPE_SYSTEM.md) | Normative static admissibility rules across concepts (EDR-107), proposed minimum and open questions |
+| [Data Representation](what/DATA_REPRESENTATION.md) | Conceptual map of the seven data views, transformations and their governing sources (EDR-115) |
 | [Excluded Directions](why/EXCLUDED_DIRECTIONS.md) | Derived index of earlier rejections, current design limits and open alternatives |
 | [Decision Process](how/process/DECISION_PROCESS.md) | One-page decision authority — who decides what, using which criteria, and how it's recorded |
 | [Decision Records](how/decision_records/INDEX.md) | Engineering Decision Records — every consequential design choice documented with rationale |

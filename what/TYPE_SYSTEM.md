@@ -7,6 +7,9 @@
 > Only [accepted rules](#accepted-rules) backed by accepted language decisions
 > are normative. Examples, proposed release scope and open conflicts carry
 > no independent authority.
+> The [Data Representation map](DATA_REPRESENTATION.md) connects views of
+> data to these rules under [EDR-115](../how/decision_records/process/EDR-115-data-representation-map.md).
+> It introduces no type, conversion or additional acceptance criterion.
 
 Orthon checks user operations before execution. Local context can supply a
 type. A public API declares its parameter and result types. The enclosing
@@ -19,10 +22,24 @@ The precise export of inferred error tags remains open (C-011).
 
 ## Proposed minimum for v0.1
 
-**Agreed review baseline.** Distinguish base types from type constructors.
-The mandatory base set includes `Bool`, `Int`, `Float` and `String`, the four
-scalar domains used by [literal types](concepts/LITERAL_TYPES.md).
-Their representation and detailed numeric and text contracts remain open.
+**Agreed review baseline.** The proposed mandatory base set consists of
+`Bool`, `Int`, `Float` and `String`, the four scalar domains used by
+[literal types](concepts/LITERAL_TYPES.md). This is the starting set for
+the review. It leaves the detailed contracts and storage choices open.
+
+### Type formation and data representation
+
+| Term in this review | Question | Example |
+|---|---|---|
+| Base type | Which domain does the minimum assume as a starting point for forming types? | `String` remains a base type even if a library exposes its elements. |
+| Type constructor | How are types combined to form another type? | Sum combines alternatives. Product combines components. |
+| Derived type | Which type is defined using other types and formation rules? | `Result<T, E>` uses a sum. A transparent alias only supplies another name. |
+| Data representation | What shape does a use of the data expose? | Option and Result expose different information and both use Sum. |
+
+These distinctions classify different aspects of the same use. A representation
+does not entail a fundamental constructor. A storage choice does not establish
+nominal identity. See [types and operations](#types-and-operations) for
+accepted obligations.
 
 The agreed fundamental constructors for this review are Product (all
 components), Sum (one distinguished variant) and Function (a callable
@@ -37,6 +54,8 @@ outside the candidate fundamental set for now. The existing
 [reference operation](PRIMITIVE_BLOCKS.md#326-reference) still requires
 access and lifetime checks, including when a borrow escapes through a
 result. Shared identity remains a separate question.
+
+### Review directions
 
 **Review direction pending amendments.** Retire general unions and literal
 unions as type combinators. The latter change requires a mandatory static

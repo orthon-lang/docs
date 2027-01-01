@@ -116,6 +116,7 @@
 | EDR-112 | Process | [Iteration Sync](process/EDR-112-iteration-sync.md) | Accepted | 2026-12-26 | — |
 | EDR-113 | Architecture | [Explicit Receiver and Parameter Access Modes](architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) | Accepted | 2026-12-26 | Amends EDR-013 and EDR-016 |
 | EDR-114 | Architecture | [Provable Properties in Everyday Code](architecture/EDR-114-provable-properties-in-everyday-code.md) | Accepted | 2026-12-31 | — |
+| EDR-115 | Process | [Data Representation Map](process/EDR-115-data-representation-map.md) | Accepted | 2027-01-01 | Amends EDR-107 |
 
 > **Note:** EDR-008, EDR-009, EDR-039 through EDR-046 are intentionally skipped. TDR-007 and TDR-008
 > are superseded by EDR-001, not migrated.
@@ -258,6 +259,7 @@
 | EDR-110 | [Follow Main Topic](process/EDR-110-follow-main-topic.md) | Accepted | 2026-12-26 |
 | EDR-111 | [One Question at a Time](process/EDR-111-one-question-at-a-time.md) | Accepted | 2026-12-26 |
 | EDR-112 | [Iteration Sync](process/EDR-112-iteration-sync.md) | Accepted | 2026-12-26 |
+| EDR-115 | [Data Representation Map](process/EDR-115-data-representation-map.md) | Accepted | 2027-01-01 |
 
 ### Quality
 | ID | Title | Status | Date |
@@ -274,7 +276,7 @@
 
 | Status | Count |
 |--------|-------|
-| Accepted | 92 |
+| Accepted | 93 |
 | **Rejected** | **4** |
 | Proposed | 2 |
 | Deprecated | 0 |

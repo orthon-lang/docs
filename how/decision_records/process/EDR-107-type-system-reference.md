@@ -8,6 +8,9 @@
 
 **Scope:** Project
 
+**Amended by:** [EDR-115](EDR-115-data-representation-map.md) on 2027-01-01
+to identify the derived Data Representation map and its source boundaries.
+
 ### Context
 
 The checker overview and accepted concepts gave different accounts of inference and structural matching. A second problem arises when individually valid constructs interact. A generic function may return the requested type while the returned borrow outlives its source. Reviewers need a common rule for the combination.
@@ -17,6 +20,12 @@ The checker overview and accepted concepts gave different accounts of inference 
 Adopt [what/TYPE_SYSTEM.md](../../../what/TYPE_SYSTEM.md) as the normative specification of general static admissibility rules for every language concept. Rename the architecture document to [TYPE_CHECKER.md](../../architecture/TYPE_CHECKER.md).
 
 #### Authority and hierarchy
+
+The [Data Representation map](../../../what/DATA_REPRESENTATION.md) is a
+companion to this hierarchy. It locates the sources for each representation
+without adding a fourth level of authority. The reviewed Data Model draft
+records the origin of the claims. When a summary diverges, correct it from
+the governing sources below under [EDR-115](EDR-115-data-representation-map.md).
 
 Each row constrains the rows below it. Each document is authoritative within its own scope.
 
