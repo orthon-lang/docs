@@ -10,7 +10,7 @@
 > **Last updated:** 2026-07-21
 >
 > **See also:**
-> - [Data Model](DATA_MODEL.md) — Reviewed findings and remaining research
+> - [Data Model](DATA_MODEL.md) — Findings under review
 > - [`GENERATORS.md`](GENERATORS.md) — Generator/yield research (alternative to `emit`)
 > - [`FUNCTIONS.md`](FUNCTIONS.md) — Function model research (operator equivalence)
 > - [`ARCHITECTURE.md`](../../architecture/ARCHITECTURE.md) § Semantic Dependency Architecture
@@ -227,7 +227,7 @@ Operators are syntactic sugar over ordinary functions.
 
 4. **Seven representations — complete set?** Does a map or dictionary
    expose a view that the current vocabulary cannot describe? A sum
-   constructor already serves multiple views. See the [reviewed Data
+   constructor already serves multiple views. See the [original Data
    Model](DATA_MODEL.md#open-questions).
 
 5. **Relationship to Semantic Dependency Architecture.** The claim that

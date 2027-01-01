@@ -6746,8 +6746,9 @@ handle these examples economically remains a question for that proposal.
 **Date:** 2027-01-01
 
 **Process:** [EDR-115](../decision_records/process/EDR-115-data-representation-map.md)
-amends EDR-107. The [map](../../what/DATA_REPRESENTATION.md) is a derived
-reference. This review changes document responsibilities only.
+proposes an amendment to EDR-107. The [map](../../what/DATA_REPRESENTATION.md)
+remains a draft. The four verdicts below are preliminary agent assessments.
+Author review of the proposal and the Data Model hypothesis remains open.
 
 ### User value — Working Backwards
 

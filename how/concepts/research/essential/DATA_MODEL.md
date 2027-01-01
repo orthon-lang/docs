@@ -1,10 +1,11 @@
 # Orthon Data Model
 
-> **Status: REVIEWED · Research source closed on 2027-01-01.**
-> The original Milestone 0 hypothesis dates from 2026-07-20. Its findings
-> have separate destinations. There is no standalone Data Model proposal
-> awaiting acceptance. See the [Data Representation map](../../../../what/DATA_REPRESENTATION.md)
-> and [EDR-115](../../../decision_records/process/EDR-115-data-representation-map.md).
+> **Status: OPEN · Manual review pending.**
+> The original Milestone 0 hypothesis dates from 2026-07-20.
+> The agent closed this source prematurely in `8da06db`. The author chose
+> to explore a [draft map](../../../../what/DATA_REPRESENTATION.md).
+> [Proposed EDR-115](../../../decision_records/process/EDR-115-data-representation-map.md)
+> concerns the role of that document. It cannot decide any claim below.
 
 ## Issue (Why)
 
@@ -16,7 +17,7 @@ that still need independent decisions.
 
 ## Model (What)
 
-### Retained findings
+### Findings traced to existing sources
 
 | Original contribution | Destination and scope |
 |---|---|
@@ -28,8 +29,8 @@ that still need independent decisions.
 
 ### Original type candidates
 
-The draft grouped seven names under “primitive types”. That classification
-is withdrawn. The [minimum type system review](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
+The draft grouped seven names under “primitive types”. The list mixes
+base domains, research candidates and a possible library alias. The [minimum type system review](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01)
 owns the proposed base set. Each row below reports research status.
 
 | Original names | Disposition |
@@ -41,21 +42,52 @@ owns the proposed base set. Each row below reports research status.
 
 ## Decision History
 
-### Withdrawn assumptions
+### Ten discrepancies under review
 
-| Earlier assumption | Correction and authority |
-|---|---|
-| Every representation can contain every other without restrictions | Check each use under [compatibility](../../../../what/TYPE_SYSTEM.md#compatibility) and [lifetime](../../../../what/SEMANTIC_MODEL.md#lifetime). A borrowed component can prevent a value from escaping. |
-| A reference requires a physical pointer or supplies shared ownership | The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) gives access without ownership transfer. [Parameter access](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility) is independent of type construction. |
-| A policy may choose structural or identity equality | [Equality](../../../../what/concepts/EQUALITY.md) determines the observable comparisons. Implementations must preserve the selected operation. |
-| Assignment requires eager copying and contiguous storage | [Ownership](../../../../what/SEMANTIC_MODEL.md#ownership) distinguishes copies from moves. [Copy-on-Write](../../../../what/concepts/COPY_ON_WRITE.md) illustrates physical sharing of independent logical values. Neither operation prescribes a universal layout. |
-| A strategy can freely substitute lazy or reference semantics | [Evaluation](../../../../what/SEMANTIC_MODEL.md#evaluation) and [identity](../../../../what/SEMANTIC_MODEL.md#identity) constrain strategies. A different evaluation order or observable alias requires language authority. |
-| Option and Result might replace general sums | [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) already admits closed sums. Option and Result are two uses. Error handling names the failure variant [Error](../../../../what/concepts/ERROR_HANDLING.md#core-result-type). |
+The numbers preserve the original review order. A source can answer an
+individual claim while the author review of this hypothesis remains open.
+A research proposal cannot change an accepted rule.
+
+| ID | Original claim or question | Evidence and remaining decision |
+|---|---|---|
+| 1 | All seven names are primitive types. | **Proposed minimum.** [Type formation](../../../../what/TYPE_SYSTEM.md#type-formation-and-data-representation) distinguishes base domains, constructors, derived types and representations. The four candidate domains above remain subject to the minimum review. |
+| 2 | Byte is primitive. | **Research.** [Bytes](BYTES.md) proposes an alias for `Uint<8>`. This depends on the unsigned integer contract. |
+| 3 | Char is primitive. | **Research.** [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) explores a checked scalar. Library grapheme segmentation leaves scalar type identity open. |
+| 4 | Symbol is primitive, yet its existence is open. | **Deferred question.** [String Interning](../deferrable/STRING_INTERNING.md) asks what guarantee a separate type would add. There is no decision to introduce or reject Symbol. |
+| 5 | Could Option and Result replace general sums? | **Existing rule.** [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) admits other closed sums. The two common cases do not exhaust them. |
+| 6 | Is a struct simply a tuple? | **Partial.** Products describe fields. [Nominal product research](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md) owns the remaining construction and identity question. |
+| 7 | Reference is a physical pointer. | **Partial.** The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) grants access without ownership transfer. See the boundary below. |
+| 8 | Value semantics mandates eager copies and contiguous layout. | **Existing rule.** [Ownership](../../../../what/SEMANTIC_MODEL.md#ownership) distinguishes copying from moving. [Copy-on-Write](../../../../what/concepts/COPY_ON_WRITE.md) permits shared storage when logical copies remain independent. Neither requires contiguous layout. |
+| 9 | Equality Policy can choose structural or identity comparison. | **Existing rule.** [Equality](../../../../what/concepts/EQUALITY.md) defines the observable comparison at the use site. A policy can vary its implementation while preserving that result. |
+| 10 | A strategy may switch freely between eager and lazy evaluation. | **Existing rule.** Preserve [evaluation](../../../../what/SEMANTIC_MODEL.md#evaluation), including whether and when effects occur. [Lazy generation](../../../../what/concepts/LAZY_SEQUENCE_GENERATORS.md) has a specific demand contract. |
+
+### Reference boundary
+
+A function can inspect a caller's buffer through a shared borrow. An
+exclusive borrow permits updating that same buffer. Neither operation
+transfers ownership. Returning a view into a destroyed local buffer would
+violate [lifetime](../../../../what/SEMANTIC_MODEL.md#lifetime). These
+[access obligations](../../../../what/TYPE_SYSTEM.md#parameter-access-compatibility)
+also restrict the original claim that any representation may contain any
+other without restriction.
+
+[Identity](../../../../what/SEMANTIC_MODEL.md#identity) requires explicit
+opt-in for shared identity. A borrow alone gives no independent right to
+keep an entity alive. Copy-on-write cannot introduce observable aliasing.
+The proposed minimum leaves a general Reference constructor outside its
+candidate set. The specific shared-state mechanism remains open.
+
+**Next author question.** Does the original Reference entry require any
+guarantee beyond borrowing and the existing explicit identity boundary?
+If so, name the use that fails. The answer determines which part of item 7
+still belongs here. It does not require designing a synchronized handle.
 
 ## Open Questions
 
-These questions continue in their owning reviews. Reopen this source only
-if a contribution has no destination or its historical attribution is wrong.
+The following sources retain related work. A link records a destination
+without starting that review. Before closing this source, confirm the
+disposition of its claims with the author and complete the applicable
+[summary and teach-back](../../../process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check).
 
 - **Records and nominal identity.** A product describes the fields.
   [Struct as Nominal Product Type](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md)

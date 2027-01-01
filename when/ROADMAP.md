@@ -153,8 +153,8 @@ is extremely costly.
 **Steps:**
 
 1. **Inventory existing semantic research:**
-   - [Data Model](../how/concepts/research/essential/DATA_MODEL.md) — reviewed input.
-     Follow the [Data Representation map](../what/DATA_REPRESENTATION.md) for current sources.
+   - [Data Model](../how/concepts/research/essential/DATA_MODEL.md) — research under review.
+     See the draft [Data Representation map](../what/DATA_REPRESENTATION.md) for current sources.
    - `OWNERSHIP.md` — ownership semantics
    - `MUTABILITY.md` — mutation model
    - `ALLOCATION.md` — memory allocation

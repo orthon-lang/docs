@@ -47,7 +47,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/architecture/PARSER.md` | How | Source code parsing and lexing |
 | `how/architecture/TYPE_CHECKER.md` | How | Checker interfaces and enforcement of static rules |
 | `what/TYPE_SYSTEM.md` | What | Normative static admissibility rules across concepts (EDR-107) |
-| `what/DATA_REPRESENTATION.md` | What | Derived map of data representations, transformations and governing sources (EDR-115) |
+| `what/DATA_REPRESENTATION.md` | What | Draft map of data representations and governing sources (proposed EDR-115) |
 | `how/architecture/NAME_RESOLUTION.md` | How | Symbol resolution and scope management |
 | `how/architecture/IR.md` | How | Intermediate representation and code generation |
 | `how/strategies/DEFAULT_STRATEGY.md` | How | Default implementation strategy |
@@ -57,7 +57,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `what/THESES.md` | What | Distilled, verifiable understanding anchors about language semantics — status-tracked, routed to canonical destinations |
 | `what/concepts/README.md` | What | Describes the acceptance pipeline for concept drafts |
 | `how/concepts/README.md` | How | Concept design pipeline: research → design → spec |
-| `how/concepts/research/essential/DATA_MODEL.md` | How | Reviewed Data Model hypothesis, retained findings and follow-up research |
+| `how/concepts/research/essential/DATA_MODEL.md` | How | Open Data Model hypothesis and proposed disposition of its findings |
 | `how/concepts/research/essential/EQUALITY.md` | How | Concept research: equality semantics |
 | `how/concepts/research/essential/ALLOCATION.md` | How | Concept research: memory allocation model |
 | `how/concepts/research/essential/OWNERSHIP.md` | How | Concept research: ownership model |

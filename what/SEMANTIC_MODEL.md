@@ -12,8 +12,8 @@
 > [Relationship to Design Principles](#relationship-to-design-principles)
 > § Net Flags.
 > **See also:** [`ROADMAP.md`](../when/ROADMAP.md) § Phase 2,
-> [Data Representation map](DATA_REPRESENTATION.md),
-> [reviewed Data Model research](../how/concepts/research/essential/DATA_MODEL.md),
+> [draft Data Representation map](DATA_REPRESENTATION.md),
+> [Data Model research under review](../how/concepts/research/essential/DATA_MODEL.md),
 > [`OWNERSHIP.md`](../how/concepts/research/essential/OWNERSHIP.md),
 > [`MUTABILITY.md`](../how/concepts/research/essential/MUTABILITY.md),
 > [`ALLOCATION.md`](../how/concepts/research/essential/ALLOCATION.md),

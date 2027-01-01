@@ -1,6 +1,12 @@
 # EDR-115: Data Representation Map
 
-**Status:** Accepted
+**Status:** Proposed
+
+> **Correction, 2027-01-01.** The agent recorded acceptance prematurely
+> in `bb7296b`. The author selected the map as a design direction and
+> challenged its acceptance. EDR-107 remains in force unchanged.
+> The proposed document role and the disposition of the Data Model
+> hypothesis require distinct author decisions.
 
 **Date:** 2027-01-01
 
@@ -8,7 +14,7 @@
 
 **Scope:** Project
 
-**Amends:** [EDR-107](EDR-107-type-system-reference.md#authority-and-hierarchy),
+**Proposed amendment to:** [EDR-107](EDR-107-type-system-reference.md#authority-and-hierarchy),
 authority and hierarchy. The three existing responsibilities retain their order.
 
 ### Context
@@ -20,7 +26,7 @@ vocabulary to separate schema from representation. Readers still encounter
 the draft's seven candidate primitive types alongside the four base types
 under review. Neither count establishes a closed universe of types.
 
-### Decision
+### Proposed decision
 
 Publish [Data Representation](../../../what/DATA_REPRESENTATION.md) as a
 derived conceptual map beside the Type System. It connects each representation
@@ -28,9 +34,9 @@ to its meaning, type construction, operations and sources. The map carries
 no independent authority over program behavior or acceptance.
 
 Keep [Data Model](../../concepts/research/essential/DATA_MODEL.md) as the
-reviewed origin. Trace each retained claim to the decision that established
-it, mark withdrawn assumptions and route unresolved questions to research.
-Closing this source does not approve its proposals.
+source of the original claims. Link each claim to its governing decision
+or open research question. This proposal cannot close that review, settle
+the completeness of the seven views or introduce a reference type.
 
 For a disputed example, consult the [Semantic Model](../../../what/SEMANTIC_MODEL.md)
 for observable behavior, the [Type System](../../../what/TYPE_SYSTEM.md#accepted-rules)
@@ -73,14 +79,16 @@ Byte and Char entries preserve their research status.
 | Add another normative specification | A second definition of type formation would require conflict resolution for every change. |
 | Disperse all references across concept pages | Readers lose the path from a representation to its distinct semantic and typing obligations. |
 
-### Gate Validation
+### Preliminary agent assessment
+
+These checks supply evidence for author review only.
 
 | Gate | Method | Verdict | Evidence |
 |---|---|---|---|
 | User value | Working Backwards | Pass | A reader can locate the rules for both constructing and handling Result. |
 | Logical consistency | Socratic Method | Pass | The map cannot authorize a new type or override an accepted rule. |
 | Conceptual simplicity | Scientific Method | Pass | A single index covers the seven representations without another acceptance stage. |
-| Long-term maintainability | Einstein's Method | Pass | Changes follow the owning source, with the reviewed draft retained for provenance. |
+| Long-term maintainability | Einstein's Method | Pass | Changes follow the owning source, with the source draft retained for provenance. |
 
 Architecture, implementation independence and LLM generability do not apply
 to this documentation decision. See the [gate evidence](../../gates/DECISION_LOG.md#entry-data-representation-map-edr-115).

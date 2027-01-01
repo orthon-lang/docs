@@ -1,8 +1,8 @@
 # Data Representation
 
-> **Conceptual map · [EDR-115](../how/decision_records/process/EDR-115-data-representation-map.md).**
-> Follow the linked sources for rules. The [reviewed Data Model](../how/concepts/research/essential/DATA_MODEL.md)
-> records the original claims and their disposition.
+> **Draft conceptual map · [EDR-115](../how/decision_records/process/EDR-115-data-representation-map.md).**
+> Follow the linked sources for rules. The [open Data Model review](../how/concepts/research/essential/DATA_MODEL.md)
+> records the original claims and their proposed disposition.
 
 ## Reading a signature
 

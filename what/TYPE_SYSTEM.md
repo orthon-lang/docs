@@ -7,8 +7,8 @@
 > Only [accepted rules](#accepted-rules) backed by accepted language decisions
 > are normative. Examples, proposed release scope and open conflicts carry
 > no independent authority.
-> The [Data Representation map](DATA_REPRESENTATION.md) connects views of
-> data to these rules under [EDR-115](../how/decision_records/process/EDR-115-data-representation-map.md).
+> The draft [Data Representation map](DATA_REPRESENTATION.md) illustrates
+> these distinctions in proposed [EDR-115](../how/decision_records/process/EDR-115-data-representation-map.md).
 > It introduces no type, conversion or additional acceptance criterion.
 
 Orthon checks user operations before execution. Local context can supply a
