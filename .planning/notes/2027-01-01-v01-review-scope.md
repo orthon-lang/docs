@@ -12,7 +12,8 @@ After 04.1, finish the following seven research questions in dependency
 order, one subject at a time. Use a separate review window before 04.4.
 Keep 04.2 problem mapping and 04.3 infrastructure on their existing scope.
 The first two rows reuse completed reviews. Check only the remaining
-compatibility issues. The last row can end with a reasoned deferral.
+compatibility issues. The last row records the author's decision to defer
+library research on explicit string interning.
 
 | Order | Subject and starting evidence | Stop when the author has a scoped research outcome |
 |---|---|---|
@@ -22,7 +23,7 @@ compatibility issues. The last row can end with a reasoned deferral.
 | R4 | [NON_INTEGER_NUMBERS](../../how/concepts/research/essential/NON_INTEGER_NUMBERS.md). Use R2 for conversions. | Describe the default fractional domain, rounding, exceptional results and conversions. Record what additional case would require Decimal or Rational. |
 | R5 | [BYTES](../../how/concepts/research/essential/BYTES.md). Use R2. | Test the proposed alias against an unsigned octet, an out-of-range input and a generic argument. Identify any need for distinct identity. |
 | R6 | [UNICODE_TEXT](../../how/concepts/research/essential/UNICODE_TEXT.md). Use R5 at the encoding boundary. | Identify the units of indexing, length, iteration and slicing for a decomposed accent and the outcome of invalid decoding. Preserve the library grapheme view. |
-| R7 | [Symbol and STRING_INTERNING](../../how/concepts/research/deferrable/STRING_INTERNING.md). Use R6. | Compare the same spelling in two scopes with two distinct declarations. Identify the missing guarantee, if any, after using String and a scoped table. Open a separate Symbol hypothesis only for a distinct unmet need. |
+| R7 | [String Interning — author decision](../../how/concepts/research/deferrable/STRING_INTERNING.md#research-decision). | Exclude fundamental `Symbol` and defer explicit interning to library research. Reuse the two-scope example. Revisit only if R6 or another concrete case exposes a guarantee that the library cannot provide. |
 
 For each row, link the case, proposed outcome or explicit deferral, and any
 remaining amendment or dependency in its source. Apply the [summary and

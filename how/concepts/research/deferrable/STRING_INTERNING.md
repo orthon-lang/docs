@@ -1,14 +1,24 @@
 # String Interning
 
-> **Status: OPEN RESEARCH · Deferrable · Library candidate.**
-> Extracted from [Data Model](../essential/DATA_MODEL.md#open-questions).
-> No `Symbol` type, literal syntax or global pool is assumed.
+> **Status: DEFERRED · Library hypothesis.**
+> Extracted from [Data Model, item 4](../essential/DATA_MODEL.md#ten-discrepancies-under-review).
+
+## Research decision
+
+**LOCKED by the author for the v0.1 review · 2027-01-01.** Exclude
+`Symbol` from the [fundamental types](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01).
+Defer explicit string interning to library research. No library API,
+literal syntax or global pool is required by this decision.
 
 ## Problem
 
-A parser sees the name `x` in two functions. It may want to keep the
-spelling once while preserving two distinct declarations. Does an application
-need to control how names are shared and when the table is released?
+A parser sees a parameter named `x` in each of two functions. The spelling
+can share one entry in a table. Each use of `x` must still resolve to the
+parameter in its own function. A shared key alone cannot distinguish the
+two declarations. This case needs no additional fundamental type.
+
+The deferred question is whether an application needs explicit control
+over the scope and lifetime of a table beyond transparent reuse of strings.
 
 ## Examples from other languages
 
@@ -36,7 +46,11 @@ to test keys that look alike but have different scalar sequences.
    transparent reuse? Compare repeated identifiers with mostly distinct input.
 2. Can a library reject a key from another table and prevent use after the
    table expires? What bounds memory for untrusted input?
-3. Which guarantee, if any, would require language support? Revisit the
-   original `Symbol` proposal only with a concrete failure of the library
-   alternatives. Run the [Decision Pipeline](../../../process/DECISION_PIPELINE.md)
-   before designing a language feature.
+3. What lifetime and equality guarantees would a scoped library key need?
+   Test identical spellings in two independently created tables.
+
+Reopen the fundamental type decision only if a concrete program requires a
+guarantee that ordinary strings, nominal types and a scoped library table
+cannot provide. Record the failing case and run the
+[Decision Pipeline](../../../process/DECISION_PIPELINE.md) before proposing
+a language change.

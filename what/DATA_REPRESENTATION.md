@@ -66,5 +66,5 @@ illustrate why listing a name in research cannot establish a primitive.
 |---|---|
 | `Byte` | [Bytes](../how/concepts/research/essential/BYTES.md) selects a library alias for `Uint<8>` in the hypothesis. |
 | `Char` and graphemes | [Unicode Text](../how/concepts/research/essential/UNICODE_TEXT.md) proposes a checked scalar and retains grapheme segmentation as a library view of String. |
-| `Symbol` | The [original question](../how/concepts/research/essential/DATA_MODEL.md#open-questions) about interned names remains outside the agreed base set. |
+| `Symbol` | The [research decision](../how/concepts/research/deferrable/STRING_INTERNING.md#research-decision) excludes a fundamental `Symbol` type from v0.1 and defers explicit string interning to library research. |
 | Shared identity | [Synchronized Reference](../how/concepts/research/important/SYNCHRONIZED_REFERENCE.md) explores additional guarantees independently of borrowing and storage sharing. |

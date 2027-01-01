@@ -7,7 +7,7 @@ not Orthon specification.
 The [Data Model](essential/DATA_MODEL.md) hypothesis remains under author review.
 Use the draft [Data Representation map](../../../what/DATA_REPRESENTATION.md)
 to find the governing contracts. [String Interning](deferrable/STRING_INTERNING.md)
-retains the open question of scoped name sharing.
+tracks scoped name sharing as deferred library research.
 
 ## Directory Structure
 

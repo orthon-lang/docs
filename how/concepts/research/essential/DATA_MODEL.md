@@ -38,7 +38,7 @@ owns the proposed base set. Each row below reports research status.
 | `Bool`, `Int`, `Float`, `String` | Base domains in the review. Detailed contracts belong to [Boolean Semantics](BOOLEAN_SEMANTICS.md), [Integer Semantics](INTEGER_SEMANTICS.md), [Non-Integer Numbers](NON_INTEGER_NUMBERS.md) and [Unicode Text](UNICODE_TEXT.md). |
 | `Char` | [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) investigates checked scalar construction. The grapheme view stays in the library. |
 | `Byte` | [Bytes](BYTES.md) selects a transparent library alias for `Uint<8>` in its hypothesis. |
-| `Symbol` | The draft listed this type while asking whether it should exist. [String Interning](../deferrable/STRING_INTERNING.md) retains that question without assuming a primitive. |
+| `Symbol` | Excluded from the proposed v0.1 base set. [Explicit string interning](../deferrable/STRING_INTERNING.md#research-decision) is a deferred library hypothesis. |
 
 ## Decision History
 
@@ -53,7 +53,7 @@ A research proposal cannot change an accepted rule.
 | 1 | All seven names are primitive types. | **Proposed minimum.** [Type formation](../../../../what/TYPE_SYSTEM.md#type-formation-and-data-representation) distinguishes base domains, constructors, derived types and representations. The four candidate domains above remain subject to the minimum review. |
 | 2 | Byte is primitive. | **Research.** [Bytes](BYTES.md) proposes an alias for `Uint<8>`. This depends on the unsigned integer contract. |
 | 3 | Char is primitive. | **Research.** [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) explores a checked scalar. Library grapheme segmentation leaves scalar type identity open. |
-| 4 | Symbol is primitive, yet its existence is open. | **Deferred question.** [String Interning](../deferrable/STRING_INTERNING.md) asks what guarantee a separate type would add. There is no decision to introduce or reject Symbol. |
+| 4 | Symbol is primitive, yet its existence is open. | **LOCKED for this review, 2027-01-01.** The author rejected a fundamental `Symbol` type. Two parameters can share a spelling and still resolve to distinct declarations. See the [case and reconsideration criterion](../deferrable/STRING_INTERNING.md#research-decision). |
 | 5 | Could Option and Result replace general sums? | **Existing rule.** [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) admits other closed sums. The two common cases do not exhaust them. |
 | 6 | Is a struct simply a tuple? | **Partial.** Products describe fields. [Nominal product research](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md) owns the remaining construction and identity question. |
 | 7 | Reference is a physical pointer. | **Partial.** The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) grants access without ownership transfer. See the boundary below. |
@@ -93,9 +93,9 @@ disposition of its claims with the author and complete the applicable
   [Struct as Nominal Product Type](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md)
   explores the additional identity and construction contract. A tuple with
   matching fields alone cannot settle that question.
-- **Interned names.** [String Interning](../deferrable/STRING_INTERNING.md)
-  compares transparent reuse with a scoped library table. Revisit a separate
-  type only if a required guarantee remains unmet.
+- **Interned names.** [String Interning](../deferrable/STRING_INTERNING.md#open-questions)
+  retains the deferred question of when an application needs a scoped
+  library table with explicit lifetime control.
 - **FFI.** [Representation Modifiers](REPRESENTATION_MODIFIERS.md#open-questions)
   owns the layout question. [EDR-038](../../../decision_records/architecture/EDR-038-representation-modifiers.md)
   classifies storage annotations and leaves their full contract deferred.
