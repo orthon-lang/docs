@@ -193,8 +193,11 @@ Plans:
 
 **Verification remains open.** The 49 files were the historical input.
 See the [manual verification queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) for the
-reconciled 55 active IDs and outstanding evidence. UAT test 24 awaits
-the author before handoff to 04.2.
+55 registry IDs. The [evidence table](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#evidence-for-all-55-entries)
+identifies 10 outcomes to reuse and 45 remaining evidence or disposition
+checks, including nine targeted questions. UAT test 24 remains open.
+The [candidate review](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#candidate-coverage-for-v01)
+routes release questions to later phases without assigning grades.
 
 Plans:
 

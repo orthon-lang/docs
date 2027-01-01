@@ -4,10 +4,10 @@ milestone: v0.1
 current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
-stopped_at: Phase 04.1 — 18/18 plans executed, manual inventory verification open, UAT test 24 pending
-last_updated: "2027-01-01T07:04:44Z"
+stopped_at: Phase 04.1 — 18/18 plans executed, resume at Q1 SMART_CAST, UAT test 24 pending
+last_updated: "2027-01-01T07:29:15Z"
 last_activity: 2027-01-01
-last_activity_desc: "Reconciled 04.1 inventory and prepared the manual review queue"
+last_activity_desc: "Checked author evidence for 55 registry entries and screened v0.1 research needs"
 state_head: 866f192ea0fb10d8ba081507b67dfc5602db755d
 progress:
   total_phases: 15
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
 Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
-Last activity: 2027-01-01 - Reconciled inventory and prepared the manual review queue
+Last activity: 2027-01-01 - Audited 55 registry entries. Resume at Q1 on unchecked assertions.
 
 Progress: [█████████░] 94%
 
@@ -212,7 +212,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2027-01-01T07:04:44Z
-Stopped at: Phase 04.1 — 18/18 plans executed, manual inventory verification open, UAT test 24 pending
+Last session: 2027-01-01T07:29:15Z
+Stopped at: Phase 04.1 — 18/18 plans executed, resume at Q1 SMART_CAST, UAT test 24 pending
 Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
 Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1
