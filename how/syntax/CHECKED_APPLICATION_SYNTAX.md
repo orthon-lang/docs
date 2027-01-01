@@ -9,13 +9,12 @@ The [single declared result](../concepts/research/essential/CHECKED_APPLICATION.
 reopens the need for a separate checked call marker. Keep the earlier
 call candidates below for comparison.
 
-How should a caller request [checked application](../concepts/research/essential/CHECKED_APPLICATION.md)
+**Earlier two-rule proposal.** How should a caller request [checked application](../concepts/research/essential/CHECKED_APPLICATION.md)
 without suggesting that the operation declares a second method?
 The author ruled out the compound operator `?(`. If a marker is
-necessary it must be one symbol. The [call review](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review)
-selects ordinary application by default. An exact expected checked
-result requests checking. Direct matching needs a way to request the
-same check without relying on the match arms.
+necessary it must be one symbol. The [earlier call review](../concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review)
+selected ordinary application by default. With one declared result,
+callers can match directly without a marker.
 
 ## Declaration
 
@@ -30,10 +29,23 @@ fn divide(a: Int, b: Int) -> Int if
     requires b != 0 else DivisionByZero
 ```
 
-Require a unique public error type without inspecting the body. Test
-multiple clauses, default errors and independent execution failures.
-Check the role of `if` alongside conditional expressions and the open
-`else` question. Neither spelling introduces a second call result.
+**Reading the trailing `if`.** Under this candidate, `T` names the value
+available on admission. One `if` introduces the entire ordered group of
+`requires` clauses. The full return annotation denotes `Result<T, E>`
+for every call. The first failed clause supplies a value of the common
+`E`. A proof permits extraction without changing the declared type.
+
+```text
+fn readFile(path: String) -> Result<Bytes, IOError> if
+    requires path != "" else EmptyPath
+```
+
+Here the full type is `Result<Result<Bytes, IOError>, EmptyPath>`.
+The spelling keeps the body result readable when it already contains
+an error. Test whether readers recognize the outer layer and whether
+`if` followed by `requires` reads as two introductions to one condition.
+Compare with `Result<T>`, which names the outer constructor directly.
+Both candidates must determine `E` from the public signature alone.
 
 How should the signature expose a recoverable condition, its error type
 and the error payload? The [contract review](../concepts/research/essential/CHECKED_APPLICATION.md#recoverable-preconditions-amendment-review)

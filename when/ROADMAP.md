@@ -432,8 +432,8 @@ identify prior decisions.
   - [x] Revise [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result).
         One declaration and one body expose one `Result<T, E>`. Proof
         of `Ok` permits safe extraction of `T` without changing the call type.
-  - [ ] Decide what satisfying `requires` proves. Compare division and file
-        reading, including a valid input followed by an execution failure.
+  - [x] Agree that satisfying all `requires` clauses guarantees the outer
+        `Ok` on normal return. A nonempty path still permits an I/O failure.
   - [x] Agree on [minimum evidence](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence)
         for the review. Use known values, enforced guarantees and stable
         control-flow facts with limited interval reasoning.

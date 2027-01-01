@@ -18,9 +18,13 @@ Keep one declaration and one implementation.
 
 **Reopened questions in order**
 
-1. Does satisfying `requires` establish admission or guarantee an outer
-   `Ok` on normal return? Compare division with reading a nonempty path.
-2. How should multiple clauses and body failures appear in the declared
+1. **LOCKED for research — option C.** Satisfying all `requires` clauses
+   guarantees admission and an outer `Ok` on normal return. The first
+   failed clause produces the outer `Error` and skips the body. Proof
+   justifies extracting exactly one layer. For division this yields
+   `Int`. For a read whose body returns `Result<Bytes, IOError>`, a
+   nonempty path still permits `Ok(Error(ioError))`.
+2. **Next.** How should multiple clauses and body failures appear in the declared
    type? Revisit nesting and error construction.
 3. What evidence and extraction rule work for indexing, plain callbacks
    and trait members without exposing implementation details?

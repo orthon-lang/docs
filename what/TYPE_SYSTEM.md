@@ -256,8 +256,9 @@ checked trait handle. These extra requirements arise independently.
 **Checked Application — proposed scope under review.** The
 [revised hypothesis](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
 gives a call one declared type `Result<T, E>`. Static evidence of `Ok`
-permits safe extraction of `T`. Recheck what proves success and which
-guarantees survive abstraction through traits and plain callbacks.
+permits safe extraction of `T`. Proof of every `requires` clause guarantees
+the outer `Ok` on normal return. Any failure inside `T` remains possible.
+Recheck which guarantees survive abstraction through traits and plain callbacks.
 
 The motivating case is one public `@get` supporting proven and checked
 access on user-defined collections. The [Phase 04.5 removal test](../how/concepts/research/essential/CHECKED_APPLICATION.md#phase-045-minimality-check)
