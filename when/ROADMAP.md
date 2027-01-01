@@ -429,13 +429,11 @@ identify prior decisions.
         a custom `Eq` example where switching the names changes the result.
   - [ ] Settle nominal and structural identity, aliases, function signatures,
         generic arguments, empty products and sums, and admissible recursion.
-  - [x] Agree on the [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md)
-        review baseline. One declaration with success type R and one
-        implementation support ordinary and checked application.
-  - [x] Agree on [default call inference](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-call-form-under-review).
-        Question 7.1 revised the default to ordinary application with proof.
-        An explicit checked request or an exact expected `Result<R, E>`
-        selects checking. Missing proof never switches the mode.
+  - [x] Revise [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result).
+        One declaration and one body expose one `Result<T, E>`. Proof
+        of `Ok` permits safe extraction of `T` without changing the call type.
+  - [ ] Decide what satisfying `requires` proves. Compare division and file
+        reading, including a valid input followed by an execution failure.
   - [x] Agree on [minimum evidence](../how/concepts/research/essential/CHECKED_APPLICATION.md#minimum-static-evidence)
         for the review. Use known values, enforced guarantees and stable
         control-flow facts with limited interval reasoning.
@@ -445,22 +443,14 @@ identify prior decisions.
         A completed move stands. An operation can return the resource in its typed error.
   - [x] Agree on [seven borrow invariants](../how/concepts/research/essential/CHECKED_APPLICATION.md#borrowed-results).
         Both result variants preserve the ordinary lifetime and access rules.
-  - [x] Agree to preserve [nested results](../how/concepts/research/essential/CHECKED_APPLICATION.md#nested-results)
-        for admission and body errors. Combining the errors is an explicit library operation.
-  - [x] Agree on [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
-        Plain callbacks retain only the checked result. Trait members preserve
-        the full contract through generic and dynamic dispatch across modules.
-  - [x] Agree on [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
-        under C. Ordinary `items[i]` and `items@get(i)` require the same
-        evidence. Both modes use one declaration without a public `try_get`.
-  - [x] Include [Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits)
-        in the proposed mandatory v0.1 core under application and compatibility.
-        Phase 04.5 will test minimality before release grading.
-  - [x] Confirm the [decision summary](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
-        and its assumptions for all seven Checked Application decisions.
-  - [x] Complete [teach-back](../how/concepts/research/essential/CHECKED_APPLICATION.md#teach-back).
-        Missing proof rejects ordinary division. A checked call can return
-        a typed error for a zero divisor.
+  - [ ] Recheck [nested results](../how/concepts/research/essential/CHECKED_APPLICATION.md#nested-results)
+        and multiple rejection clauses under one declared result.
+  - [ ] Recheck evidence through [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
+  - [ ] Recheck [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
+        for `items[i]` and `items@get(i)` without a public `try_get`.
+  - [ ] Reassess the proposed mandatory scope for the Phase 04.5 removal test.
+  - [ ] Repeat the [decision summary](../how/process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check)
+        and teach-back for the revised model.
   - [ ] Resolve the [remaining compatibility questions](../how/concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
         before language acceptance. Cover explicit fallibility, contracts,
         inference, traits, default arguments, integer operations and borrowed

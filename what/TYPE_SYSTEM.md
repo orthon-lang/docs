@@ -253,19 +253,14 @@ A lookup returning a view needs a valid relationship to its source. A generic
 caller can use a bound directly. Choosing implementations at runtime needs a
 checked trait handle. These extra requirements arise independently.
 
-**Checked Application — proposed mandatory scope.** Include
-[Checked Application](../how/concepts/research/essential/CHECKED_APPLICATION.md#proposed-minimum-and-limits)
-under binding, application and compatibility for immediate calls with a
-declared recoverable input condition. One declaration supplies the body
-result R, condition and typed rejection E. An unmarked call with no
-expected type or with expected R requires proof and yields R. An explicit
-checked request or an exact expected `Result<R, E>` selects checking.
-Missing evidence never changes the result type. A trait member retains
-both modes. A plain callback exposes only the checked result.
+**Checked Application — proposed scope under review.** The
+[revised hypothesis](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
+gives a call one declared type `Result<T, E>`. Static evidence of `Ok`
+permits safe extraction of `T`. Recheck what proves success and which
+guarantees survive abstraction through traits and plain callbacks.
 
 The motivating case is one public `@get` supporting proven and checked
-access on user-defined collections. This extends the proposed typing of
-`call` without adding an execution primitive. The [Phase 04.5 removal test](../how/concepts/research/essential/CHECKED_APPLICATION.md#phase-045-minimality-check)
+access on user-defined collections. The [Phase 04.5 removal test](../how/concepts/research/essential/CHECKED_APPLICATION.md#phase-045-minimality-check)
 and [compatibility review](../how/concepts/research/essential/CHECKED_APPLICATION.md#open-questions)
 remain open. The accepted rules below are unchanged.
 
@@ -410,7 +405,7 @@ that an implementation has run them.
 | Case | Valid use | Change and expected outcome |
 |---|---|---|
 | Lookup | Distinguish all three paths in the type sketch above. | Handle only successful searches. Report missing failure coverage on the outer result. |
-| Checked Application (proposed) | Read through a generic collection's sole `@get` after proving bounds. | Allow the collection to shrink. Reject ordinary access without renewed proof. Checked access reports the current bounds on failure and preserves the borrow on success. |
+| Checked Application (proposed) | Read through a generic collection's sole `@get` after proving bounds. | Allow the collection to shrink. Stale evidence cannot justify extracting the element. Check the current bounds and preserve the borrow on success. |
 | Inference | Pass an empty list to a parameter expecting a list of integers. | Remove all element context in a REPL submission. Report the missing element type before any effect. |
 | Domain | Pass a constructed age to a function requiring that nominal type. | Pass the age directly where an ordinary integer is required. Reject implicit conversion back to the base type. |
 | Absence | Read a payload in the present arm and supply a fallback in the absent arm. | Omit the absent arm and any catch-all. Report missing coverage in a checked match. |

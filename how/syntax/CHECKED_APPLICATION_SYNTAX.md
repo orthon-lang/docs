@@ -5,6 +5,10 @@
 
 ## Question
 
+The [single declared result](../concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
+reopens the need for a separate checked call marker. Keep the earlier
+call candidates below for comparison.
+
 How should a caller request [checked application](../concepts/research/essential/CHECKED_APPLICATION.md)
 without suggesting that the operation declares a second method?
 The author ruled out the compound operator `?(`. If a marker is
@@ -14,6 +18,22 @@ result requests checking. Direct matching needs a way to request the
 same check without relying on the match arms.
 
 ## Declaration
+
+Compare the full `-> Result<Int, DivisionByZero>` with the author's
+two shorthand candidates. Both examples are provisional.
+
+```text
+fn divide(a: Int, b: Int) -> Result<Int>
+    requires b != 0 else DivisionByZero
+
+fn divide(a: Int, b: Int) -> Int if
+    requires b != 0 else DivisionByZero
+```
+
+Require a unique public error type without inspecting the body. Test
+multiple clauses, default errors and independent execution failures.
+Check the role of `if` alongside conditional expressions and the open
+`else` question. Neither spelling introduces a second call result.
 
 How should the signature expose a recoverable condition, its error type
 and the error payload? The [contract review](../concepts/research/essential/CHECKED_APPLICATION.md#recoverable-preconditions-amendment-review)

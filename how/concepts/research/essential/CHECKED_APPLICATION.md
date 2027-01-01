@@ -1,24 +1,37 @@
 # Checked Application
 
-> **Status — Included in the proposed mandatory core for v0.1.** Essential
-> research tier. The author confirmed the summary of all seven decisions.
-> [Teach-back](#teach-back) is complete. Phase 04.5 will
-> test minimality. Language acceptance and call syntax remain open.
+> **Status — Reopened for v0.1 research.** The [single declared result](#single-declared-result)
+> replaces the two application rules. The earlier reviews and teach-backs
+> below document the previous proposal. Revalidate affected decisions
+> before formal amendments or the Phase 04.5 removal test.
 > Use the [concept template](../../../templates/_concept.md) for design review.
 
 ## Problem
 
-**Agreed review baseline.** One declaration and one implementation support
-two application rules. The operation exposes a recoverable input condition
-and a typed rejection. Ordinary application requires static evidence and
-returns R. Checked application returns `Result<R, E>`. The declaration
-keeps `-> R` and specifies the recoverable condition and rejection
-separately. Neither a second trait member nor a public wrapper is required.
-An unmarked immediate call defaults to ordinary application. An explicit
-checked request or an independently expected `Result<R, E>` selects
-checked application.
-Static evidence alone never changes its type. The [call spelling](../../../syntax/CHECKED_APPLICATION_SYNTAX.md)
-remains under review.
+### Single declared result
+
+**LOCKED for research.** An operation with recoverable preconditions
+declares one complete result type `Result<T, E>`. Every call has that type.
+Static proof of the `Ok` variant permits safe extraction of `T`. An expected
+type alone supplies no proof. Direct matching consumes the same result.
+Keep one declaration and one implementation.
+
+**Reopened questions in order**
+
+1. Does satisfying `requires` establish admission or guarantee an outer
+   `Ok` on normal return? Compare division with reading a nonempty path.
+2. How should multiple clauses and body failures appear in the declared
+   type? Revisit nesting and error construction.
+3. What evidence and extraction rule work for indexing, plain callbacks
+   and trait members without exposing implementation details?
+4. Recheck EDR-056 and whether EDR-020 still needs an amendment. Repeat
+   the summary and teach-back before formal review. Route
+   [declaration shorthand](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration)
+   to Phase 5.
+
+**Exit criterion.** Callers can determine the full result and justify each
+extraction from the public contract and stable facts alone, including
+when admission succeeds but execution can fail.
 
 Consider division with a nonzero divisor. A caller inside a guarded branch
 already has evidence. A caller processing external input needs a value
@@ -33,6 +46,9 @@ two public contracts. Slices, conversions and user-defined operations
 provide further comparison cases.
 
 ## Review scope and progress
+
+The remaining sections record the previous two-rule proposal and its
+compatibility work. The [reopened queue](#single-declared-result) takes precedence.
 
 **Subject and goal.** Determine whether immediate calls in v0.1 can use
 one operation contract for both applications with a predictable static
@@ -769,8 +785,8 @@ a read attempt while an I/O failure remains possible. With admission
 proven, ordinary division yields `Int` and ordinary file reading yields
 `Result<Bytes, IOError>`. A `let` binding preserves the declared result.
 
-**Next.** Validate the proposed amendments to EDR-056 and EDR-020
-before requesting formal human sign-off.
+**Reopened.** Reassess these proposed amendments under the
+[single declared result](#single-declared-result) before validation.
 
 The review is complete when callers can determine the application type
 and observable rejection from the public contract in every build, and
