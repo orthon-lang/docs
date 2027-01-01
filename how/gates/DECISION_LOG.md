@@ -6773,3 +6773,34 @@ minimum review and the alias requires no additional fundamental constructor.
 EDR-013 and EDR-106. A future storage change can preserve both the
 independence guarantee and the map's links. An actual contract change
 still requires an amendment to the owning source.
+
+## Entry: Phase-Bounded Reviews (EDR-116)
+
+**Date:** 2027-01-01
+
+Preliminary evaluation of [EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md).
+Project-wide adoption awaits the author.
+
+### User value — Working Backwards
+
+**Pass.** To resume the 04.1 review, the author needs the outstanding
+SMART_CAST question and the disposition that would finish it. The phase
+queue supplies both even after all plans have summaries.
+
+### Logical consistency — Socratic Method
+
+**Pass.** Does a disputed unchecked assertion require choosing cast syntax?
+The inventory can identify the disputed guarantee under either spelling.
+A missing source for that guarantee would block the evidence check.
+
+### Conceptual simplicity — Scientific Method
+
+**Pass.** Count the registry IDs before and after checking the reference
+boundary under Copy-on-Write. Both counts are 55. A separate phase for
+each related research file would add work without improving coverage.
+
+### Long-term maintainability — Einstein's Method
+
+**Pass.** The same subject can recur. In 04.1 identify the guarantee the
+author reviewed. In Phase 5 test how to express it. Each review can finish
+when its own question is answered.

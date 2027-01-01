@@ -23,6 +23,46 @@ Proceed directly to the first actionable question. The author can correct
 the plan at any time. Showing the plan requires no confirmation and grants
 no approval of a proposed answer.
 
+## One Review — One Subject in GSD
+
+The author requested the following scope for the v0.1 work on 2027-01-01.
+[EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md)
+proposes making it permanent. The current assignment uses the existing
+scope and dependency rules of EDR-110.
+
+1. Recover the active phase and resume point from GSD state. Read the
+   phase goal, exit criteria and linked queue. Show **phase, lens, subject,
+   question and stopping point**. If automatic routing disagrees with the
+   author's active review, report the mismatch and use the explicit phase.
+2. Keep one subject active. Separate what a program means, how it is
+   spelled, how it is derived and whether a release needs it. For example,
+   04.1 checks the author's review of existing semantics. Phase 5 chooses
+   spelling. An answer about spelling cannot close a semantic dispute.
+3. Keep the phase inventory fixed. Capture discoveries under their existing
+   owners first. Only the author can add another subject to this inventory.
+   Order work by the following priorities, respecting prerequisites within
+   each priority. Preserve the existing order for equally ready items.
+
+| Priority | Admission test | Action |
+|---|---|---|
+| P0 | A concrete case prevents deciding an existing item or meeting a named exit criterion in this phase. | Record the blocked item, example, missing guarantee, owner and return point. Establish only the minimum needed, then resume the interrupted item. |
+| P1 | The question directly answers the current subject under this phase's lens. | Keep it in the agreed queue. |
+| P2 | A different subject or later phase needs the answer, or there is no blocking case. | Capture it with a trigger for reconsideration. It adds no work to this phase. |
+
+For P0, show which two outcomes remain possible and why they would change
+the answer here. Use the accepted rule if one exists. If the guarantee
+requires a new decision, leave the item blocked and route it to its owner.
+Resume independent work within the agreed scope. A recorded assumption
+cannot discharge a dependency.
+
+Keep the source finding, the author's scoped disposition and any formal
+change separate. Link the evidence and date for each disposition. A
+research agreement or phase sign-off cannot amend the language. Use the
+[decision tiers](DECISION_PROCESS.md#decision-tiers) and the
+[post-acceptance routes](../CONCEPT_PIPELINE.md#10-post-acceptance-gaps)
+for changes. An [inline note](../../AGENTS.md#71-inline-for-small-decisions)
+can record a small local decision within its authority.
+
 ## Route every question
 
 Before pursuing a question raised by either participant, ask what answer

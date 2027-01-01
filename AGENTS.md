@@ -448,6 +448,12 @@ Prepare and show the subject, goal, scope, ordered questions and exit criteria.
 Proceed without waiting for plan approval. Only the author may initiate a
 change of subject.
 
+For the current v0.1 GSD work, apply the author's
+[phase scope](how/process/FOLLOW_MAIN_TOPIC.md#one-review--one-subject-in-gsd).
+Show the phase and lens alongside the subject. A dependency needs a concrete
+case blocking a named criterion. Establish the minimum guarantee and return.
+Capturing a hypothesis leaves the active inventory unchanged.
+
 Classify each new question. Capture independent hypotheses autonomously,
 report where they were recorded and resume the primary queue. Resolve only
 the part of a dependency needed here. Preserve the next question and open
