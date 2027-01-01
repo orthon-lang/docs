@@ -6778,8 +6778,8 @@ still requires an amendment to the owning source.
 
 **Date:** 2027-01-01
 
-Preliminary evaluation of [EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md).
-Project-wide adoption awaits the author.
+The author accepted [EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md)
+as a permanent extension of EDR-110 for all GSD phases.
 
 ### User value — Working Backwards
 

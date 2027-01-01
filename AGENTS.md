@@ -76,7 +76,7 @@ An agent must **always** anchor new content to the correct layer. A "Why" argume
 | `how/gates/_language-design.md` | Meta | Quality gate checklist for language design decisions |
 | `how/gates/DECISION_VALIDATION.md` | How | Six independent validation gates for language design decisions |
 | `how/process/DECISION_PROCESS.md` | How | One-page decision authority — who decides what, using which criteria |
-| `how/process/FOLLOW_MAIN_TOPIC.md` | How | Review scope, question routing, dependencies and resumption (EDR-110) |
+| `how/process/FOLLOW_MAIN_TOPIC.md` | How | Review scope, GSD phase boundaries, question routing and resumption (EDR-110, EDR-116) |
 | `how/process/ONE_QUESTION_AT_A_TIME.md` | How | Individual decisions, corrections, syntax routing and the Decision Summary Check (EDR-111) |
 | `how/process/ITERATION_SYNC.md` | How | Pull, commit, push and verify after each iteration that changes repository files (EDR-112) |
 | `how/process/DECISION_PIPELINE.md` | How | 10-question pipeline — pre-filter before detailed concept design |
@@ -448,10 +448,11 @@ Prepare and show the subject, goal, scope, ordered questions and exit criteria.
 Proceed without waiting for plan approval. Only the author may initiate a
 change of subject.
 
-For the current v0.1 GSD work, apply the author's
-[phase scope](how/process/FOLLOW_MAIN_TOPIC.md#one-review--one-subject-in-gsd).
-Show the phase and lens alongside the subject. A dependency needs a concrete
-case blocking a named criterion. Establish the minimum guarantee and return.
+In every GSD phase, apply the [phase scope](how/process/FOLLOW_MAIN_TOPIC.md#one-review--one-subject-in-gsd)
+under [EDR-116](how/decision_records/process/EDR-116-phase-bounded-reviews.md).
+Show the phase, lens, subject, question and stopping point. A dependency
+may interrupt the review only when a concrete case blocks the current
+item or a named exit criterion. Establish the minimum guarantee and return.
 Capturing a hypothesis leaves the active inventory unchanged.
 
 Classify each new question. Capture independent hypotheses autonomously,

@@ -1,6 +1,6 @@
 # EDR-116: Phase-Bounded Reviews
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Date:** 2027-01-01
 
@@ -8,8 +8,8 @@
 
 **Scope:** Project
 
-**Would extend:** [EDR-110](EDR-110-follow-main-topic.md) for GSD reviews.
-The author requested these limits for v0.1. Permanent adoption is pending.
+**Extends:** [EDR-110](EDR-110-follow-main-topic.md) for every GSD phase.
+The author adopted this rule permanently on 2027-01-01.
 
 ### Context
 
@@ -18,7 +18,7 @@ into proof design, cast syntax and release selection. Each has a different
 completion test. In 04.1 the plans already ran, yet the author still needs
 to confirm the scope of earlier reviews.
 
-### Proposed decision
+### Decision
 
 Apply [One Review — One Subject in GSD](../../process/FOLLOW_MAIN_TOPIC.md#one-review--one-subject-in-gsd)
 to every GSD review. Bind the subject to one phase question and measurable
@@ -66,7 +66,7 @@ leave the denominator unchanged.
 
 ### Gate Validation
 
-Preliminary assessment for author review. See the
+See the
 [decision log](../../gates/DECISION_LOG.md#entry-phase-bounded-reviews-edr-116).
 
 | Gate | Method | Assessment | Evidence |
@@ -77,4 +77,4 @@ Preliminary assessment for author review. See the
 | Long-term maintainability | Einstein's Method | Pass | The same rule handles semantic and syntax review. |
 
 Architecture, implementation independence and code generation are outside
-this process proposal.
+this process decision.

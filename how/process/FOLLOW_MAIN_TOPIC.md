@@ -25,10 +25,9 @@ no approval of a proposed answer.
 
 ## One Review — One Subject in GSD
 
-The author requested the following scope for the v0.1 work on 2027-01-01.
-[EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md)
-proposes making it permanent. The current assignment uses the existing
-scope and dependency rules of EDR-110.
+Under [EDR-116](../decision_records/process/EDR-116-phase-bounded-reviews.md),
+every GSD review binds one subject to the current phase and its exit
+criteria. This extends EDR-110 across all phases and milestones.
 
 1. Recover the active phase and resume point from GSD state. Read the
    phase goal, exit criteria and linked queue. Show **phase, lens, subject,
