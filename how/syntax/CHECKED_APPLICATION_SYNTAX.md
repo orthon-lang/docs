@@ -18,19 +18,21 @@ callers can match directly without a marker.
 
 ## Declaration
 
-Compare the full `-> Result<Int, DivisionByZero>` with the author's
-two shorthand candidates. Both examples are provisional.
+**Preferred Phase 5 hypothesis — `-> T if`.** The author selected the
+trailing `if` for review. The full result type and `-> Result<T>` remain
+comparison cases. The grammar and the rejection keyword remain open.
 
 ```text
-fn divide(a: Int, b: Int) -> Result<Int>
+fn divide(a: Int, b: Int) -> Int if
     requires b != 0 else DivisionByZero
 
-fn divide(a: Int, b: Int) -> Int if
+fn divide(a: Int, b: Int) -> Result<Int>
     requires b != 0 else DivisionByZero
 ```
 
-**Reading the trailing `if`.** Under this candidate, `T` names the value
-available on admission. One `if` introduces the entire ordered group of
+**Reading the trailing `if`.** In the first example the full call type
+is `Result<Int, DivisionByZero>`. In general `T` names the declared body
+result. One `if` introduces the entire ordered group of
 `requires` clauses. The full return annotation denotes `Result<T, E>`
 for every call. The first failed clause supplies a value of the common
 `E`. A proof permits extraction without changing the declared type.
