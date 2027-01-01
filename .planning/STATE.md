@@ -4,11 +4,11 @@ milestone: v0.1
 current_phase: "04.1"
 current_phase_name: concepts-human-s-verification
 status: verifying
-stopped_at: Phase 04.1 — Q2.2 CONTEXT_LIMITED_MODULES effect checks, Q1 teach-back outstanding, UAT test 24 pending
-last_updated: "2027-01-01T20:23:49Z"
+stopped_at: Phase 04.1 — Q2.3 CONTEXT_LIMITED_MODULES context window budget, Q1 teach-back outstanding, UAT test 24 pending
+last_updated: "2027-01-01T20:33:02Z"
 last_activity: 2027-01-01
-last_activity_desc: "Author confirmed explicit dependencies and no implicit transitive access in Q2.1."
-state_head: c434e94d8defa6a9968482538ee3c7ff6a4d3f8b
+last_activity_desc: "Author confirmed module and function responsibilities in Q2.2, including ordinary permissions and strict limits."
+state_head: 2be631e4fbcc9b3280a8a5e571fff98b51b1b795
 progress:
   total_phases: 15
   completed_phases: 4
@@ -31,15 +31,15 @@ See: .planning/PROJECT.md (updated 2026-07-20)
 Phase: 04.1 (concepts-human-s-verification) — VERIFYING
 Plan: 18 of 18
 Status: Awaiting author review of the [04.1 discrepancies](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md) and UAT test 24
-Last activity: 2027-01-01 - Q2.1 confirmed. Q2 remains open. 11 of 55 IDs have scoped outcomes.
+Last activity: 2027-01-01 - Q2.2 confirmed. Q2 remains open. 11 of 55 IDs have scoped outcomes.
 
 Progress: [█████████░] 94%
 
 **Resume 04.1 explicitly.** Plan 17 governance follow-up. Use the
 [manual queue](phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md#how-to-resume-in-gsd)
-to verify the scope of prior author decisions. Resume Q2.2 with module
-limits and function effect contracts. Q2.3 covers the token budget. The author confirmed
-the Q1 summary. Its separate teach-back remains open.
+to verify the scope of prior author decisions. Resume Q2.3 to determine
+whether exceeding a tool's context window budget affects program validity.
+The author confirmed the Q1 summary. Its separate teach-back remains open.
 The [five criteria](ROADMAP.md#phase-041-concepts-humans-verification-inserted)
 govern completion. Test 24 stays pending until the inventory is ready.
 Legacy plan and summary names in Phases 1 and 2 can cause automatic
@@ -226,7 +226,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2027-01-01T20:23:49Z
-Stopped at: Phase 04.1 — Q2.2 CONTEXT_LIMITED_MODULES effect checks, Q1 teach-back outstanding, UAT test 24 pending
+Last session: 2027-01-01T20:33:02Z
+Stopped at: Phase 04.1 — Q2.3 CONTEXT_LIMITED_MODULES context window budget, Q1 teach-back outstanding, UAT test 24 pending
 Resume file: .planning/phases/04.1-concepts-human-s-verification/04.1-DISCREPANCIES.md
 Next phase: 04.2 Classical PLT Problem Mapping after author confirmation of 04.1
