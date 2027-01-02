@@ -29,8 +29,7 @@ the review. It leaves the detailed contracts and storage choices open.
 
 The [Char research decision](../how/concepts/research/essential/UNICODE_TEXT.md#char-as-a-constrained-type)
 places `Char` in the standard library as a derived nominal constrained
-type. Its Unicode scalar invariant must hold in every build. This depends
-on resolving [C-008](CONFLICT_REGISTRY.md#open-conflicts).
+type. Its Unicode scalar invariant must hold in every build. [EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules) supplies that construction guarantee.
 
 ### Type formation and data representation
 
@@ -78,7 +77,7 @@ shorthand.
 The author also agreed to retire singleton literal types. A literal has
 a context-appropriate base type. Track its known value independently as
 a static analysis fact. Losing that fact leaves the type unchanged.
-Define the required scope of value tracking, resolve C-005 and C-008,
+Define the required scope of value tracking, resolve C-005,
 and review generic variance and [compile-time keys](concepts/TYPE_LEVEL_COMPUTATION.md)
 before replacing the accepted rules.
 
@@ -311,8 +310,8 @@ additional operation ([EDR-038](../how/decision_records/architecture/EDR-038-rep
 - A [constrained type](concepts/CONSTRAINED_TYPES.md) has a distinct nominal
   identity. An integer accepted by a predicate still needs the construction
   boundary to become an instance. [EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md)
-  allows checked conversion on entry, including parameter passing. Predicate
-  enforcement across builds needs clarification below.
+  requires the predicate to hold on every entry in every build. The constructor
+  returns `Result<T, E>`. Implicit entry into bare `T` requires proof.
 - [Functions and calls](PRIMITIVE_BLOCKS.md) bind arguments to parameters
   and return a result. A call must satisfy the visible signature and its
   bounds. [Module visibility](SEMANTIC_MODEL.md#visibility) controls which
@@ -462,7 +461,7 @@ the rules. The following checks distinguish alignment from unresolved work.
 | 1–2. Data and lifetime | Independent values and checked access survive storage sharing. | A view needs a validity argument across mutation. |
 | 3–4. Types and composition | Explicit public signatures, nominal bounds, local inference and exhaustive ADTs compose. | Literal precision, unchecked assertions, union discrimination and hidden types need resolution (C-005, C-006, C-009, C-010). |
 | 5–6. Control and concurrency | A stream has an element type. A deferred call must preserve captured access. | Check moves, early exit and cancellation before assuming a captured resource is still usable. |
-| 7–8. Effects and failure | Module effects, declared errors and terminal outcomes have different roles. | General effects remain open. Coverage, predicate enforcement and exported tags need review (C-007, C-008, C-011). |
+| 7–8. Effects and failure | Module effects, declared errors and terminal outcomes have different roles. | General effects remain open. Coverage and exported tags need review (C-007, C-011). |
 | 9–10. Modules and staging | Consumers depend on visible signatures. Type intrinsics form a closed set. | Resolve the generic parameter model across stages (C-004). |
 | 11–14. Syntax, deployment, evolution and tools | Checking precedes execution. Inferred types are inspectable. | Preserve the observable contract through syntax choices, strategies and API changes. |
 

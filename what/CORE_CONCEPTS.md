@@ -628,8 +628,8 @@ The resolution process is defined in
 | **EDR** | [EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md) |
 | **Specification** | [`concepts/CONSTRAINED_TYPES.md`](concepts/CONSTRAINED_TYPES.md) |
 | **Classification** | Language Pattern (Level 2 — D-03) |
-| **Summary** | Runtime-constrained types — nominal type with type-level constraint predicate. `type Age = Int requires v >= 0 && v <= 150` declares a constraint checked at every boundary where a raw value enters the type. Construction via `Callable(Int) -> Age` trait (not `new`/`make`). Constraint lives **only on the type** — consuming functions carry no redundant `requires`. Nominal identity (`Age ≠ Int`). Immutable backing field. Constraint follows Contract Enforcement Policy. Literal values checked at compile time. Schema Provider exposes constraint in machine-readable form. |
-| **Primitive Decomposition** | Fully decomposable: `type X = Base requires pred` → `struct` (via `pack` + `identifier` + `scope`) + `Callable(Base) -> X` impl (via `function` + `call` + `assignment`) + boundary constraint check (compiler-recognized assertion following Contract Enforcement Policy per EDR-056). No new primitives introduced. Constraint is never duplicated on consuming functions. See [`CONSTRAINED_TYPES.md`](concepts/CONSTRAINED_TYPES.md) § Desugaring for the complete mapping. |
+| **Summary** | A constrained type declares a pure, schema-visible predicate on its base value. Every construction establishes it before creating an immutable nominal instance. The constructor declares one `Result<T, E>` in every build. An unambiguous context requiring `T` can extract a proven `Ok`. |
+| **Primitive Decomposition** | A `Callable` implementation tests the predicate, packs the nominal wrapper on success and returns the declared error on rejection. A test may be elided only with proof of redundancy. See [Constrained Types](concepts/CONSTRAINED_TYPES.md#desugaring). |
 
 ### INDEXING
 

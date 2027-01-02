@@ -155,7 +155,7 @@ fields are filled; see
 - **New contradiction** — a public interface must expose a stable contract
   even when its implementation infers a changing set of error tags.
   A predicate used by callers also needs a justification when the runtime
-  check is elided. See [C-008 and C-011](CONFLICT_REGISTRY.md#open-conflicts).
+  check is elided. [EDR-080](../how/decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules) requires proof of redundancy for constructor checks. [C-011](CONFLICT_REGISTRY.md#open-conflicts) tracks exported tags.
 
 ### 9. Modules and Compilation
 

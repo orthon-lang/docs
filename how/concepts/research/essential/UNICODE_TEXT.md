@@ -62,7 +62,7 @@ Every entry path, including decoding and foreign input, must establish
 the predicate by proof or validation before producing a value. A failed
 check never creates an instance. A build policy cannot remove this
 guarantee. [C-008](INTEGER_SEMANTICS.md#constrained-type-construction)
-still requires an amendment to [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring).
+is incorporated in [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring).
 Use the [current call hypothesis](CHECKED_APPLICATION.md#single-declared-result)
 when reviewing constructor results. This decision leaves the carrier,
 storage layout, literal syntax and default unit of String indexing open.

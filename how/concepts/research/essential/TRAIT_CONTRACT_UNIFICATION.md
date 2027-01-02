@@ -114,7 +114,7 @@ let sqrt_newton = sqrt_newton_T{}
 
 The callable member has no receiver, as in the constrained-type desugaring (`fun call(v: Int)`): in v0.1 the anonymous type has no observable state of its own. This matches the short form of a contract (Review decision 24). How a receiver is spelled in members of type contracts (`fun size()` or `fun size(self)`) is a separate syntax question.
 
-The mechanism already exists in the specification: [`CONSTRAINED_TYPES.md`](../../../../what/concepts/CONSTRAINED_TYPES.md) desugars `type Age = Int requires ...` into a `struct` plus `impl Callable(Int) -> Age for Age`, and closures already capture explicitly. The anonymous type is not nameable by the programmer; `obeys` is the only surface that mentions it.
+The mechanism already exists in the specification: [`CONSTRAINED_TYPES.md`](../../../../what/concepts/CONSTRAINED_TYPES.md) desugars `type Age = Int requires ...` into a `struct` plus `impl Callable(Int) -> Result<Age, ConstraintViolation<Age>> for Age`, and closures already capture explicitly. The anonymous type is not nameable by the programmer; `obeys` is the only surface that mentions it.
 
 ### Inline clauses and the short form
 

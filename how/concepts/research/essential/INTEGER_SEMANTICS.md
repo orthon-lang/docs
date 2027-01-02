@@ -902,7 +902,7 @@ exposes a typed allocation error to its caller.
 does not inherit arithmetic from its base type. The type author defines
 which operations exist, their operand types and their results.
 
-For example, let `a = Age(80)` and `b = Age(90)` with no addition defined
+For example, let `a: Age = Age(80)` and `b: Age = Age(90)` with no addition defined
 for `Age`. Reject `a + b`. Using the [backing values](../../../../what/concepts/CONSTRAINED_TYPES.md#access),
 `a.value + b.value` yields the exact `Int` value 170. Dividing that sum by
 two yields 85. An operation returning an `Age` must establish the predicate
@@ -911,32 +911,11 @@ reject this valid average.
 
 ### Constrained type construction
 
-**C-008, option C — LOCKED in this hypothesis.** Every construction of a
-constrained type `T` must establish its predicate in every build. Ordinary
-construction requires proof. Without proof, apply the constructor in
-[checked mode](CHECKED_APPLICATION.md#one-call-form-under-review) to obtain
-`Result<T, E>`. A rejected input produces `Error(e)` before any instance
-of `T` exists. The [constructor contract](#constrained-type-errors) fixes `E`.
+**C-008, option C — incorporated in [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules).** Every construction establishes the predicate before an instance exists, in every build. A check can be eliminated only with proof of redundancy.
 
-| Input to `Age` (pseudocode) | Ordinary construction | Checked construction |
-|---|---|---|
-| `42` or a stable `x` proven to be in `0..150` | Produce an `Age`. | Produce `Ok` with that `Age`. |
-| `200` | Reject at compile time. | Produce `Error`, including in a required constant context. |
-| An unknown `x: Int` | Reject for lack of proof. | Check the value and return `Ok` or `Error`. |
+The [single declared result](CHECKED_APPLICATION.md#single-declared-result) supersedes the earlier two-mode examples for these constructors. Every call returns `Result<T, E>`. An unannotated `let r = Age(42)` retains that result. In `let a: Age = Age(42)`, the expected type and proof of success permit extraction. With unknown input, match or propagate the result. With 200, the result is the declared error, even in a required constant context. A context requiring a bare `Age` rejects both the unknown input and 200.
 
-Apply the same rule wherever a raw value enters `T`, including assignment,
-argument passing, return, decoding and ABI adaptation. An unproven raw
-assignment cannot implicitly select checked construction. Passing an
-existing valid `Age` preserves its invariant without another check.
-Violation of an established invariant by the program remains a
-[`PROGRAM_ERROR`](../../../../what/concepts/SYSTEM_ERROR.md#the-system_error-family).
-
-The [Contract Enforcement Policy](../../../../what/concepts/CONTRACTS.md#contract-enforcement-policy)
-cannot disable this admission rule. Eliminate a check only with proof
-that the same outcome is preserved, including the checked result type
-and error payload. [C-008](../../../../what/CONFLICT_REGISTRY.md#open-conflicts)
-remains open for amendment of [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring)
-and reconciliation of the [literal diagnostic and build policies](../../../../what/concepts/CONSTRAINED_TYPES.md#construction).
+See the [construction cases](../../../../what/concepts/CONSTRAINED_TYPES.md#construction) for all raw entry paths and [C-008](../../../../what/CONFLICT_REGISTRY.md#resolved-conflicts) for the resolution.
 
 ### Constrained type errors
 
@@ -951,8 +930,7 @@ For example, the default checked result for `Age(x)` is
 `Result<Age, ConstraintViolation<Age>>`. An author who wants callers to
 receive the rejected integer and both bounds can instead declare
 [`OutOfRange`](#outofrange-payload) and supply `x`, `0` and `150` on rejection.
-Only that contract admits `Result<Age, OutOfRange>` as the
-[exact expected result](CHECKED_APPLICATION.md#one-call-form-under-review).
+Only that contract declares `Result<Age, OutOfRange>` as the constructor result.
 
 The custom error follows the ordinary [`Result<T, E>` rules](../../../../what/concepts/ERROR_HANDLING.md#core-result-type).
 Its name must [resolve in scope](../../../architecture/NAME_RESOLUTION.md#name-resolution-invariants).
@@ -1203,7 +1181,7 @@ prototype.
 The [Decision Pipeline entry](../../../gates/DECISION_LOG.md#entry-integer-semantics-decision-pipeline)
 records all ten answers. The [language design gate](../../../gates/_language-design.md)
 remains open. Reconcile the accepted rules for [literal inference](#integer-literals-in-generic-calls)
-(C-005), [constrained construction](#constrained-type-construction) (C-008),
+(C-005),
 [mixed equality](#structural-equality-with-finite-float-values) (EDR-017),
 indexing, views and ranges before formal acceptance.
 

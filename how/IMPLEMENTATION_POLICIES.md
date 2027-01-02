@@ -148,6 +148,8 @@ Controls the semantics of range literals. Inclusive-inclusive `1..N` is the only
 
 Controls which contract clauses are checked at run time. Classified as **Policy** per D-04: whether a check runs is a HOW decision; the meaning of a contract is the same under every value, and only what is detected changes. Granularity is staged: one value per build in v0.1, by kind of condition in v0.2, by position at a module boundary in v0.3.
 
+Constructor admission for [constrained types](../what/concepts/CONSTRAINED_TYPES.md#construction) applies under both v0.1 values. Only proof of redundancy permits eliminating the predicate test.
+
 | Value | Description |
 |-------|-------------|
 | `All` | Every clause not proved at compile time is checked (`requires`, `ensures`, `invariant`). Active in v0.1; the default of a debug build, selected in a release build by `--enforce-contracts` |

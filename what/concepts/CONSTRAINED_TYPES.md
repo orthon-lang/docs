@@ -1,6 +1,6 @@
 # Runtime-Constrained Types
 
-> **✅ ACCEPTED — EDR-080.**
+> **✅ ACCEPTED — [EDR-080](../../how/decision_records/architecture/EDR-080-constrained-types.md).**
 > Language Pattern (Level 2) — nominal type with type-level constraint predicate, decomposed via `struct` + `Callable` trait.
 >
 > **Status:** Accepted 2026-07-30.
@@ -31,13 +31,13 @@ Three concrete problems:
 3. **Immutability by default** — The backing value cannot be mutated after construction (consistent with SEMANTIC_MODEL.md § Mutation).
 4. **Schema exposure** — Constraints are visible in machine-readable form (Schema Provider).
 5. **Single declaration** — The constraint is declared once on the type and enforced at every boundary where a raw value enters the type. Consuming functions need no additional `requires`.
-6. **Runtime enforcement** — Constraints are checked at construction/assignment boundaries following Contract Enforcement Policy. Static analysis for literals is an optimisation, not a guarantee.
+6. **Construction invariant** — Every construction establishes the predicate before exposing an instance. A runtime test may be eliminated only with proof of redundancy.
 
 ## Policy Footprint
 
 | Policy Type | Role in the concept |
 |---|---|
-| **Contract Enforcement Policy** | Determines when constraint checks run (debug, release, elision) |
+| **Contract Enforcement Policy** | Governs contract assertions. Constructor admission applies under both `All` and `None`. |
 | **Allocation Policy** | Constrained types follow the same allocation rules as their desugared `struct` form |
 | **Representation Policy** | The backing field's representation follows the base type's representation rules |
 
@@ -59,8 +59,7 @@ The name is a read-only binding, not an additional stored field.
 
 The earlier examples used an implicit `v` for the input. Those spellings
 remain historical in EDR-080; they are not the preferred candidate below.
-The predicate must produce `Bool` and retains the existing purity and
-Contract Enforcement Policy requirements.
+The predicate must be pure and produce `Bool`.
 
 The preferred spelling is recorded in
 [CONSTRAINED_TYPE_SYNTAX.md](../../how/syntax/CONSTRAINED_TYPE_SYNTAX.md)
@@ -81,25 +80,13 @@ type NonEmptyString = String requires value where value.length >= 1
 
 ### Desugaring
 
-```
-type Age = Int requires value where value >= 0 && value <= 150
+The type supplies one callable constructor. Its internal packing operation is available only after the predicate holds. In pseudocode:
 
-    ↓ desugars to
-
-struct Age
-    value: Int
-
-// Construction via Callable trait — not new/make
-impl Callable(Int) -> Age for Age
-    fun call(v: Int) -> Age
-        // compiler inserts constraint check:
-        // debug: runtime assertion v >= 0 && v <= 150
-        // release: elided unless --enable-contracts
-        return Age{value: v}
-
-// No requires/ensures on consuming functions — constraint lives on the type:
-fn register(age: Age)       // ✅ Age already guarantees 0..150
-    ...
+```text
+Age(v: Int) -> Result<Age, ConstraintViolation<Age>>
+    if 0 <= v and v <= 150:
+        return Ok(pack Age with value v)
+    return Error(ConstraintViolation<Age>)
 ```
 
 ### Type Identity
@@ -110,7 +97,7 @@ Constrained types are **nominally distinct** from their base type and from each 
 type Age = Int requires value where value >= 0 && value <= 150
 type Score = Int requires value where value >= 0 && value <= 100
 
-let a: Age = Age(42)       // ✅ ok — Callable(Int) -> Age, constraint passes
+let a: Age = Age(42)       // ✅ ok — proven Ok extracted in an Age context
 let s: Score = Score(85)    // ✅ ok
 let x: Age = Score(85)      // ❌ type error: Score ≠ Age
 let y: Int = Age(42)        // ❌ type error: Age ≠ Int
@@ -118,14 +105,17 @@ let y: Int = Age(42)        // ❌ type error: Age ≠ Int
 
 ### Construction
 
-Construction follows the base type's literal syntax:
+Each row is an independent example in pseudocode. Assume `x: Int` with no known bounds and the default error type for `Age`.
 
-```orthon
-let age = Age(25)           // ✅ runtime check passes
-let bad = Age(200)          // ⚠️ compile-time warning (literal out of range)
-                            //    runtime error if executed
-let input = Age(read_int()) // ✅ runtime check on read_int() result
-```
+| Input | Binding the constructor result | Context requiring an `Age` |
+|---|---|---|
+| Proven valid | `let r = Age(42)` retains the full result containing `Ok`. | `let a: Age = Age(42)` extracts the proven value. A stable proof that `x` is in `0..150` suffices too. |
+| Proven invalid | `let r = Age(200)` yields `Error(ConstraintViolation<Age>)`, including in a constant context. | `let a: Age = Age(200)` is a compile-time error. |
+| Unknown | `let r = Age(x)` tests the bound input once and returns `Ok` or `Error`. Matching `Ok(a)` gives the caller a valid `Age`. | `let a: Age = Age(x)` is a compile-time error without proof of success. |
+
+Every call has type `Result<Age, ConstraintViolation<Age>>`. An unambiguous expected `Age` permits extraction of one layer only with static proof of `Ok`. A type author may declare a different error type and how to construct its payload. The caller cannot select that type.
+
+Raw assignment, parameter passing and return into a bare `Age` require proof of the same predicate. For example, passing raw `42` to an `Age` parameter succeeds, while passing unknown `x` requires handling `Age(x)` first. Decoders and ABI adapters must establish the invariant before exposing an `Age`. Forwarding an existing `Age` needs no repeated check.
 
 ### Access
 
@@ -155,23 +145,11 @@ Constraint expressions are **pure** — same rules as contract expressions:
 
 ## Default Strategy
 
-Constraint checks follow the Contract Enforcement Policy:
-
-| Build mode | Constraint checking |
-|------------|-------------------|
-| Debug | Runtime check on every construction |
-| Test | Runtime check on every construction |
-| Release | Elided (optimised out) unless `--enable-contracts` specified |
-
-Literal values are checked at compile time regardless of mode.
+Debug, Test and Release have identical constructor semantics. Under either v0.1 Contract Enforcement Policy (`All` or `None`), an unknown input must be validated. A failed predicate returns the constructor's declared error before any instance exists.
 
 ## Alternative Strategies
 
-| Strategy | Description |
-|----------|-------------|
-| **Static-only** | All constraints verified at compile time via SMT solver. Requires dependent type system integration. Deferred to future milestone. |
-| **Always-check** | Constraints checked even in release builds. Opt-in via `--enable-contracts` or Strategy-level policy override. |
-| **Ghost constraints** | Constraints are documentation-only — no runtime checks. Suitable for gradual migration from untyped code. |
+A strategy may eliminate the test only when it proves the same outcome for the actual input. Constant folding must preserve the result type, variant and payload. For an effectful input such as `Age(read_int())`, evaluation order and observable effects, including the single read, must also be preserved.
 
 ## Open Questions
 
@@ -189,6 +167,7 @@ Literal values are checked at compile time regardless of mode.
 | Immutable backing field | 2026-07-30 | Consistent with SEMANTIC_MODEL.md § Mutation. Prevents constraint bypass. |
 | Nominal identity (no subtyping) | 2026-07-30 | Consistent with struct semantics. `Age ≠ Int` is the source of type safety. |
 | Explicit input naming; preferred syntax hypothesis | 2026-12-06 | Author confirmed `requires name where predicate` as the preferred Phase 5 candidate; no syntax acceptance or enforcement change. |
+| Construction invariant across builds | 2027-01-02 | C-008. One constructor result preserves typed rejection under every policy. |
 
 ---
 

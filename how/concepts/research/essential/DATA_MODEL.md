@@ -96,8 +96,7 @@ for the cost of explicit construction and the scope of this decision.
 **Author decision on item 3.** The [scalar predicate](UNICODE_TEXT.md#char-as-a-constrained-type)
 excludes 0xD800 whether it comes from a literal or external input.
 The standard library can express this domain without a fifth base type.
-Formal adoption depends on [C-008](INTEGER_SEMANTICS.md#constrained-type-construction)
-because optional release checks would break the guarantee.
+[EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules) supplies the required invariant across builds.
 
 ### Coverage of the seven representations
 

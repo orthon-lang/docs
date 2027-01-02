@@ -213,9 +213,8 @@ A nominal type that wraps a primitive base type with a validation predicate
 declared at the type level. The constraint is checked at every boundary where
 a raw value enters the type (construction, assignment, parameter passing with
 implicit conversion). Constraint lives **only on the type** — consuming
-functions carry no duplicate `requires`. Construction uses the `Callable`
-trait (consistent with uniform call syntax), not a dedicated `new`/`make`
-keyword.
+functions carry no duplicate `requires`. Its `Callable` constructor returns `Result<T, E>` in every build.
+A context requiring `T` may extract a statically proven `Ok`.
 
 Example: `type Age = Int requires v >= 0 && v <= 150` creates a type `Age`
 distinct from `Int`, where values are validated at every entry boundary.

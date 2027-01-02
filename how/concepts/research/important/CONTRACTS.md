@@ -154,7 +154,7 @@ Filter result: Level 1 (Primitive Operation).
 
 ## Default Strategy
 
-Contracts are checked at compile time when the compiler can prove satisfaction (simple preconditions on literal arguments, type-level constraints). Otherwise, contracts are checked at runtime during debug and test builds. In release builds, contracts are elided unless the programmer explicitly requests `--enable-contracts`.
+Contracts are checked at compile time when the compiler can prove satisfaction (for example, simple preconditions on literal arguments). Otherwise, contracts are checked at runtime during debug and test builds. In release builds, contracts are elided unless the programmer explicitly requests `--enable-contracts`. The [constrained constructor](../../../../what/concepts/CONSTRAINED_TYPES.md#construction) establishes its predicate in every build.
 
 The default expression language is a pure subset of Orthon itself — no separate assertion DSL.
 

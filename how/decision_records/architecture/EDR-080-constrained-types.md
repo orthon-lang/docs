@@ -4,6 +4,8 @@
 
 **Date:** 2026-07-30
 
+**Amended:** 2027-01-02. [C-008](../../concepts/research/essential/INTEGER_SEMANTICS.md#constrained-type-construction) establishes the invariant in every build. Constructor results follow the [single declared result](../../concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result) for this pattern.
+
 **Category:** Architecture
 
 **Scope:** Language Pattern (Level 2) — type-level constraint predicate decomposed via `struct` + `Callable` trait.
@@ -44,33 +46,24 @@ Where:
 
 ### Desugaring
 
-```orthon
-// Nominal wrapper (struct with single immutable field)
-struct Age
-    value: Int
+The generated constructor implements one callable contract. Its successful branch alone may initialize the immutable wrapper. In pseudocode:
 
-// Compiler generates Callable(Int) -> Age
-// Construction: Age(42) calls this trait method
-impl Callable(Int) -> Age for Age
-    fun call(v: Int) -> Age
-        // implicit constraint check follows Contract Enforcement Policy
-        // debug: runtime assertion v >= 0 && v <= 150
-        // release: elided unless --enable-contracts
-        return Age{value: v}
+```text
+Callable(Int) -> Result<Age, ConstraintViolation<Age>>
+call(v):
+    if 0 <= v and v <= 150:
+        return Ok(pack Age with value v)
+    return Error(ConstraintViolation<Age>)
 ```
 
 ### Key semantic rules
 
-1. **Constraint lives on the type, not on methods.** `fn greet(age: Age)` does NOT carry `requires` — the `Age` type already guarantees validity. This avoids duplicating constraints across every consuming function.
-2. **Boundary enforcement.** The constraint is checked at every point where a raw base value enters the constrained type:
-   - Explicit construction: `Age(42)`
-   - Type ascription: `let a: Age = some_int`
-   - Parameter passing with implicit conversion
-3. **No implicit subtyping.** `Age ≠ Int`. A function expecting `Int` does NOT accept `Age`. Conversion is one-way: `Int → Age` (checked at boundary).
-4. **Construction via `Callable` trait**, consistent with Orthon's uniform call syntax (Semantic Purity: `()` is call). Not via `new`/`make` — the type itself is callable.
-5. **Immutability** — the backing field is immutable by default (consistent with SEMANTIC_MODEL.md § Mutation). No mutation bypass.
-6. **Static analysis** — literal values are checked at compile time: `let a: Age = 200` → compile-time error.
-7. **Schema exposure** — the constraint is visible in the Schema Provider: `{base: Int, constraint: {range: [0, 150]}}`.
+1. Every construction of a constrained type `T` must establish its declared predicate before an instance exists, in every build and implementation strategy. Consumers may rely on the invariant. Passing an existing `T` preserves it.
+2. The constructor declares one result, `Result<T, E>`. Its default error is the payload-free `ConstraintViolation<T>`. The type author may declare a different `E` and specify its rejection value. Failure returns `Error(e)` before wrapping the input. A subsequent program violation of an established invariant remains a `PROGRAM_ERROR`.
+3. An unannotated binding keeps the full result, even when success is proven. A context that independently requires an unambiguous `T` may extract one proven `Ok` layer. A false or unproven predicate in that context is a static error. In a result context, a known invalid literal yields the declared error, including during required constant evaluation.
+4. The same admission rule applies to explicit construction and every raw entry at assignment, parameter passing, return, decoding or ABI adaptation. An implicit conversion to bare `T` requires proof. With unknown input the caller can invoke the constructor and handle its result. The expected type supplies no evidence.
+5. A compiler may eliminate a predicate test only with proof that doing so preserves the declared result type, variant and payload, evaluation order and observable effects. Even with contract assertions disabled, an unknown input must be tested before an instance can be produced.
+6. The wrapper is nominally distinct from its base type and its backing field is immutable. The Schema Provider exposes the predicate, for example the inclusive bounds 0 and 150 for `Age`.
 
 ### Constraint forms
 
@@ -86,14 +79,14 @@ impl Callable(Int) -> Age for Age
   - Eliminates 6 lines of boilerplate per domain primitive → 1 line
   - LLM Schema Provider exposes constraints directly — reduces hallucination
   - Zero new semantics — full decomposition to existing primitives
-  - Compatible with all Implementation Strategies (follows Contract Enforcement Policy)
+  - Every strategy provides the same constructor result under both v0.1 contract policies
   - Reversible — can be deprecated without ecosystem breakage (users keep the desugared form)
 
 - **Negative:**
   - Adds syntax surface area (`type X = Base requires pred`) despite being sugar
-  - Constraint checked at runtime for non-literal values — not compile-time proven
+  - Unknown inputs require a predicate test and a caller that handles the result
   - Limited to single-base-type constrained wrappers (not general purpose refinement)
-  - Requires compiler to recognize boundary points for implicit constraint insertion
+  - Implicit raw entry requires static evidence at the boundary
 
 ## Compliance
 
@@ -104,6 +97,7 @@ Verification that this decision is followed:
 3. Constraint is declared once on the type — never duplicated on consuming functions
 4. Schema Provider must expose constraints in machine-readable format
 5. Backing field must be immutable (no `var` on the wrapped value)
+6. Under both `All` and `None`, verify the [admission cases](../../../what/concepts/CONSTRAINED_TYPES.md#construction) for valid, invalid and unknown inputs.
 
 ## Alternatives Considered
 
@@ -120,12 +114,12 @@ Verification that this decision is followed:
 |------|--------|---------|-------|
 | `USER_VALUE_GATE` | Working Backwards | Pass | Domain primitives with schema-visible constraints solve real LLM+programmer pain. |
 | `LOGICAL_CONSISTENCY_GATE` | Socratic Method | Pass | Flag: mutation guard must be explicitly specified — backing field immutable by default. |
-| `CONCEPTUAL_SIMPLICITY_GATE` | Scientific Method | Pass | Full decomposition to `struct` + `pack` + contract. No new primitives. |
+| `CONCEPTUAL_SIMPLICITY_GATE` | Scientific Method | Pass | The callable tests the predicate and packs the wrapper only on success. No new primitives. |
 | `ARCHITECTURAL_INTEGRITY_GATE` | Logical Analysis | Pass | Level 2 Language Pattern — does not violate layered architecture. |
-| `IMPLEMENTATION_INDEPENDENCE_GATE` | TRIZ | Pass | Constraint enforcement follows Contract Enforcement Policy — strategy-agnostic. |
+| `IMPLEMENTATION_INDEPENDENCE_GATE` | TRIZ | Pass | All strategies establish the invariant. Only proven redundancy permits check elimination. |
 | `LONG_TERM_MAINTAINABILITY_GATE` | Einstein's Method | Pass | Reversible, zero conceptual debt, clear evolution path to SMT refinement. |
 | `LLM_GENERABILITY_GATE` | Empirical Analysis | Pass | Schema-serializable, predictable, self-correctable via Static Analyser. |
 
 **Gates not applied:** None.
 
-**Detailed reasoning:** See `DECISION_LOG.md` entry [`CONSTRAINED_TYPES`](../../how/gates/DECISION_LOG.md#entry-constrained-types-edr-080) for per-gate reasoning trail.
+**Detailed reasoning:** See `DECISION_LOG.md` entry [`CONSTRAINED_TYPES`](../../gates/DECISION_LOG.md#entry-constrained_types-edr-080) for per-gate reasoning trail.

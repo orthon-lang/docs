@@ -49,7 +49,7 @@ This file decides the surface form only. The meaning (one construct, kind decide
 |---|---|
 | `impl Trait for Type` | TRAITS and many concept examples (35 lines in 17 files under `what/` and `how/`) |
 | `impl<T> Printable for T where T as Display` | blanket implementation (TRAITS); bound-first alternative `impl<Display as T> Printable for T` in `TRAIT_BLANKET_IMPLEMENTATION.md` |
-| `impl Callable(Int) -> Age for Age` | contract with parameters (CONSTRAINED_TYPES desugaring) |
+| `impl Callable(Int) -> Result<Age, ConstraintViolation<Age>> for Age` | contract with parameters (CONSTRAINED_TYPES desugaring) |
 | `impl Show for Point:` and braced `impl ... { ... }` | older examples with block openers; not consistent with each other |
 | conformance outside the type's own declaration (`impl ForeignTrait for User`) | orphan-rule examples |
 | `@derive(...)` generating `impl` blocks | EDR-029 |
@@ -89,8 +89,8 @@ proc push(item: T) obeys Pushable
 User obeys Printable, Logged
 fun sqrt_safe(x: Float) -> Float obeys Sqrt, Logged   // ERROR in v0.1: a function obeys at most one contract
 
-// 5. Contract with parameters (replaces: impl Callable(Int) -> Age for Age)
-Age obeys Callable(Int) -> Age
+// 5. Contract with parameters (replaces: impl Callable(Int) -> Result<Age, ConstraintViolation<Age>> for Age)
+Age obeys Callable(Int) -> Result<Age, ConstraintViolation<Age>>
 
 // 6. Bound on a generic: unchanged, a different role (requirement, not promise)
 fun print_all<Printable as T>([T] items)
@@ -218,7 +218,7 @@ remain in syntax review.
 2. Position per construct: signature tail for functions and statement for types (P3), a statement for every subject (P1, the author's candidate), or both forms (P2); see "Position candidates". Also inline in a type header (`type User obeys Printable`).
 3. **Deferred to v0.2 (Review decision 15).** Spelling for lambdas, given the `->` overload.
 4. Conditional (blanket) conformance and the placement of its bounds.
-5. Contracts with parameters (`obeys Callable(Int) -> Age`).
+5. Contracts with parameters (`obeys Callable(Int) -> Result<Age, ConstraintViolation<Age>>`).
 6. Keep a `for`-style target for conformance declared outside the type (orphan-rule case), or is the statement form enough?
 7. Measurement protocol for the LLM Generability Gate: `obeys` against `impl ... for` on type-level and function-level declarations.
 8. **Receiver spelling in the members of a type contract.** [EDR-113](../decision_records/architecture/EDR-113-explicit-receiver-and-parameter-access-modes.md) requires an explicit first receiver for instance methods. The short form has none. Use `fn size(self)` as working notation pending final [argument syntax](FUNCTION_ARGUMENT_SYNTAX.md).

@@ -16,6 +16,8 @@ Static proof of the `Ok` variant permits safe extraction of `T`. An expected
 type alone supplies no proof. Direct matching consumes the same result.
 Keep one declaration and one implementation.
 
+For constrained constructors, [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules) adopts this rule. `let r = Age(42)` keeps the declared result. In `let a: Age = Age(42)`, the known value proves success and permits extraction. The remaining questions below concern the general call rule.
+
 **Reopened questions in order**
 
 1. **LOCKED for research — option C.** Satisfying all `requires` clauses

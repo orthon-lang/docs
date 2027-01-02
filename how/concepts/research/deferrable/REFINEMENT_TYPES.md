@@ -20,7 +20,7 @@ types), missing variants (ADTs), null (Option). It does **not** cover
 "this float is non-negative", "this list is sorted".
 
 **Orthon already addresses this in its pragmatic form.** Constrained
-Types (EDR-080, [`CONSTRAINED_TYPES.md`](../../../what/concepts/CONSTRAINED_TYPES.md))
+Types (EDR-080, [`CONSTRAINED_TYPES.md`](../../../../what/concepts/CONSTRAINED_TYPES.md))
 provide a nominal type with a type-level constraint predicate, checked at
 every entry boundary:
 
@@ -29,24 +29,20 @@ type Port = Int requires v in 1..65535
 type Age = Int requires v >= 0 && v <= 150
 ```
 
-The hypothesis of *this* document is **static refinement** — moving the
-constraint check from runtime (EDR-080's enforcement model) to compile
-time where the compiler can prove it. Under EDR-080, `Age(200)` is only
-a *compile-time warning* plus a runtime error if executed. The open
-question is: for a decidable subset of predicates (ranges, positivity,
-non-empty), can the compiler reject the invalid literal at compile time
-— turning the warning into an error?
+Under [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules), the constructor has one result. For example:
 
-```orthon
-let bad = Age(200)   # EDR-080: ⚠️ warning + runtime error
-                     # static refinement (hypothesis): ❌ compile error
+```text
+let r = Age(200)           // Retain the declared error
+let bad: Age = Age(200)    // Reject at compile time
 ```
+
+The open refinement question is how far static proof should extend beyond known literals and stable local facts.
 
 ## Prior Art
 
 | Language | Mechanism | Enforcement | Strength |
 |----------|-----------|-------------|----------|
-| **Orthon (EDR-080)** | Constrained types (`requires` predicate) | Runtime at entry boundaries | Pragmatic; nominal, not static |
+| **Orthon (EDR-080)** | Constrained types (`requires` predicate) | Proof or validation at entry boundaries | Nominal type with a guaranteed predicate |
 | **Liquid Haskell** | Refinement types via SMT | Static (SMT solver) | Full predicate refinement |
 | **F\*** | Refinement types + effects | Static (Z3) | Full; used for verified crypto |
 | **Scala 3** | Opaque types + smart constructors | Runtime at boundary | Manual, no auto-refinement |
@@ -155,8 +151,7 @@ v0.2 pending Type System design
 1. For which predicate subset can static refinement reject invalid
    literals at compile time without an SMT solver? (ranges, positivity,
    non-empty strings are candidates)
-2. How does static refinement interact with EDR-080's warning-then-
-runtime-error model? Is the warning upgradable to an error per module?
+2. Which additional facts would let callers prove success for a constrained constructor?
 3. Does a statically refined type remain nominally distinct from its
    base type (as EDR-080 requires)?
 4. What is the migration path from EDR-080 runtime constraints to
@@ -172,7 +167,7 @@ runtime-error model? Is the warning upgradable to an error per module?
 
 ## See also
 
-- [`CONSTRAINED_TYPES.md`](../../../what/concepts/CONSTRAINED_TYPES.md) — the accepted pragmatic form (EDR-080)
+- [`CONSTRAINED_TYPES.md`](../../../../what/concepts/CONSTRAINED_TYPES.md) — the accepted pragmatic form (EDR-080)
 - [`MAKE_ILLEGAL_STATES_UNREPRESENTABLE.md`](../essential/MAKE_ILLEGAL_STATES_UNREPRESENTABLE.md) — the pattern this extends to value ranges
 - [`CONTRACTS.md`](../../../what/concepts/CONTRACTS.md) — Tier-2 invariants, the current mechanism for ranges
 - [`CORRECTNESS_BY_CONSTRUCTION.md`](../important/CORRECTNESS_BY_CONSTRUCTION.md) — Tier 3 → Tier 1 migration strengthens CbC

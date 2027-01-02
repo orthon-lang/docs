@@ -339,6 +339,8 @@ Contracts are checked at compile time where the compiler can prove satisfaction 
 
 ### Contract Enforcement Policy
 
+The policy governs contract assertions. [Constrained constructors](CONSTRAINED_TYPES.md#construction) must establish their type predicate under every policy.
+
 > **Decision (Tier 4, inline; author, 2026-10-23).** The granularity of enforcement is staged: v0.1 uses one value for the whole build (variant a), v0.2 adds a choice by kind of condition (variant b), v0.3 adds a choice by position at a module boundary (variant c). The values of the Policy are fixed now, so that a reserved name cannot be reused for something else.
 
 | Value | What is checked at run time | Version | Status |

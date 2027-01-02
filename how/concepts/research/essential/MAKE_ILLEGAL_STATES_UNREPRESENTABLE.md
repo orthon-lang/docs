@@ -148,15 +148,7 @@ fun sqrt(x: Float) -> Float
     ensures abs(result * result - x) <= 0.000001 * x
 ```
 
-**Bridge mechanism:** Constrained Types (EDR-080,
-[`CONSTRAINED_TYPES.md`](../../../what/concepts/CONSTRAINED_TYPES.md))
-straddle Tiers 1 and 2. The constraint is *declared* at the type level
-(Tier-1-shaped syntax) but *enforced* at runtime entry boundaries
-(Tier-2 semantics): `type Age = Int requires v >= 0 && v <= 150` —
-`Age(200)` is a compile-time warning plus a runtime error, not a
-compile-time error. Moving this to Tier 1 (compile-time proof for a
-decidable predicate subset) is the subject of
-[`REFINEMENT_TYPES.md`](../deferrable/REFINEMENT_TYPES.md).
+**Bridge mechanism.** [Constrained Types](../../../../what/concepts/CONSTRAINED_TYPES.md#construction) combine static evidence with validation at entry. `let a: Age = Age(200)` fails statically. `let r = Age(200)` retains the declared error. An unknown input must satisfy the predicate before a value exists. The [static refinement hypothesis](../deferrable/REFINEMENT_TYPES.md) asks which further predicates the compiler could prove.
 
 ### Tier 3: External Invariants (outside the language)
 

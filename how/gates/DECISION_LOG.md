@@ -5418,6 +5418,12 @@ All seven gates Pass outright. One Flag (mutation guard) resolved in concept dra
 
 ---
 
+### Construction invariant amendment (2027-01-02)
+
+[C-008](../../what/CONFLICT_REGISTRY.md#resolved-conflicts) revises the enforcement findings above. With policy `None`, accepting raw 200 as an `Age` would invalidate every consumer's assumption. The amended [EDR-080](../decision_records/architecture/EDR-080-constrained-types.md#key-semantic-rules) requires identical admission under `All` and `None`. The [construction cases](../../what/concepts/CONSTRAINED_TYPES.md#construction) distinguish the declared result from extraction and cover known and unknown inputs. Runtime cost remains for unknown inputs. The callable still uses a predicate, a branch and packing on success.
+
+---
+
 ## Entry: 1-Based Indexing (INDEXING_ONE_BASED)
 
 **Date:** 2026-08-05

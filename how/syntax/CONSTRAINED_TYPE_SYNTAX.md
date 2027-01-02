@@ -33,8 +33,8 @@ must satisfy the existing purity rules. It validates the input; it does
 not transform it or add a stored field. The binding name is independent
 of the constructed wrapper's `.value` field.
 
-Nominal identity, immutable backing storage, boundary checking, and
-Contract Enforcement Policy remain as defined by EDR-080.
+EDR-080 defines nominal identity, immutable backing storage and mandatory
+admission at every raw entry. The spelling of the predicate cannot change these rules.
 
 ## Alternatives Considered
 
@@ -127,7 +127,9 @@ type Method = String requires value where value in {"GET", "POST"}
 ```
 
 Both would introduce the same nominal constrained type with the same
-membership check. A known literal outside the set must fail statically.
+membership check. In a context requiring a bare instance, a known literal
+outside the set must fail statically. A constructor call retaining the
+full result yields its declared error for that literal.
 Review the [existing separator exception](../SYNTAX_EXCEPTIONS.md) before
 adopting this replacement for the union spelling. This example covers
 literals of one base type. It leaves anonymous constraints and mixed
