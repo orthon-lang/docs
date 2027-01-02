@@ -48,6 +48,13 @@ for defining types. Whether these suffice for every accepted form remains
 open. In particular, [untagged unions](concepts/UNION_INTERSECTION_TYPES.md)
 retain their existing semantics pending review.
 
+For this review, a struct is a nominal Product with named fields.
+The declaration determines type identity together with any type arguments.
+Matching fields alone cannot substitute a `Vector` for a `Point`.
+This uses the [independent products](concepts/ALGEBRAIC_DATA_TYPES.md#behaviour-traits-over-data-not-methods-on-data)
+already illustrated by the ADT model. The [research decision](../how/concepts/research/essential/DATA_MODEL.md#nominal-product-boundary)
+adds no fundamental constructor.
+
 For this review, treat borrowing as an access dimension orthogonal to
 the underlying data type. Keep a general `Reference` type constructor
 outside the candidate fundamental set for now. The existing

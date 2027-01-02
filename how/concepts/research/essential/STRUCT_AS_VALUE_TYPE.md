@@ -1,13 +1,27 @@
 # Struct as Value Type
 
-> **⚠️ DRAFT — This document is a preliminary hypothesis.**
-> It captures the working model under discussion for Orthon's value type
-> mechanism. Not yet validated through Concept Design Review or accepted via EDR.
->
-> **Last updated:** 2026-07-26
->
-> **⚠️ Syntax note:** Code examples use abstract syntax. Final syntax is subject
-> to language-wide agreement and will be specified in Phase 5 (Syntax).
+> **Research hypothesis.** The [Data Model decision](DATA_MODEL.md#nominal-product-boundary)
+> of 2027-01-02 covers type formation and identity only.
+
+## Scope of the product decision
+
+Declaring a [nominal Product](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md#formation-and-identity)
+does not make every instance copyable. A copy of a plain point is
+independent of the original. A record holding an exclusively owned resource
+cannot acquire permission to duplicate that resource by naming its fields.
+Follow [ownership](../../../../what/SEMANTIC_MODEL.md#ownership) and the
+[parameter access modes](../../../../what/SEMANTIC_MODEL.md#parameter-access-modes)
+for passing a value. The [composition research](OWNERSHIP_TYPE_CATEGORIES.md)
+tracks how field capabilities affect the enclosing type.
+
+The July draft below proposed a default composition unit, unconditional
+copies, attached methods and fixed layout. These proposals remain historical.
+[EDR-078](../../../decision_records/architecture/EDR-078-reject-class-or-structure-as-primary-composition.md)
+excludes privileged composition. [Copy-on-write](../../../../what/concepts/COPY_ON_WRITE.md)
+allows physical sharing while preserving independent logical copies.
+
+<details>
+<summary>Original hypothesis from 2026-07-26 with pseudocode</summary>
 
 ## Issue (Why)
 
@@ -149,12 +163,14 @@ Since structs are value types, trait methods on structs receive `self` by value
 | **Everything is a value** | C, Zig | Simple, fast | No reference semantics |
 | **Orthon (hypothesis)** | — | Value safety + explicit ref where needed | Two type constructors to learn |
 
+</details>
+
 ## See also
 
 - [`CLASS_WITH_ACT.md`](CLASS_WITH_ACT.md) — class reference type hypothesis
-- [`ACTORS.md`](ACTORS.md) — concurrency isolation research
+- [`ACTORS.md`](../deferrable/ACTORS.md) — concurrency isolation research
 - [`VALUE_SEMANTICS.md`](VALUE_SEMANTICS.md) — value semantics research
 - [`FINAL_BY_DEFAULT.md`](FINAL_BY_DEFAULT.md) — immutability by default
 - [`DATA_MODEL.md`](DATA_MODEL.md) — Orthon's data model
-- [`CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md`](CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md)
+- [`CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md`](../reject/CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md)
   — composition patterns

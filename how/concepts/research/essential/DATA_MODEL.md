@@ -55,7 +55,7 @@ A research proposal cannot change an accepted rule.
 | 3 | Char is primitive. | **Research.** [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) explores a checked scalar. Library grapheme segmentation leaves scalar type identity open. |
 | 4 | Symbol is primitive, yet its existence is open. | **LOCKED for this review, 2027-01-01.** The author rejected a fundamental `Symbol` type. Two parameters can share a spelling and still resolve to distinct declarations. See the [case and reconsideration criterion](../deferrable/STRING_INTERNING.md#research-decision). |
 | 5 | Could Option and Result replace general sums? | **Existing rule.** [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) admits other closed sums. The two common cases do not exhaust them. |
-| 6 | Is a struct simply a tuple? | **Partial.** Products describe fields. [Nominal product research](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md) owns the remaining construction and identity question. |
+| 6 | Is a struct simply a tuple? | **LOCKED for this review, 2027-01-02.** A struct is a nominal Product with named fields. A tuple with matching components lacks the declaration's identity. See the [nominal product boundary](#nominal-product-boundary). |
 | 7 | Reference is a physical pointer. | **LOCKED for this review, 2027-01-02.** Existing borrowing and explicit identity guarantees suffice. The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) requires no particular pointer layout or stable address. See the [reference boundary](#reference-boundary). |
 | 8 | Value semantics mandates eager copies and contiguous layout. | **Existing rule.** [Ownership](../../../../what/SEMANTIC_MODEL.md#ownership) distinguishes copying from moving. [Copy-on-Write](../../../../what/concepts/COPY_ON_WRITE.md) permits shared storage when logical copies remain independent. Neither requires contiguous layout. |
 | 9 | Equality Policy can choose structural or identity comparison. | **Existing rule.** [Equality](../../../../what/concepts/EQUALITY.md) defines the observable comparison at the use site. A policy can vary its implementation while preserving that result. |
@@ -83,13 +83,23 @@ requires behavior beyond the access, lifetime and identity rules above.
 
 ### Nominal product boundary
 
-**Current question (item 6).** Do named product fields and declaration-based
-type identity suffice for a struct? Compare a point and a vector with the
-same fields. Can a function requiring a point reject a vector and a plain
-tuple while accepting a constructed point? Compare the
-[independent product examples](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md#behaviour-traits-over-data-not-methods-on-data)
-with the [struct hypothesis](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md).
-Leave declaration syntax open.
+**Author decision on item 6.** A function requiring a `Point` accepts a
+constructed `Point` and rejects a `Vector` or a tuple solely matching its
+components. Product supplies the named fields and the declaration supplies
+type identity. The [proposed minimum](../../../../what/TYPE_SYSTEM.md#type-formation-and-data-representation)
+needs no additional fundamental constructor. See the
+[comparison case](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md#formation-and-identity)
+for the cost of explicit construction and the scope of this decision.
+
+### Scalar construction
+
+**Current question (item 3).** Can a [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md)
+express the [Char domain](UNICODE_TEXT.md#candidate-value-contracts) and
+exclude surrogate values in every build? Test a known input and a decoded
+integer against [C-008](INTEGER_SEMANTICS.md#constrained-type-construction).
+The [current call hypothesis](CHECKED_APPLICATION.md#single-declared-result)
+replaces the two call modes in the older examples. Keep the invariant and
+the result of a constructor call separate.
 
 ## Open Questions
 
@@ -98,10 +108,6 @@ without starting that review. Before closing this source, confirm the
 disposition of its claims with the author and complete the applicable
 [summary and teach-back](../../../process/ONE_QUESTION_AT_A_TIME.md#decision-summary-check).
 
-- **Records and nominal identity.** A product describes the fields.
-  [Struct as Nominal Product Type](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md)
-  explores the additional identity and construction contract. A tuple with
-  matching fields alone cannot settle that question.
 - **Interned names.** [String Interning](../deferrable/STRING_INTERNING.md#open-questions)
   retains the deferred question of when an application needs a scoped
   library table with explicit lifetime control.

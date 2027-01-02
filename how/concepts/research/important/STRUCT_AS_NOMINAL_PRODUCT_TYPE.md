@@ -1,21 +1,51 @@
 # Struct as Nominal Product Type
 
-> **⚠️ DRAFT — This document is a preliminary hypothesis.**
-> Explores the gap between `alias` (type synonym, no new type) and ADT (sum type)
-> — a **named product type** with nominal identity.
->
-> **Last updated:** 2026-07-29
->
-> **See also:**
-> - [`STRUCT_AS_VALUE_TYPE.md`](../essential/STRUCT_AS_VALUE_TYPE.md) — Value semantics of structs (essential tier, DRAFT)
-> - [`CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md`](../reject/CLASS_OR_STRUCTURE_AS_PRIMARY_COMPOSITION.md) — REJECTED (EDR-078)
-> - [`ALGEBRAIC_DATA_TYPES.md`](ALGEBRAIC_DATA_TYPES.md) — ADT model (product + sum via `type ... = A | B`)
-> - [`../essential/FOUNDATIONAL_ABSTRACTIONS.md`](../essential/FOUNDATIONAL_ABSTRACTIONS.md) — Data / Data Modifiers hypothesis
-> - [`../../what/PRIMITIVE_BLOCKS.md`](../../what/PRIMITIVE_BLOCKS.md) — `pack`/`unpack` as composition primitive
-> - [`../../what/SEMANTIC_MODEL.md`](../../what/SEMANTIC_MODEL.md) — Six semantic dimensions
-> - [`../../what/GLOSSARY.md`](../../what/GLOSSARY.md) — Terminology reference
+> **Research hypothesis.** The author settled formation and identity in the
+> [Data Model review](../essential/DATA_MODEL.md#nominal-product-boundary).
+> Declaration syntax and the remaining questions below are open.
 
----
+## Formation and identity
+
+**LOCKED for research, 2027-01-02.** A struct is a nominal Product with
+named fields. Consider the following pseudocode.
+
+```text
+type Point(x: Int, y: Int)
+type Vector(x: Int, y: Int)
+fn translate(p: Point, offset: Vector) -> Point
+
+let p = Point(1, 2)
+let v = Vector(1, 2)
+translate(p, v)        # Valid
+translate(v, p)        # Reject both arguments
+translate((1, 2), v)   # Reject the tuple
+translate(Point(v.x, v.y), v)  # Explicit construction
+```
+
+The fields describe the data. The declaration distinguishes a position
+from a displacement even when both contain the same coordinates. A
+transparent alias preserves the original type. The cost of catching
+swapped arguments is explicit construction when changing domains.
+
+[Independent products in the ADT model](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md#behaviour-traits-over-data-not-methods-on-data)
+already illustrate this case. It requires neither a sum variant nor a
+fourth [fundamental constructor](../../../../what/TYPE_SYSTEM.md#type-formation-and-data-representation).
+[EDR-078](../../../decision_records/architecture/EDR-078-reject-class-or-structure-as-primary-composition.md)
+still rules out privileged composition through structs. Functions and
+trait implementations supply behavior independently.
+
+This static distinction leaves [instance identity](../../../../what/SEMANTIC_MODEL.md#identity)
+and [ownership](../essential/STRUCT_AS_VALUE_TYPE.md#scope-of-the-product-decision)
+unchanged. It requires no runtime tag, layout guarantee or new keyword.
+Reopen formation only for a concrete record that named fields and
+declaration identity cannot express.
+
+<details>
+<summary>Historical proposal from July 2026, including provisional syntax</summary>
+
+The original gap analysis predates this comparison with independent
+products. Its claims about a required keyword, attached methods, universal
+nominality and copying are historical hypotheses. Treat examples as pseudocode.
 
 ## Issue (Why)
 
@@ -233,6 +263,8 @@ This mirrors the compiler cost already paid for ADT variant checking (variant ta
 
 ---
 
+</details>
+
 ## Open Questions
 
 1. **Should `newtype` be a separate concept or syntactic sugar over single-field `struct`?** Haskell's `newtype` guarantees zero-cost abstraction; a `struct` with one field might not. If Orthon wants the guarantee, it needs either a dedicated `newtype` keyword or a compiler optimization guarantee for single-field `struct`.
@@ -250,3 +282,4 @@ This mirrors the compiler cost already paid for ADT variant checking (variant ta
 | Date | Decision |
 |---|---|
 | 2026-07-29 | Initial hypothesis — identified the `alias` ↔ ADT gap and proposed `struct` as nominal product type filling it. |
+| 2027-01-02 | Author confirmed the nominal Product interpretation for research. The existing ADT examples answer the original formation question. |
