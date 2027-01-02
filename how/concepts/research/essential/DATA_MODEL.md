@@ -56,7 +56,7 @@ A research proposal cannot change an accepted rule.
 | 4 | Symbol is primitive, yet its existence is open. | **LOCKED for this review, 2027-01-01.** The author rejected a fundamental `Symbol` type. Two parameters can share a spelling and still resolve to distinct declarations. See the [case and reconsideration criterion](../deferrable/STRING_INTERNING.md#research-decision). |
 | 5 | Could Option and Result replace general sums? | **Existing rule.** [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) admits other closed sums. The two common cases do not exhaust them. |
 | 6 | Is a struct simply a tuple? | **Partial.** Products describe fields. [Nominal product research](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md) owns the remaining construction and identity question. |
-| 7 | Reference is a physical pointer. | **Partial.** The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) grants access without ownership transfer. See the boundary below. |
+| 7 | Reference is a physical pointer. | **LOCKED for this review, 2027-01-02.** Existing borrowing and explicit identity guarantees suffice. The [reference operation](../../../../what/PRIMITIVE_BLOCKS.md#326-reference) requires no particular pointer layout or stable address. See the [reference boundary](#reference-boundary). |
 | 8 | Value semantics mandates eager copies and contiguous layout. | **Existing rule.** [Ownership](../../../../what/SEMANTIC_MODEL.md#ownership) distinguishes copying from moving. [Copy-on-Write](../../../../what/concepts/COPY_ON_WRITE.md) permits shared storage when logical copies remain independent. Neither requires contiguous layout. |
 | 9 | Equality Policy can choose structural or identity comparison. | **Existing rule.** [Equality](../../../../what/concepts/EQUALITY.md) defines the observable comparison at the use site. A policy can vary its implementation while preserving that result. |
 | 10 | A strategy may switch freely between eager and lazy evaluation. | **Existing rule.** Preserve [evaluation](../../../../what/SEMANTIC_MODEL.md#evaluation), including whether and when effects occur. [Lazy generation](../../../../what/concepts/LAZY_SEQUENCE_GENERATORS.md) has a specific demand contract. |
@@ -77,10 +77,19 @@ keep an entity alive. Copy-on-write cannot introduce observable aliasing.
 The proposed minimum leaves a general Reference constructor outside its
 candidate set. The specific shared-state mechanism remains open.
 
-**Next author question.** Does the original Reference entry require any
-guarantee beyond borrowing and the existing explicit identity boundary?
-If so, name the use that fails. The answer determines which part of item 7
-still belongs here. It does not require designing a synchronized handle.
+**Author decision on item 7.** Reference as a data representation adds
+no further guarantee. Revisit this conclusion only if a concrete use
+requires behavior beyond the access, lifetime and identity rules above.
+
+### Nominal product boundary
+
+**Current question (item 6).** Do named product fields and declaration-based
+type identity suffice for a struct? Compare a point and a vector with the
+same fields. Can a function requiring a point reject a vector and a plain
+tuple while accepting a constructed point? Compare the
+[independent product examples](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md#behaviour-traits-over-data-not-methods-on-data)
+with the [struct hypothesis](../important/STRUCT_AS_NOMINAL_PRODUCT_TYPE.md).
+Leave declaration syntax open.
 
 ## Open Questions
 
