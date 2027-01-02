@@ -443,8 +443,9 @@ identify prior decisions.
         A completed move stands. An operation can return the resource in its typed error.
   - [x] Agree on [seven borrow invariants](../how/concepts/research/essential/CHECKED_APPLICATION.md#borrowed-results).
         Both result variants preserve the ordinary lifetime and access rules.
-  - [ ] Recheck [nested results](../how/concepts/research/essential/CHECKED_APPLICATION.md#nested-results)
-        and multiple rejection clauses under one declared result.
+  - [x] Keep [one outer result](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
+        for all preconditions with a shared error type. Preserve the body result intact.
+  - [ ] Settle automatic extraction of a proven `Ok` with and without an expected type.
   - [ ] Recheck evidence through [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
   - [ ] Recheck [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
         for `items[i]` and `items@get(i)` without a public `try_get`.

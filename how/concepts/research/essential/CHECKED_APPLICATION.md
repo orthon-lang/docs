@@ -24,10 +24,14 @@ Keep one declaration and one implementation.
    justifies extracting exactly one layer. For division this yields
    `Int`. For a read whose body returns `Result<Bytes, IOError>`, a
    nonempty path still permits `Ok(Error(ioError))`.
-2. **Next.** How should multiple clauses and body failures appear in the declared
-   type? Revisit nesting and error construction.
-3. What evidence and extraction rule work for indexing, plain callbacks
-   and trait members without exposing implementation details?
+2. **LOCKED for research.** One ordered group of preconditions contributes
+   exactly one outer `Result<R, E>`. All rejection expressions must have
+   the same type `E`. Distinct causes can use variants of one sum type.
+   Keep the body result `R` intact. For `R = Result<T, F>`, the full type
+   is `Result<Result<T, F>, E>` even when `E` and `F` coincide.
+3. **Next.** What type does an unannotated binding retain when `Ok` is
+   proven? Define automatic extraction and test indexing, plain callbacks
+   and trait members without exposing implementation details.
 4. Recheck EDR-056 and whether EDR-020 still needs an amendment. Repeat
    the summary and teach-back before formal review. Route
    [declaration shorthand](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration)
