@@ -29,9 +29,14 @@ Keep one declaration and one implementation.
    the same type `E`. Distinct causes can use variants of one sum type.
    Keep the body result `R` intact. For `R = Result<T, F>`, the full type
    is `Result<Result<T, F>, E>` even when `E` and `F` coincide.
-3. **Next.** What type does an unannotated binding retain when `Ok` is
-   proven? Define automatic extraction and test indexing, plain callbacks
-   and trait members without exposing implementation details.
+3. **LOCKED for research.** An unannotated binding retains `Result<T, E>`
+   even with proof of `Ok`. Preserve the original value when it fits.
+   Automatically extract one layer only when the context independently
+   requires an unambiguous `T` and static facts prove `Ok`. Preserve the
+   usual access and ownership rules.
+   **Next.** Test `x + 10` and `10 + x` under trait dispatch, including
+   a direct implementation for the original operand types. Then test
+   indexing, plain callbacks and trait members across module boundaries.
 4. Recheck EDR-056 and whether EDR-020 still needs an amendment. Repeat
    the summary and teach-back before formal review. Route
    [declaration shorthand](../../../syntax/CHECKED_APPLICATION_SYNTAX.md#declaration)

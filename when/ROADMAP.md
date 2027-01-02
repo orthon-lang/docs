@@ -445,7 +445,9 @@ identify prior decisions.
         Both result variants preserve the ordinary lifetime and access rules.
   - [x] Keep [one outer result](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
         for all preconditions with a shared error type. Preserve the body result intact.
-  - [ ] Settle automatic extraction of a proven `Ok` with and without an expected type.
+  - [x] Keep the inferred result intact. Extract a proven `Ok` automatically
+        when the expected payload type is independently determined.
+  - [ ] Reconcile extraction with arithmetic trait dispatch in both operand orders.
   - [ ] Recheck evidence through [function values and traits](../how/concepts/research/essential/CHECKED_APPLICATION.md#function-values-and-traits).
   - [ ] Recheck [one indexing contract](../how/concepts/research/essential/CHECKED_APPLICATION.md#one-indexing-contract)
         for `items[i]` and `items@get(i)` without a public `try_get`.

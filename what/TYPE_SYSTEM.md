@@ -255,8 +255,10 @@ checked trait handle. These extra requirements arise independently.
 
 **Checked Application — proposed scope under review.** The
 [revised hypothesis](../how/concepts/research/essential/CHECKED_APPLICATION.md#single-declared-result)
-gives a call one declared type `Result<T, E>`. Static evidence of `Ok`
-permits safe extraction of `T`. Proof of every `requires` clause guarantees
+gives a call one declared type `Result<T, E>`. An unannotated binding
+keeps that type. Where the context independently requires exactly `T`,
+proof of `Ok` allows automatic extraction of one layer. An expected
+type alone supplies no proof. Proof of every `requires` clause guarantees
 the outer `Ok` on normal return. Any failure inside `T` remains possible.
 Recheck which guarantees survive abstraction through traits and plain callbacks.
 
