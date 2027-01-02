@@ -151,6 +151,8 @@ proposals:
 
 ## Types and Semantics Review Priorities for v0.1
 
+The [Static Facts](essential/STATIC_FACTS.md) hypothesis examines when
+evidence established by one concept is available to another.
 The [Boolean Semantics](essential/BOOLEAN_SEMANTICS.md) hypothesis examines
 the two values of Bool, strict conditions, short-circuit evaluation and
 the facts available on each control-flow path.

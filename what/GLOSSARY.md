@@ -1996,6 +1996,15 @@ The layer that defines public abstractions exposed by the language. It specifies
 - **Source:** `../how/architecture/ARCHITECTURE.md` § Standard Library
 - **See also:** [Architecture](#architecture), [Core Language](#core-language), [Implementation Strategy](#implementation-strategy)
 
+### Static Fact
+
+**Research hypothesis.** A property established at a program point.
+For example, a branch can establish that a particular integer is nonzero.
+The subject of a fact and the conditions for reuse are under review.
+
+- **Source:** [Static Facts](../how/concepts/research/essential/STATIC_FACTS.md)
+- **See also:** [Static Guarantee](#static-guarantee), [Type System](#type-system)
+
 ### Static Guarantee
 
 **Research hypothesis.** A property of an operation or value that the
