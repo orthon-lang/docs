@@ -364,6 +364,13 @@ identify prior decisions.
       and supply the candidate minimum for Phase 04.5. The review has reached
       type formation and identity. Resume with the admissibility of
       [recursive type definitions](../what/concepts/ALGEBRAIC_DATA_TYPES.md#v01-review-three-questions-about-recursion).
+  - [ ] Decide whether a strict recursive definition without a finite
+        base case warrants an error or a warning. Compare a node that
+        always requires another node with the tree that admits `Empty`
+        in [EDR-039](../how/decision_records/architecture/EDR-039-algebraic-data-types.md).
+        Keep this question separate from proving that arbitrary types
+        have inhabitants. Named recursion, a constructor on each cycle
+        and regular specialization remain proposals.
   - [x] Agree on the review baseline. `Type` belongs to static semantics.
         `TypeInfo` is a first-class compile-time value.
   - [x] Agree on the order of introspection, AST generation and checking.
