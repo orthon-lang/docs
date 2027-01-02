@@ -36,7 +36,7 @@ owns the proposed base set. Each row below reports research status.
 | Original names | Disposition |
 |---|---|
 | `Bool`, `Int`, `Float`, `String` | Base domains in the review. Detailed contracts belong to [Boolean Semantics](BOOLEAN_SEMANTICS.md), [Integer Semantics](INTEGER_SEMANTICS.md), [Non-Integer Numbers](NON_INTEGER_NUMBERS.md) and [Unicode Text](UNICODE_TEXT.md). |
-| `Char` | [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) investigates checked scalar construction. The grapheme view stays in the library. |
+| `Char` | [Unicode Text](UNICODE_TEXT.md#char-as-a-constrained-type) defines a derived nominal constrained type in the standard library. Grapheme segmentation remains a separate library view. |
 | `Byte` | [Bytes](BYTES.md) selects a transparent library alias for `Uint<8>` in its hypothesis. |
 | `Symbol` | Excluded from the proposed v0.1 base set. [Explicit string interning](../deferrable/STRING_INTERNING.md#research-decision) is a deferred library hypothesis. |
 
@@ -52,7 +52,7 @@ A research proposal cannot change an accepted rule.
 |---|---|---|
 | 1 | All seven names are primitive types. | **Proposed minimum.** [Type formation](../../../../what/TYPE_SYSTEM.md#type-formation-and-data-representation) distinguishes base domains, constructors, derived types and representations. The four candidate domains above remain subject to the minimum review. |
 | 2 | Byte is primitive. | **Research.** [Bytes](BYTES.md) proposes an alias for `Uint<8>`. This depends on the unsigned integer contract. |
-| 3 | Char is primitive. | **Research.** [Unicode Text](UNICODE_TEXT.md#candidate-value-contracts) explores a checked scalar. Library grapheme segmentation leaves scalar type identity open. |
+| 3 | Char is primitive. | **LOCKED for this review, 2027-01-02.** A standard-library constrained type suffices. Every `Char` represents one Unicode scalar in every build. See [scalar construction](#scalar-construction). |
 | 4 | Symbol is primitive, yet its existence is open. | **LOCKED for this review, 2027-01-01.** The author rejected a fundamental `Symbol` type. Two parameters can share a spelling and still resolve to distinct declarations. See the [case and reconsideration criterion](../deferrable/STRING_INTERNING.md#research-decision). |
 | 5 | Could Option and Result replace general sums? | **Existing rule.** [Algebraic Data Types](../../../../what/concepts/ALGEBRAIC_DATA_TYPES.md) admits other closed sums. The two common cases do not exhaust them. |
 | 6 | Is a struct simply a tuple? | **LOCKED for this review, 2027-01-02.** A struct is a nominal Product with named fields. A tuple with matching components lacks the declaration's identity. See the [nominal product boundary](#nominal-product-boundary). |
@@ -93,13 +93,19 @@ for the cost of explicit construction and the scope of this decision.
 
 ### Scalar construction
 
-**Current question (item 3).** Can a [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md)
-express the [Char domain](UNICODE_TEXT.md#candidate-value-contracts) and
-exclude surrogate values in every build? Test a known input and a decoded
-integer against [C-008](INTEGER_SEMANTICS.md#constrained-type-construction).
-The [current call hypothesis](CHECKED_APPLICATION.md#single-declared-result)
-replaces the two call modes in the older examples. Keep the invariant and
-the result of a constructor call separate.
+**Author decision on item 3.** The [scalar predicate](UNICODE_TEXT.md#char-as-a-constrained-type)
+excludes 0xD800 whether it comes from a literal or external input.
+The standard library can express this domain without a fifth base type.
+Formal adoption depends on [C-008](INTEGER_SEMANTICS.md#constrained-type-construction)
+because optional release checks would break the guarantee.
+
+### Coverage of the seven representations
+
+**Current question.** Do the [seven views](../../../../what/DATA_REPRESENTATION.md#seven-representations)
+describe every observable data shape? Compare a set of pairs with a
+map that associates at most one value with each key. Distinguish a
+library invariant from a new primitive. See [Foundational Abstractions,
+question 4](FOUNDATIONAL_ABSTRACTIONS.md#open-questions).
 
 ## Open Questions
 

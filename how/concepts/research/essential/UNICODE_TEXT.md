@@ -41,6 +41,32 @@ The candidate scalar model uses immutable `String` with checked `Char` elements.
 
 The [integer hypothesis](INTEGER_SEMANTICS.md) measures widths in **bits**. Uint<16> cannot hold U+1F600. A single UTF-16 code unit can also be a surrogate. The scalar numbering needs 21 bits with excluded values. Uint<32> is the smallest proposed v0.1 carrier wide enough. A grapheme has no fixed integer width. The [minimum review](../../../../what/TYPE_SYSTEM.md#proposed-minimum-for-v01) includes String and leaves its element contract open. The accepted [literal types](../../../../what/concepts/LITERAL_TYPES.md) already depend on String as a base type. A checked Char constructor is sufficient to evaluate the hypothesis without adding character literal syntax.
 
+### Char as a constrained type
+
+**LOCKED for research by the author, 2027-01-02.** The standard library
+defines `Char` as a derived nominal [constrained type](../../../../what/concepts/CONSTRAINED_TYPES.md#type-identity).
+Every instance represents exactly one Unicode scalar in every build.
+The following pseudocode illustrates the predicate with a candidate carrier.
+
+```text
+type Char = Uint<32> requires n where
+    n <= 0xD7FF || (0xE000 <= n && n <= 0x10FFFF)
+```
+
+For example, adding one to the integer value of U+D7FF yields 0xD800.
+That integer cannot become a `Char`. A transparent alias would admit it.
+The [arithmetic proposal](INTEGER_SEMANTICS.md#arithmetic-on-constrained-types)
+keeps integer operations on the carrier from producing a `Char` implicitly.
+
+Every entry path, including decoding and foreign input, must establish
+the predicate by proof or validation before producing a value. A failed
+check never creates an instance. A build policy cannot remove this
+guarantee. [C-008](INTEGER_SEMANTICS.md#constrained-type-construction)
+still requires an amendment to [EDR-080](../../../decision_records/architecture/EDR-080-constrained-types.md#desugaring).
+Use the [current call hypothesis](CHECKED_APPLICATION.md#single-declared-result)
+when reviewing constructor results. This decision leaves the carrier,
+storage layout, literal syntax and default unit of String indexing open.
+
 ## UTF-8 decoding
 
 Strict decoding returns `Result<String, Utf8Error>`. Report the first ill-formed subsequence's starting byte position, using Orthon's 1-based indexing. Encoding is total. For valid input, encoding after decoding recovers every byte, including an initial encoded U+FEFF. Replacement decoding requires a separately named operation.

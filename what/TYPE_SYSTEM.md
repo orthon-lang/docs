@@ -27,6 +27,11 @@ The precise export of inferred error tags remains open (C-011).
 [literal types](concepts/LITERAL_TYPES.md). This is the starting set for
 the review. It leaves the detailed contracts and storage choices open.
 
+The [Char research decision](../how/concepts/research/essential/UNICODE_TEXT.md#char-as-a-constrained-type)
+places `Char` in the standard library as a derived nominal constrained
+type. Its Unicode scalar invariant must hold in every build. This depends
+on resolving [C-008](CONFLICT_REGISTRY.md#open-conflicts).
+
 ### Type formation and data representation
 
 | Term in this review | Question | Example |
